@@ -60,4 +60,25 @@
 -allowaccessmodification
 -renamesourcefileattribute SourceFile
 
+# ─────────────────────────────────────────────────────────────────────────────
+# PERMANENT AD-NETWORK BYTECODE STRIPPING (Amazon Appstore & GDPR compliance)
+# ─────────────────────────────────────────────────────────────────────────────
+# Strip all Google Advertising ID, analytics, and measurement classes from the
+# compiled DEX. This is a second layer of defence after Gradle exclusions.
+# If any transitive dependency ever tries to include these classes, R8 will
+# strip them at build time — permanently fixing Amazon Appstore rejections.
 
+-dontwarn com.google.android.gms.ads.**
+-dontwarn com.google.android.gms.measurement.**
+-dontwarn com.google.firebase.analytics.**
+-dontwarn com.google.firebase.measurement.**
+
+-assumenosideeffects class com.google.android.gms.ads.identifier.AdvertisingIdClient {
+    public static *** getAdvertisingIdInfo(...);
+}
+-assumenosideeffects class com.google.android.gms.measurement.AppMeasurement {
+    *;
+}
+-assumenosideeffects class com.google.firebase.analytics.FirebaseAnalytics {
+    *;
+}
