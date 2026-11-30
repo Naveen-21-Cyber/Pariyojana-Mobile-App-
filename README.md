@@ -93,12 +93,26 @@ Unlike commercial tools that monetize your thoughts, project roadmaps, and caree
         <p align="center"><strong>🔐 Scrambled PIN & Biometrics</strong><br/><em>Anti-shoulder-surfing numpad with frame-synced FLAG_SECURE</em></p>
       </td>
       <td width="33%">
-        <img src="website/screenshots/BYOK.png" alt="BYOK AI Key Management" width="100%" />
+        <img src="GITHUB/BYOK.png" alt="BYOK AI Key Management" width="100%" />
         <p align="center"><strong>🤖 BYOK AI KeySafe</strong><br/><em>Bring your own OpenRouter, DeepSeek, Claude, or Gemini key</em></p>
       </td>
       <td width="33%">
-        <img src="website/screenshots/WELCOME.png" alt="Pariyojana Sovereign Welcome" width="100%" />
+        <img src="GITHUB/WELCOME.png" alt="Pariyojana Sovereign Welcome" width="100%" />
         <p align="center"><strong>✨ Sovereign Onboarding</strong><br/><em>Zero cloud sign-up, instant local AES-256 vault setup</em></p>
+      </td>
+    </tr>
+    <tr>
+      <td width="33%">
+        <img src="GITHUB/COMMAND%20CENTRE.png" alt="Pariyojana Command Centre" width="100%" />
+        <p align="center"><strong>🎛️ Command Centre</strong><br/><em>Unified productivity telemetry, streaks & execution hub</em></p>
+      </td>
+      <td width="33%">
+        <img src="GITHUB/AI%20WORKSPACE.png" alt="Blinky AI Workspace" width="100%" />
+        <p align="center"><strong>🧠 AI Workspace</strong><br/><em>Local-first AI reasoning powered by your own keys</em></p>
+      </td>
+      <td width="33%">
+        <img src="GITHUB/DAILY%20WISDOM.png" alt="Daily Gita Wisdom & Vadya Focus" width="100%" />
+        <p align="center"><strong>🪷 Daily Wisdom & Vadya</strong><br/><em>Bhagavad Gita shlokas & acoustic focus soundscapes</em></p>
       </td>
     </tr>
   </table>
