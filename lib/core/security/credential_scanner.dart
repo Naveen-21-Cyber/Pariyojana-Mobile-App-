@@ -21,7 +21,7 @@ class CredentialScanner {
       if (pattern.hasMatch(text)) {
         GlassSnackBar.show(
           context,
-          '⚠️ SECURITY ALERT: Exposed secret API key or token detected in $fieldName! Please redact sensitive credentials before saving.',
+          'SECURITY ALERT: Exposed secret API key or token detected in $fieldName! Please redact sensitive credentials before saving.',
           icon: Icons.security_rounded,
         );
         return true;

@@ -1,8 +1,13 @@
+import 'dart:async';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/review/review_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../idea_vault/presentation/screens/biometric_vault_screen.dart';
+import '../../../sovereign_vault/presentation/sovereign_vault_screen.dart';
 import '../../../../core/security/auth_service.dart';
+import '../../../../core/security/security_sanitizer.dart';
 import 'package:velvet/features/presentation/navigation_shell.dart';
 import 'package:drift/drift.dart' as drift;
 import '../../../../core/database/database.dart';
@@ -11,6 +16,7 @@ import '../../../../core/i18n/app_translation.dart';
 import '../../../../shared_widgets/clay_card.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
 import '../../../../core/haptics/haptic_service.dart';
+import '../../../../shared_widgets/tab_tour.dart';
 import '../../../project_tracker/presentation/providers/project_provider.dart';
 import '../providers/research_provider.dart';
 import 'package:velvet/features/ai_agents/domain/agents.dart';
@@ -18,7 +24,9 @@ import '../../../../shared_widgets/dynamic_island.dart';
 import '../../../../shared_widgets/interactive_3d_tilt_card.dart';
 import '../widgets/pdf_research_summarizer.dart';
 import '../widgets/pdf_highlighter_sheet.dart';
-import '../../../../shared_widgets/workspace_tab_guide_modal.dart';
+import '../widgets/pdf_research_viewer_sheet.dart';
+import '../../../../shared_widgets/ios_polish_widgets.dart';
+import '../../../../shared_widgets/ai_sparkle_guide_modal.dart';
 
 class ResearchScreen extends ConsumerStatefulWidget {
   const ResearchScreen({super.key});
@@ -32,11 +40,19 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
   final List<String> _statuses = ['All', 'Draft', 'Preliminary Upload', 'Under Review', 'Published', 'Rejected'];
   bool _isDashboardExpanded = true;
   List<int> _securePaperIds = [];
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _loadSecureIds();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSecureIds() async {
@@ -52,11 +68,11 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
     await ref.read(secureStorageProvider).setPaperSecure(paper.id, true);
     await _loadSecureIds();
     if (mounted) {
-      GlassSnackBar.show(context, 'Research Paper locked in secure vault 🔒');
+      GlassSnackBar.show(context, 'Research Paper locked in secure vault');
     }
   }
 
-  void _showAddPaperSheet() {
+  void _showAddPaperSheet({String? initialTitle, String? initialVenue, String? initialKeywords}) {
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
@@ -64,7 +80,11 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
       enableDrag: true,
       isDismissible: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _AddPaperSheet(),
+      builder: (context) => _AddPaperSheet(
+        initialTitle: initialTitle,
+        initialVenue: initialVenue,
+        initialKeywords: initialKeywords,
+      ),
     );
   }
 
@@ -116,9 +136,11 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 120.0),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 96.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -136,34 +158,74 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.menu_book_rounded, color: VelvetColors.periwinkle),
-                        tooltip: 'Research Hub Guide 📖',
-                        padding: const EdgeInsets.all(8),
-                        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                        onPressed: () => WorkspaceTabGuideModal.show(context, initialTab: 'research'),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.lock_outline_rounded, color: VelvetColors.coralPeach),
-                        tooltip: 'Secure Vault',
-                        padding: const EdgeInsets.all(8),
-                        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                        onPressed: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const BiometricVaultScreen(),
-                            ),
-                          );
-                          await _loadSecureIds();
-                        },
-                      ),
-                    ],
+                  Flexible(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                        IconButton(
+                          icon: const Icon(Icons.bubble_chart_outlined, color: VelvetColors.periwinkle),
+                          tooltip: 'Graph Map',
+                          padding: const EdgeInsets.all(8),
+                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            context.push('/command_center');
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.lock_outline_rounded, color: VelvetColors.coralPeach),
+                          tooltip: 'Secure Vault',
+                          padding: const EdgeInsets.all(8),
+                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => const SovereignVaultScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.auto_awesome_rounded, color: VelvetColors.vedicGold, size: 20),
+                          tooltip: 'Research Guide',
+                          padding: const EdgeInsets.all(8),
+                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            AiSparkleGuideModal.show(
+                              context,
+                              featureName: 'Research Tracker & Academic Paper Hub',
+                              description: 'Track academic papers, SSRN/arXiv uploads, PDF annotations, peer-review cycles, and AI synthesis.',
+                              capabilities: const [
+                                {'icon': 'DOC', 'title': 'PDF Paper Viewer', 'detail': 'Full offline PDF reader with persistent bookmarking and highlights.'},
+                                {'icon': 'AI', 'title': 'AI Paper Summarizer', 'detail': 'Generates high-density executive abstracts and citation graphs.'},
+                                {'icon': '•', 'title': 'Annotation Sheet', 'detail': 'Mark critical theorems, equations, and research takeaways.'},
+                                {'icon': '•', 'title': 'Lifecycle Stages', 'detail': 'Move papers from Draft -> Preliminary Upload -> Under Review -> Published.'},
+                                {'icon': 'LINK', 'title': 'Cross-Project Linking', 'detail': 'Connect theoretical findings directly to engineering repositories.'},
+                              ],
+                            );
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.help_outline_rounded),
+                          tooltip: 'Tab Tour',
+                          padding: const EdgeInsets.all(8),
+                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                          color: VelvetColors.textSecondary(context),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            TabTour.showManual(AppTab.research, context);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
               const SizedBox(height: 4),
               TranslatedText(
                 'SSRN, arXiv abstracts, and submission statuses.',
@@ -172,7 +234,56 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                   fontSize: 13,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: [
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: VelvetColors.periwinkle,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 15),
+                      label: const Text(
+                        'Add Research',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                      ),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        _showAddPaperSheet();
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    _ResearchToolbarBtn(
+                      icon: Icons.picture_as_pdf_rounded,
+                      label: 'PDF Opener',
+                      accent: VelvetColors.mint,
+                      onTap: () => PdfResearchViewerSheet.show(context),
+                    ),
+                    const SizedBox(width: 8),
+                    _ResearchToolbarBtn(
+                      icon: Icons.auto_stories_rounded,
+                      label: 'AI Summary',
+                      accent: VelvetColors.coralPeach,
+                      onTap: () => PdfResearchSummarizerSheet.show(context),
+                    ),
+                    const SizedBox(width: 8),
+                    _ResearchToolbarBtn(
+                      icon: Icons.edit_note_rounded,
+                      label: 'Annotate',
+                      accent: VelvetColors.periwinkle,
+                      onTap: () => PdfHighlighterSheet.show(context, 'PDF Research Document'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
 
               // Pipeline stats bar
               papersAsync.when(
@@ -190,33 +301,6 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                       _ResPill(label: 'Submitted', count: submitted, color: VelvetColors.periwinkle),
                       _ResPill(label: 'Review', count: review, color: const Color(0xFFFFE4B5)),
                       _ResPill(label: 'Published', count: published, color: VelvetColors.mint),
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: VelvetColors.coralPeach,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.auto_stories_rounded, size: 13),
-                        label: const Text('Summarize PDF 📄', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold)),
-                        onPressed: () => PdfResearchSummarizerSheet.show(context),
-                      ),
-                      const SizedBox(width: 6),
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: VelvetColors.periwinkle,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.edit_note_rounded, size: 13),
-                        label: const Text('PDF Annotator 📝', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold)),
-                        onPressed: () => PdfHighlighterSheet.show(context, 'PDF Research Document'),
-                      ),
                     ],
                   );
                 },
@@ -295,7 +379,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                     ),
                                     child: Column(
                                       children: [
-                                        const Text('Citations 📈', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.coralPeach)),
+                                        const Text('Citations', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.coralPeach)),
                                         const SizedBox(height: 2),
                                         Text('$totalCitations', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
                                       ],
@@ -315,7 +399,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                     ),
                                     child: Column(
                                       children: [
-                                        const Text('Published 🏆', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.mint)),
+                                        const Text('Published', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.mint)),
                                         const SizedBox(height: 2),
                                         Text('$published', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
                                       ],
@@ -335,7 +419,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                     ),
                                     child: Column(
                                       children: [
-                                        const Text('High Impact 🌟', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.periwinkle)),
+                                        const Text('High Impact', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.periwinkle)),
                                         const SizedBox(height: 2),
                                         Text('$highImpact', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
                                       ],
@@ -401,6 +485,20 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                 error: (e, s) => const SizedBox.shrink(),
               ),
 
+              // iOS-style search bar
+              VSearchBar(
+                controller: _searchCtrl,
+                hint: 'Search papers, topics, journals...',
+                cyclingHints: const [
+                  'Search papers, topics, journals...',
+                  'Filter by arXiv, IEEE, Springer...',
+                  'Search citation metrics & keywords...',
+                  'Filter by Draft, Review, Published...',
+                ],
+                onChanged: (q) => setState(() => _searchQuery = q.toLowerCase()),
+              ),
+              const SizedBox(height: 12),
+
               // Filter Chips
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -443,14 +541,29 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                 data: (papers) {
                   final filtered = papers.where((p) {
                     if (_securePaperIds.contains(p.id)) return false;
+                    if (_searchQuery.isNotEmpty &&
+                        !p.title.toLowerCase().contains(_searchQuery) &&
+                        !(p.abstractId?.toLowerCase().contains(_searchQuery) ?? false) &&
+                        !(p.keywords?.toLowerCase().contains(_searchQuery) ?? false) &&
+                        !(p.targetVenue?.toLowerCase().contains(_searchQuery) ?? false)) {
+                      return false;
+                    }
                     if (_selectedStatusFilter == 'All') return true;
                     return p.status == _selectedStatusFilter;
                   }).toList();
 
+                  if (filtered.isEmpty && _searchQuery.isNotEmpty) {
+                    return const VEmptyState(
+                      icon: Icons.menu_book_outlined,
+                      headline: 'No matching papers',
+                      subtext: 'Try a different paper title or topic keyword.',
+                    );
+                  }
+
                   if (filtered.isEmpty) {
                     return Center(
                       child: Container(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
@@ -497,17 +610,88 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 11.5, color: VelvetColors.textSecondary(context)),
                             ),
-                            const SizedBox(height: 14),
-                            ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: VelvetColors.periwinkle,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: VelvetColors.periwinkle,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                  ),
+                                  icon: const Icon(Icons.add_rounded, size: 16),
+                                  label: const Text('Add Research', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                                  onPressed: () => _showAddPaperSheet(),
+                                ),
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: VelvetColors.coralPeach,
+                                    side: BorderSide(color: VelvetColors.coralPeach.withValues(alpha: 0.5)),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                  ),
+                                  icon: const Icon(Icons.auto_awesome_rounded, size: 15, color: VelvetColors.coralPeach),
+                                  label: const Text('AI Summarizer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  onPressed: () => PdfResearchSummarizerSheet.show(context),
+                                ),
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: VelvetColors.mint,
+                                    side: BorderSide(color: VelvetColors.mint.withValues(alpha: 0.5)),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  ),
+                                  icon: const Icon(Icons.picture_as_pdf_rounded, size: 15, color: VelvetColors.mint),
+                                  label: const Text('PDF Viewer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  onPressed: () => PdfResearchViewerSheet.show(context),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              'RESEARCH TOPIC BLUEPRINTS',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                                color: VelvetColors.textSecondary(context),
                               ),
-                              icon: const Icon(Icons.add_rounded, size: 16),
-                              label: const Text('Add Research Paper', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                              onPressed: _showAddPaperSheet,
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                _buildResearchChip(
+                                  'LLM Reasoning & RAG',
+                                  'Optimizing Multi-Agent RAG Latency with Selective Pruning',
+                                  'arXiv',
+                                  'LLM, RAG, Multi-Agent, Latency',
+                                ),
+                                _buildResearchChip(
+                                  'Post-Quantum Lattice',
+                                  'Hybrid Kyber & Dilithium Benchmarking in Mobile RASP',
+                                  'Cryptology ePrint',
+                                  'PQC, Lattice, Cryptography, Dilithium',
+                                ),
+                                _buildResearchChip(
+                                  'Flutter Impeller & Skia',
+                                  'Impeller Tessellation Performance in 120Hz Mobile UI',
+                                  'IEEE',
+                                  'Flutter, Graphics, Mobile, Impeller',
+                                ),
+                                _buildResearchChip(
+                                  'Zero-Knowledge Proofs',
+                                  'zk-SNARKs for Decentralized Verification on Mobile',
+                                  'ACM',
+                                  'zk-SNARKs, Blockchain, Privacy, Zero-Knowledge',
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -531,9 +715,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                             onTap: () => context.go('/research/${paper.id}'),
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Theme.of(context).brightness == Brightness.dark
-                                    ? const Color(0xFF1E293B)
-                                    : Colors.white,
+                                color: VelvetColors.cardSurface(context),
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: statusColor.withValues(alpha: 0.35),
@@ -591,22 +773,28 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                             const SizedBox(height: 8),
                                             Row(
                                               children: [
-                                                if (paper.abstractId != null && paper.abstractId!.isNotEmpty)
-                                                  Container(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                    decoration: BoxDecoration(
-                                                      color: const Color(0xFFBBDEFB),
-                                                      borderRadius: BorderRadius.circular(12),
-                                                    ),
-                                                    child: Text(
-                                                      paper.abstractId!,
-                                                      style: const TextStyle(
-                                                        fontSize: 10.5,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: Color(0xFF0D47A1),
+                                                if (paper.abstractId != null && paper.abstractId!.isNotEmpty) ...[
+                                                  Flexible(
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFFBBDEFB),
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: Text(
+                                                        paper.abstractId!,
+                                                        style: const TextStyle(
+                                                          fontSize: 10.5,
+                                                          fontWeight: FontWeight.bold,
+                                                          color: Color(0xFF0D47A1),
+                                                        ),
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.ellipsis,
                                                       ),
                                                     ),
                                                   ),
+                                                  const SizedBox(width: 8),
+                                                ],
                                                 const Spacer(),
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -639,7 +827,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                                       borderRadius: BorderRadius.circular(8),
                                                     ),
                                                     child: Text(
-                                                      '🏛️ ${paper.targetVenue}',
+                                                      ' ${paper.targetVenue}',
                                                       style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFB71C1C)),
                                                     ),
                                                   ),
@@ -651,7 +839,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                                       borderRadius: BorderRadius.circular(8),
                                                     ),
                                                     child: Text(
-                                                      '📅 Submit: ${paper.submissionDeadline!.day}/${paper.submissionDeadline!.month}/${paper.submissionDeadline!.year}',
+                                                      'Submit: ${paper.submissionDeadline!.day}/${paper.submissionDeadline!.month}/${paper.submissionDeadline!.year}',
                                                       style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                                                     ),
                                                   ),
@@ -708,7 +896,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                                                                  const Icon(Icons.edit_note_rounded, size: 13, color: VelvetColors.periwinkle),
                                                                  const SizedBox(width: 3),
                                                                  Text(
-                                                                   'Annotate PDF 📝',
+                                                                   'Annotate PDF',
                                                                    style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                                                                  ),
                                                                ],
@@ -773,13 +961,31 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
                       },
                     );
                   },
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const VSkeletonList(itemCount: 3, itemHeight: 110),
                 error: (err, _) => Center(child: Text('Error loading papers: $err')),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildResearchChip(String label, String title, String venue, String keywords) {
+    return ActionChip(
+      avatar: const Icon(Icons.menu_book_rounded, size: 13, color: VelvetColors.periwinkle),
+      label: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+      backgroundColor: VelvetColors.cardSurface(context),
+      side: BorderSide(color: VelvetColors.periwinkle.withValues(alpha: 0.35)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        _showAddPaperSheet(
+          initialTitle: title,
+          initialVenue: venue,
+          initialKeywords: keywords,
+        );
+      },
     );
   }
 }
@@ -813,7 +1019,15 @@ class _ResPill extends StatelessWidget {
 }
 
 class _AddPaperSheet extends ConsumerStatefulWidget {
-  const _AddPaperSheet();
+  final String? initialTitle;
+  final String? initialVenue;
+  final String? initialKeywords;
+
+  const _AddPaperSheet({
+    this.initialTitle,
+    this.initialVenue,
+    this.initialKeywords,
+  });
 
   @override
   ConsumerState<_AddPaperSheet> createState() => _AddPaperSheetState();
@@ -834,6 +1048,42 @@ class _AddPaperSheetState extends ConsumerState<_AddPaperSheet> {
   bool _isAutofilling = false;
 
   final List<String> _venuePresetChips = ['arXiv', 'IEEE', 'ACM', 'SSRN', 'Springer', 'Nature', 'Cryptology ePrint'];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialTitle != null) {
+      _titleController.text = widget.initialTitle!;
+    }
+    if (widget.initialVenue != null) {
+      _venueController.text = widget.initialVenue!;
+    }
+    if (widget.initialKeywords != null) {
+      _keywordsController.text = widget.initialKeywords!;
+    }
+  }
+
+  String? _attachedPdfName;
+
+  Future<void> _pickPdf() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+    if (result == null || result.files.isEmpty) return;
+    final picked = result.files.single;
+    final safeName = SecuritySanitizer.sanitizeFileName(picked.name);
+    if (!mounted) return;
+    setState(() {
+      _attachedPdfName = safeName;
+      if (_titleController.text.trim().isEmpty) {
+        _titleController.text = safeName.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), '');
+      }
+      if (picked.path != null && _linkController.text.trim().isEmpty) {
+        _linkController.text = picked.path!;
+      }
+    });
+  }
 
   Future<void> _autofill() async {
     final title = _titleController.text.trim();
@@ -914,6 +1164,7 @@ class _AddPaperSheetState extends ConsumerState<_AddPaperSheet> {
     );
 
     await ref.read(researchRepositoryProvider).insertPaper(companion);
+    unawaited(ReviewService.recordAction()); // 5-star review counter
 
     // Physical success haptic vibration
     await ref.read(hapticServiceProvider).successPattern();
@@ -1079,7 +1330,7 @@ class _AddPaperSheetState extends ConsumerState<_AddPaperSheet> {
                         ),
                         ...projects.map((p) => DropdownMenuItem<int?>(
                               value: p.id,
-                              child: Text('🔗 Project: ${p.name}', style: TextStyle(color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold)),
+                              child: Text('Project: ${p.name}', style: TextStyle(color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold)),
                             )),
                       ],
                       onChanged: (val) => setState(() => _selectedProjectId = val),
@@ -1092,8 +1343,42 @@ class _AddPaperSheetState extends ConsumerState<_AddPaperSheet> {
 
                 TextFormField(
                   controller: _linkController,
-                  decoration: buildInputDecoration('Research Paper Link'),
+                  decoration: buildInputDecoration('Research Paper Link or Local PDF Path'),
                   style: TextStyle(color: VelvetColors.textPrimary(context)),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: VelvetColors.mint,
+                        side: BorderSide(color: VelvetColors.mint.withValues(alpha: 0.45)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      icon: const Icon(Icons.attach_file_rounded, size: 15),
+                      label: Text(
+                        _attachedPdfName == null ? 'Attach PDF' : _attachedPdfName!,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                      ),
+                      onPressed: _pickPdf,
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: VelvetColors.periwinkle,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(Icons.picture_as_pdf_rounded, size: 15),
+                      label: const Text('PDF Opener', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      onPressed: () => PdfResearchViewerSheet.show(context),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
 
@@ -1201,6 +1486,54 @@ class _AddPaperSheetState extends ConsumerState<_AddPaperSheet> {
                 SizedBox(height: MediaQuery.of(context).viewInsets.bottom + MediaQuery.of(context).padding.bottom + 220),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResearchToolbarBtn extends StatelessWidget {
+  const _ResearchToolbarBtn({
+    required this.icon,
+    required this.label,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: VelvetColors.cardSurface(context),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: accent.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: accent),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: VelvetColors.textPrimary(context),
+                ),
+              ),
+            ],
           ),
         ),
       ),

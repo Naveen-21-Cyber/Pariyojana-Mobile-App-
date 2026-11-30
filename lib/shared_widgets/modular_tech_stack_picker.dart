@@ -22,42 +22,51 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
   final TextEditingController _customController = TextEditingController();
 
   static const Map<String, Map<String, dynamic>> _categories = {
+    'most_used': {
+      'title': '⭐ Most Used & Popular',
+      'icon': Icons.star_rounded,
+      'items': [
+        'Flutter', 'React', 'Next.js 15', 'TypeScript', 'Python', 'Node.js',
+        'PostgreSQL', 'Supabase', 'FastAPI', 'Docker', 'TailwindCSS',
+        'DeepSeek R1', 'Claude 3.7 Sonnet', 'GPT-4o', 'LangGraph', 'Bun',
+        'AWS', 'GitHub Actions', 'SQLite', 'Redis', 'Vite 6', 'Kotlin Multiplatform',
+      ],
+    },
     'languages': {
       'title': 'Core Languages & Runtimes',
       'icon': Icons.code_rounded,
       'items': [
-        'Python', 'Dart', 'TypeScript', 'JavaScript', 'Rust', 'Go', 'Java',
-        'C++', 'C#', 'Swift', 'Kotlin', 'PHP', 'Mojo', 'Zig', 'Solidity',
-        'SQL', 'Bash / Shell', 'R', 'Scala', 'Elixir'
+        'Python', 'Dart', 'TypeScript', 'JavaScript', 'Rust', 'Go', 'Java 21+',
+        'C++', 'C#', 'Swift 6', 'Kotlin', 'PHP', 'Zig',
+        'SQL', 'Bash / Shell', 'R', 'Elixir'
       ],
     },
     'frontend': {
-      'title': 'Frontend & Mobile Frameworks',
+      'title': 'Frontend & Web Frameworks',
       'icon': Icons.devices_rounded,
       'items': [
-        'Flutter', 'React', 'Next.js', 'React Native', 'Svelte', 'Vue.js',
-        'Angular', 'TailwindCSS', 'Shadcn/UI', 'Vite', 'Nuxt.js', 'Astro',
-        'Remix', 'Expo', 'HTML5/CSS3', 'Bootstrap 5', 'Three.js', 'Electron', 'Tauri'
+        'Flutter', 'React 19', 'Next.js 15', 'React Native', 'Vite 6',
+        'TailwindCSS v4', 'Shadcn/UI', 'Svelte', 'Vue.js', 'Angular',
+        'Astro', 'Expo', 'HTML5/CSS3', 'Three.js', 'Tauri', 'Electron'
       ],
     },
     'backend': {
       'title': 'Backend & Microservices APIs',
       'icon': Icons.dns_rounded,
       'items': [
-        'FastAPI', 'Node.js', 'Express', 'Spring Boot', 'Django', 'Flask',
-        'Bun', 'Gin (Go)', 'Fiber (Go)', 'Actix Web (Rust)', 'Axum (Rust)',
-        'ASP.NET Core', 'Laravel (PHP)', 'GraphQL', 'gRPC', 'WebSockets',
-        'tRPC', 'NestJS', 'Celery', 'Kafka'
+        'FastAPI', 'Node.js', 'Bun', 'Spring Boot 3', 'Express', 'Django',
+        'Gin (Go)', 'Fiber (Go)', 'Axum (Rust)', 'NestJS', 'ASP.NET Core',
+        'GraphQL', 'gRPC', 'WebSockets', 'tRPC', 'Kafka', 'Celery'
       ],
     },
     'database': {
       'title': 'Databases, Vector DBs & Storage',
       'icon': Icons.storage_rounded,
       'items': [
-        'Supabase', 'PostgreSQL', 'pgvector', 'Vector DB', 'Pinecone', 'Qdrant',
-        'ChromaDB', 'Weaviate', 'Milvus', 'Redis', 'MongoDB', 'SQLCipher',
-        'SQLite', 'Drift DB', 'ClickHouse', 'Neo4j', 'Neon PG', 'Turso (LibSQL)',
-        'Firebase Firestore', 'PlanetScale', 'MySQL', 'Elasticsearch'
+        'Supabase', 'PostgreSQL', 'pgvector', 'Pinecone', 'Qdrant',
+        'ChromaDB', 'Redis', 'MongoDB', 'SQLCipher', 'SQLite', 'Drift DB',
+        'ClickHouse', 'Neon PG', 'Turso (LibSQL)', 'Firebase Firestore',
+        'MySQL', 'Elasticsearch'
       ],
     },
     'cloud': {
@@ -65,71 +74,63 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
       'icon': Icons.cloud_done_rounded,
       'items': [
         'Docker', 'Kubernetes', 'AWS', 'Google Cloud (GCP)', 'Azure',
-        'Cloudflare Workers', 'Vercel', 'Supabase Cloud', 'Terraform',
-        'GitHub Actions', 'Linux Server', 'Nginx', 'Railway', 'Render',
-        'DigitalOcean', 'Fly.io', 'Datadog', 'Prometheus'
+        'Cloudflare Workers', 'Vercel', 'Terraform', 'GitHub Actions',
+        'Linux Server', 'Nginx', 'Railway', 'Render', 'Datadog'
       ],
     },
     'ai': {
-      'title': 'AI, Machine Learning & Agent Systems',
+      'title': 'AI, Agent Systems & LLMs',
       'icon': Icons.psychology_rounded,
       'items': [
-        'ML Regression', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'XGBoost',
-        'LangChain', 'LlamaIndex', 'Ollama', 'DeepSeek R1', 'DeepSeek V3',
-        'Gemini 2.0 Flash', 'OpenAI o3-mini', 'GPT-4o', 'Claude 3.5 Sonnet',
-        'Llama 4 Scout', 'vLLM', 'Hugging Face', 'CrewAI', 'RAG Architecture',
-        'Computer Vision (OpenCV)', 'NLP Transformers', 'Whisper AI', 'Mistral AI', 'Qwen 3'
+        'DeepSeek R1', 'DeepSeek V3', 'Claude 3.7 Sonnet', 'Claude 3.5 Sonnet',
+        'Gemini 2.5 Flash', 'OpenAI o3-mini', 'GPT-4o', 'LangGraph', 'LangChain',
+        'LlamaIndex', 'Ollama', 'vLLM', 'Hugging Face', 'CrewAI', 'RAG Architecture',
+        'PyTorch', 'Computer Vision (OpenCV)', 'Whisper AI', 'Mistral AI', 'Qwen 2.5'
       ],
     },
     'security': {
       'title': 'Security & Cryptography',
       'icon': Icons.security_rounded,
       'items': [
-        'SQLCipher', 'JWT / OAuth2', 'OpenSSL', 'Biometric Auth', 'AES-256',
-        'RSA Encryption', 'Zero Trust', 'OWASP', 'Pen Testing', 'Burp Suite',
-        'Snyk', 'SonarQube', 'Vault (HashiCorp)', 'mTLS', 'SAST / DAST',
-        'PKI / Certificate Mgmt', 'Keycloak', 'Passkeys / FIDO2'
+        'SQLCipher', 'JWT / OAuth2', 'Biometric Auth', 'AES-256',
+        'RSA Encryption', 'Zero Trust', 'Passkeys / FIDO2', 'OWASP',
+        'Pen Testing', 'Burp Suite', 'Snyk', 'SonarQube', 'Vault (HashiCorp)', 'mTLS'
       ],
     },
     'data_eng': {
       'title': 'Data Engineering & Analytics',
       'icon': Icons.bar_chart_rounded,
       'items': [
-        'Apache Spark', 'Apache Kafka', 'Apache Airflow', 'dbt', 'Great Expectations',
-        'Pandas', 'Polars', 'DuckDB', 'BigQuery', 'Snowflake', 'Redshift',
-        'Databricks', 'MLflow', 'Metabase', 'Apache Flink', 'dlt (data load tool)',
-        'Airbyte', 'Fivetran', 'Apache Iceberg'
+        'Apache Spark', 'Apache Kafka', 'Apache Airflow', 'dbt',
+        'Pandas', 'Polars', 'DuckDB', 'BigQuery', 'Snowflake',
+        'Databricks', 'Metabase', 'Airbyte'
       ],
     },
     'testing': {
       'title': 'Testing & Quality Assurance',
       'icon': Icons.verified_rounded,
       'items': [
-        'Jest', 'Pytest', 'Playwright', 'Cypress', 'Selenium', 'k6 Load Testing',
-        'JMeter', 'Postman', 'Swagger / OpenAPI', 'Flutter Test', 'Patrol',
-        'Mockito', 'Detox (RN)', 'Vitest', 'TestContainers', 'Storybook',
-        'Appium', 'Artillery', 'Allure Reports'
+        'Playwright', 'Jest', 'Pytest', 'Cypress', 'Flutter Test',
+        'Patrol', 'Vitest', 'Postman', 'k6 Load Testing', 'Mockito', 'Storybook'
       ],
     },
     'mobile_native': {
       'title': 'Mobile Native & Cross-Platform',
       'icon': Icons.phone_android_rounded,
       'items': [
-        'Jetpack Compose', 'SwiftUI', 'Capacitor', 'ARCore / ARKit',
-        'BLE / Bluetooth', 'NFC', 'Push Notifications (FCM/APNs)', 'In-App Purchase',
-        'Biometrics (local_auth)', 'Wear OS', 'watchOS', 'Android NDK',
-        'Background Services', 'Deep Links / App Links', 'Kotlin Multiplatform',
-        'Compose Multiplatform'
+        'Kotlin Multiplatform (KMP)', 'Compose Multiplatform', 'Jetpack Compose',
+        'SwiftUI', 'BLE / Bluetooth', 'NFC', 'Push Notifications (FCM)',
+        'In-App Purchase', 'Biometrics (Local Auth)', 'Background Services',
+        'Deep Links / App Links'
       ],
     },
     'emerging': {
       'title': 'Emerging Tech & Web3',
       'icon': Icons.rocket_launch_rounded,
       'items': [
-        'Solidity', 'Ethereum', 'Solana', 'IPFS', 'Web3.js', 'Ethers.js',
-        'WebAssembly (WASM)', 'Edge Computing', 'Quantum Computing (Qiskit)',
-        'Digital Twins', 'IoT (MQTT)', 'ROS 2 (Robotics)', 'Unity (XR)',
-        'Unreal Engine', 'OpenXR / WebXR', 'LiDAR / Point Cloud', 'Federated Learning'
+        'Solidity', 'Ethereum', 'Solana', 'WebAssembly (WASM)',
+        'Edge Computing', 'IoT (MQTT)', 'ROS 2 (Robotics)', 'Unity',
+        'Unreal Engine 5', 'Federated Learning'
       ],
     },
   };
@@ -174,9 +175,9 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'MODULAR TECH STACK REGISTRY 🧩',
+              'MODULAR TECH STACK REGISTRY',
               style: TextStyle(
-                fontFamily: GoogleFonts.outfit().fontFamily,
+                fontFamily: GoogleFonts.ubuntu().fontFamily,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.8,
@@ -287,7 +288,7 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              isSelected ? '✓ $pick' : '+ $pick',
+                              isSelected ?' $pick' : '+ $pick',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -356,25 +357,30 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
 
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
+            child: Material(
               color: cardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: VelvetColors.border(context)),
-            ),
-            child: ExpansionTile(
-              leading: Icon(icon, size: 18, color: VelvetColors.coralPeach),
-              title: Text(
-                title,
-                style: TextStyle(
-                  fontFamily: GoogleFonts.outfit().fontFamily,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: textColor,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: VelvetColors.border(context)),
                 ),
-              ),
-              childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                child: Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    leading: Icon(icon, size: 18, color: VelvetColors.coralPeach),
+                    title: Text(
+                      title,
+                      style: TextStyle(
+                        fontFamily: GoogleFonts.ubuntu().fontFamily,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
+                      ),
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -415,7 +421,7 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Text(
-                                '★ AI',
+                                'AI',
                                 style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: VelvetColors.coralPeach),
                               ),
                             ),
@@ -428,8 +434,11 @@ class _ModularTechStackPickerState extends State<ModularTechStackPicker> {
                 ),
               ],
             ),
-          );
-        }),
+          ),
+        ),
+      ),
+    );
+  }),
       ],
     );
   }

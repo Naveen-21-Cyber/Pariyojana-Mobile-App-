@@ -220,8 +220,8 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
         setState(() {
           _isEvaluating = false;
           _feedback = isCorrect
-              ? 'Score: 100/100 🎯 (Correct! Option $ans is accurate).'
-              : 'Score: 0/100 ⚠️ (Incorrect. The correct answer was $correctOpt).';
+              ?'Score: 100/100 (Correct! Option $ans is accurate).'
+              : 'Score: 0/100 (Incorrect. The correct answer was $correctOpt).';
         });
       }
       return;
@@ -248,7 +248,7 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
         final score = wordCount < 5 ? 25 : (wordCount < 15 ? 55 : 85);
         setState(() {
           _isEvaluating = false;
-          _feedback = 'Score: $score/100 🎯\n'
+          _feedback = 'Score: $score/100 \n'
               '${wordCount < 10 ? "Answer is brief. Include specific domain terms." : "Solid response articulating principles for ${widget.job.company}."}';
         });
       }
@@ -343,9 +343,9 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'AI INTERVIEW STUDIO 🎙️',
+                                'AI INTERVIEW STUDIO',
                                 style: TextStyle(
-                                  fontFamily: GoogleFonts.outfit().fontFamily,
+                                  fontFamily: GoogleFonts.ubuntu().fontFamily,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w900,
                                   color: VelvetColors.coralPeach,
@@ -402,7 +402,7 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
                       const CircularProgressIndicator(color: VelvetColors.coralPeach),
                       const SizedBox(height: 16),
                       Text(
-                        '🤖 Generating 15 custom questions (7 Written + 8 MCQ)...',
+                        'Generating 15 custom questions (7 Written + 8 MCQ)...',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                         textAlign: TextAlign.center,
                       ),
@@ -417,7 +417,7 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
                       const Icon(Icons.emoji_events_rounded, size: 64, color: VelvetColors.coralPeach),
                       const SizedBox(height: 12),
                       Text(
-                        '🎉 Mock Technical Interview Complete!',
+                        'Mock Technical Interview Complete!',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                         textAlign: TextAlign.center,
                       ),
@@ -438,7 +438,7 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             icon: const Icon(Icons.refresh_rounded, size: 16),
-                            label: const Text('Restart Interview 🔄', style: TextStyle(fontWeight: FontWeight.bold)),
+                            label: const Text('Restart Interview', style: TextStyle(fontWeight: FontWeight.bold)),
                             onPressed: _restartInterview,
                           ),
                         ],
@@ -493,7 +493,7 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
                         children: [
                           const Icon(Icons.mic_rounded, size: 12, color: VelvetColors.mint),
                           const SizedBox(width: 4),
-                          Text('Studio Audio Sync Active 🎙️', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: textColor)),
+                          Text('Studio Audio Sync Active', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: textColor)),
                         ],
                       ),
                     ),
@@ -607,7 +607,7 @@ class _AiInterviewSimulatorState extends ConsumerState<AiInterviewSimulator> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.send_rounded, size: 14),
-                      label: const Text('Evaluate Answer 🤖', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                      label: const Text('Evaluate Answer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
                       onPressed: _isEvaluating ? null : _submitAnswer,
                     ),
                   ],

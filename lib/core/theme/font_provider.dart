@@ -101,7 +101,7 @@ extension AppFontFamilyExt on AppFontFamily {
           return GoogleFonts.pacificoTextTheme(base);
       }
     } catch (_) {
-      return base;
+      return GoogleFonts.ubuntuTextTheme(base);
     }
   }
 
@@ -118,7 +118,7 @@ extension AppFontFamilyExt on AppFontFamily {
     try {
       return buildTextTheme(const TextTheme()).bodyMedium?.fontFamily;
     } catch (_) {
-      return null;
+      return GoogleFonts.ubuntu().fontFamily;
     }
   }
 }

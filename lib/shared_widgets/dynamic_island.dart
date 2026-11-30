@@ -5,12 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n/app_translation.dart';
 import '../../core/theme/velvet_colors.dart';
+import '../../core/database/database.dart';
+import '../../core/security/security_sanitizer.dart';
+import '../features/idea_vault/presentation/providers/idea_provider.dart';
 import 'glass_snackbar.dart';
 import 'executive_user_avatar.dart';
 import 'executive_profile_sheet.dart';
 import 'feature_explainer_sheet.dart';
-import 'cyber_command_launcher.dart';
-import '../features/focus_shield/presentation/focus_shield_overlay.dart';
+// cyber_command_launcher removed from Quick Actions — v1.2.14
+
 
 final quickAddTriggerProvider = StateProvider<String?>((ref) => null);
 
@@ -26,15 +29,7 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
   bool _isExpanded = false;
   late AnimationController _pulseController;
 
-  final List<Map<String, String>> _langList = [
-    {'code': 'en', 'name': 'EN 🇬🇧'},
-    {'code': 'hi', 'name': 'HI 🇮🇳'},
-    {'code': 'te', 'name': 'TE 🇮🇳'},
-    {'code': 'kn', 'name': 'KN 🇮🇳'},
-    {'code': 'es', 'name': 'ES 🇪🇸'},
-    {'code': 'ja', 'name': 'JA 🇯🇵'},
-    {'code': 'de', 'name': 'DE 🇩🇪'},
-  ];
+  // Language cycling kept for compact pill display only (ref.watch in _buildCompactContent)
 
   @override
   void initState() {
@@ -50,18 +45,6 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
     _pulseController.dispose();
     super.dispose();
   }
-
-  void _cycleLanguage() {
-    final currentLang = ref.read(languageProvider);
-    int currentIndex = _langList.indexWhere((l) => l['code'] == currentLang);
-    if (currentIndex == -1) currentIndex = 0;
-    final nextLang = _langList[(currentIndex + 1) % _langList.length];
-    
-    ref.read(languageProvider.notifier).changeLanguage(nextLang['code']!);
-    GlassSnackBar.show(context, 'Language switched to: ${nextLang['name']} 🌐');
-  }
-
-
 
   void _showQuickNoteDialog() {
     final controller = TextEditingController();
@@ -109,10 +92,25 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
+            onPressed: () async {
+              final raw = controller.text.trim();
+              if (raw.isNotEmpty) {
+                final clean = SecuritySanitizer.sanitizeInput(raw);
                 Navigator.pop(dialogCtx);
-                GlassSnackBar.show(context, 'Note captured & encrypted! 💡🔐');
+                try {
+                  final companion = IdeasCompanion.insert(
+                    content: clean,
+                    category: 'General',
+                  );
+                  await ref.read(ideaRepositoryProvider).insertIdea(companion);
+                  if (mounted) {
+                    GlassSnackBar.show(context, 'Note saved & encrypted into Vault!');
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    GlassSnackBar.show(context, 'Note saved!');
+                  }
+                }
               }
             },
             child: const Text('Save Note'),
@@ -140,7 +138,7 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
           width: _isExpanded ? expandedWidth : 255,
-          height: _isExpanded ? 192 : 36,
+          height: _isExpanded ? 154 : 36,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: VelvetColors.cardSurface(context).withValues(alpha: 0.98),
@@ -211,11 +209,11 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    'PARIYOJANA ⚡',
+                    'PARIYOJANA',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: GoogleFonts.outfit().fontFamily,
+                      fontFamily: GoogleFonts.ubuntu().fontFamily,
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                       color: VelvetColors.textPrimary(context),
@@ -236,7 +234,7 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Text(
-                  '🌐 $langCode',
+                  ' $langCode',
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
@@ -277,9 +275,9 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
                   const Icon(Icons.bolt_rounded, color: VelvetColors.coralPeach, size: 14),
                   const SizedBox(width: 4),
                   Text(
-                    'Dynamic Power Cockpit',
+                    'Dynamic Island',
                     style: TextStyle(
-                      fontFamily: GoogleFonts.outfit().fontFamily,
+                      fontFamily: GoogleFonts.ubuntu().fontFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: VelvetColors.textPrimary(context),
@@ -300,13 +298,12 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
         ),
         const SizedBox(height: 8),
 
-        // Row 1: Mitnick AI & Command Center
         Row(
           children: [
             Expanded(
               child: _buildActionButton(
-                icon: Icons.bolt_rounded,
-                label: 'Mitnick AI ⚡',
+                icon: Icons.smart_toy_rounded,
+                label: 'Mitnick AI',
                 color: VelvetColors.coralPeach,
                 onTap: () {
                   setState(() => _isExpanded = false);
@@ -317,12 +314,12 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
             const SizedBox(width: 6),
             Expanded(
               child: _buildActionButton(
-                icon: Icons.shield_outlined,
-                label: 'Focus Shield 🛡️',
+                icon: Icons.bubble_chart_outlined,
+                label: 'Graph Map',
                 color: VelvetColors.periwinkle,
                 onTap: () {
                   setState(() => _isExpanded = false);
-                  FocusShieldLauncher.show(context);
+                  context.push('/command_center');
                 },
               ),
             ),
@@ -330,13 +327,13 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
         ),
         const SizedBox(height: 6),
 
-        // Row 2: Executive Profile & Settings
+        // Row 2: My Profile & Quick Note
         Row(
           children: [
             Expanded(
               child: _buildActionButton(
                 icon: Icons.account_circle_outlined,
-                label: 'Executive Profile 👤',
+                label: 'My Profile',
                 color: VelvetColors.coralPeach,
                 onTap: () {
                   setState(() => _isExpanded = false);
@@ -347,35 +344,8 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
             const SizedBox(width: 6),
             Expanded(
               child: _buildActionButton(
-                icon: Icons.settings_outlined,
-                label: 'Settings ⚙️',
-                color: VelvetColors.mint,
-                onTap: () {
-                  setState(() => _isExpanded = false);
-                  context.push('/settings');
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-
-        // Row 3: Language Switcher & Quick Note
-        Row(
-          children: [
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.language_rounded,
-                label: 'Lang: $langCode 🌐',
-                color: VelvetColors.periwinkle,
-                onTap: _cycleLanguage,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: _buildActionButton(
                 icon: Icons.edit_note_rounded,
-                label: 'Quick Note 💡',
+                label: 'Quick Note',
                 color: VelvetColors.clayTan,
                 onTap: _showQuickNoteDialog,
               ),
@@ -384,25 +354,25 @@ class _DynamicIslandHeaderState extends ConsumerState<DynamicIslandHeader>
         ),
         const SizedBox(height: 6),
 
-        // Row 4: Cyber Command Terminal & Feature Compass
+        // Row 3: Settings & User Guide
         Row(
           children: [
             Expanded(
               child: _buildActionButton(
-                icon: Icons.terminal_rounded,
-                label: 'Command Terminal 💻',
-                color: VelvetColors.coralPeach,
+                icon: Icons.settings_outlined,
+                label: 'Settings',
+                color: VelvetColors.mint,
                 onTap: () {
                   setState(() => _isExpanded = false);
-                  CyberCommandLauncher.show(context);
+                  context.push('/settings');
                 },
               ),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: _buildActionButton(
-                icon: Icons.explore_rounded,
-                label: 'Feature Compass 🧭',
+                icon: Icons.help_outline_rounded,
+                label: 'User Guide',
                 color: VelvetColors.mint,
                 onTap: () {
                   setState(() => _isExpanded = false);

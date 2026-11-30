@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velvet/features/presentation/navigation_shell.dart';
 import 'package:drift/drift.dart' as drift;
@@ -9,6 +12,7 @@ import '../../../../core/i18n/app_translation.dart';
 import '../../../../shared_widgets/clay_card.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
 import '../../../../core/haptics/haptic_service.dart';
+import '../../../../shared_widgets/tab_tour.dart';
 import '../../../project_tracker/presentation/providers/project_provider.dart';
 import '../providers/job_provider.dart';
 import '../../../../shared_widgets/interactive_3d_tilt_card.dart';
@@ -16,7 +20,10 @@ import '../widgets/pdf_resume_matcher.dart';
 import '../widgets/lpa_tax_calculator.dart';
 import '../widgets/job_analytics_funnel.dart';
 import '../widgets/company_dossier_modal.dart';
-import '../../../../shared_widgets/workspace_tab_guide_modal.dart';
+import '../../../../shared_widgets/ios_polish_widgets.dart';
+import '../../../../shared_widgets/ai_sparkle_guide_modal.dart';
+import '../../../../core/review/review_service.dart';
+import '../../../../shared_widgets/professional_icon.dart';
 
 class JobsScreen extends ConsumerStatefulWidget {
   const JobsScreen({super.key});
@@ -28,8 +35,11 @@ class JobsScreen extends ConsumerStatefulWidget {
 class _JobsScreenState extends ConsumerState<JobsScreen> {
   String _selectedStageFilter = 'All';
   final List<String> _stages = ['All', 'Saved', 'Applied', 'Shortlisted', 'Interview', 'Offer', 'Rejected'];
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
-  void _showAddJobSheet() {
+
+  void _showAddJobSheet({String? initialCompany, String? initialRole, String? initialChannel}) {
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
@@ -37,7 +47,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       enableDrag: true,
       isDismissible: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _AddJobSheet(),
+      builder: (context) => _AddJobSheet(
+        initialCompany: initialCompany,
+        initialRole: initialRole,
+        initialChannel: initialChannel,
+      ),
     );
   }
 
@@ -81,42 +95,143 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 120.0),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 96.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TranslatedText(
-                          'Job Applications',
-                          style: Theme.of(context).textTheme.displaySmall,
-                        ),
-                        const SizedBox(height: 4),
-                        TranslatedText(
-                          'Pipeline: Saved → Applied → Shortlisted → Interview → Offer.',
-                          style: TextStyle(
-                            color: VelvetColors.textSecondary(context),
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: TranslatedText(
+                        'Job Applications',
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.menu_book_rounded, color: VelvetColors.periwinkle),
-                    tooltip: 'Job Tracker & Career Guide 📖',
-                    onPressed: () => WorkspaceTabGuideModal.show(context, initialTab: 'jobs'),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              AiSparkleGuideModal.show(
+                                context,
+                                featureName: 'Job Pipeline & Offer Tracker',
+                                description: 'End-to-end recruitment pipeline, PDF resume matching, in-hand tax projections, and company dossiers.',
+                                capabilities: const [
+                                  {'icon': 'GOAL', 'title': 'PDF Resume Matcher', 'detail': 'Compare job descriptions against your resume for keyword gap analysis.'},
+                                  {'icon': 'FIN', 'title': 'LPA Tax Calculator', 'detail': 'Interactive slab model computing monthly take-home and tax liabilities.'},
+                                  {'icon': 'DATA', 'title': 'Pipeline Funnel', 'detail': 'Real-time conversion drop-off analysis from Application to Offer.'},
+                                  {'icon': '•', 'title': 'Company Dossier', 'detail': 'Track interview rounds, tech stack, compensation, and offer dates.'},
+                                  {'icon': '•', 'title': 'Follow-Up Reminders', 'detail': 'Automated local notifications for post-interview check-ins.'},
+                                ],
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: VelvetColors.vedicGold.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: VelvetColors.vedicGold.withValues(alpha: 0.5), width: 1.2),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.auto_awesome_rounded, size: 14, color: VelvetColors.vedicGold),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Guide',
+                                    style: GoogleFonts.ubuntu(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: VelvetColors.vedicGold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              TabTour.showManual(AppTab.jobs, context);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: VelvetColors.coralPeach.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: VelvetColors.coralPeach.withValues(alpha: 0.5), width: 1.2),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const ProfessionalIcon('PLAY', size: 14),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Tour & Game',
+                                    style: GoogleFonts.ubuntu(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: VelvetColors.coralPeach,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
+              TranslatedText(
+                'Pipeline: Saved → Applied → Shortlisted → Interview → Offer.',
+                style: TextStyle(
+                  color: VelvetColors.textSecondary(context),
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: VelvetColors.mint,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 15),
+                  label: const Text(
+                    'Add New Jobs',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  ),
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    _showAddJobSheet();
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
 
               // Stats pills bar
               jobsAsync.when(
@@ -132,39 +247,6 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       _JobPill(label: 'Applied', count: applied, color: VelvetColors.periwinkle),
                       _JobPill(label: 'Interviews', count: interviews, color: const Color(0xFFFFE4B5)),
                       _JobPill(label: 'Offers', count: offers, color: VelvetColors.mint),
-                      GestureDetector(
-                        onTap: () => CompanyDossierModal.show(context),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: VelvetColors.coralPeach,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: Colors.white, width: 1.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: VelvetColors.coralPeach.withValues(alpha: 0.3),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.saved_search_rounded, size: 14, color: Colors.white),
-                              SizedBox(width: 4),
-                              Text(
-                                '🏢 AI Company & JD Intel 🕵️‍♂️',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                     ],
                   );
                 },
@@ -178,7 +260,90 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 loading: () => const SizedBox.shrink(),
                 error: (_, __) => const SizedBox.shrink(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+
+              // Company Dossier & Resume Fit right below Job Pipeline Funnel
+              Row(
+                children: [
+                  Expanded(
+                    child: ClayCard(
+                      color: VelvetColors.cardSurface(context),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                      onTap: () => CompanyDossierModal.show(context),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: VelvetColors.coralPeach.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.business_center_rounded, color: VelvetColors.coralPeach, size: 18),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Company Dossier', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: VelvetColors.textPrimary(context))),
+                                const SizedBox(height: 2),
+                                Text('Research & salary intel', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: VelvetColors.textSecondary(context))),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ClayCard(
+                      color: VelvetColors.cardSurface(context),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                      onTap: () => PdfResumeMatcherModal.show(context),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: VelvetColors.periwinkle.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.analytics_outlined, color: VelvetColors.periwinkle, size: 18),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Resume Fit', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: VelvetColors.textPrimary(context))),
+                                const SizedBox(height: 2),
+                                Text('Match CV against job', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: VelvetColors.textSecondary(context))),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // iOS-style search bar
+              VSearchBar(
+                controller: _searchCtrl,
+                hint: 'Search companies, roles...',
+                cyclingHints: const [
+                  'Search companies, roles...',
+                  'Search Google, Stripe, OpenAI...',
+                  'Filter by Wishlist, Applied, Offer...',
+                  'Search target LPA salary offers...',
+                ],
+                onChanged: (q) => setState(() => _searchQuery = q.toLowerCase()),
+              ),
+              const SizedBox(height: 12),
+
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -216,70 +381,55 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               ),
               const SizedBox(height: 12),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: ClayCard(
-                      color: VelvetColors.cardSurface(context),
-                      padding: const EdgeInsets.all(12),
-                      onTap: () => PdfResumeMatcherModal.show(context),
-                      child: Row(
+              ClayCard(
+                color: VelvetColors.cardSurface(context),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                onTap: () => LpaTaxCalculatorModal.show(context),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: VelvetColors.periwinkle.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.calculate_rounded, color: VelvetColors.periwinkle, size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: VelvetColors.coralPeach.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
+                          Text(
+                            'LPA Tax Calculator',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                              color: VelvetColors.textPrimary(context),
                             ),
-                            child: const Icon(Icons.picture_as_pdf_rounded, color: VelvetColors.coralPeach, size: 18),
                           ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('🎯 AI Resume Matcher', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
-                                SizedBox(height: 2),
-                                Text('Scan CV & test JD fit %', style: TextStyle(fontSize: 9.5)),
-                              ],
+                          const SizedBox(height: 2),
+                          Text(
+                            'Calculate monthly in-hand take-home salary',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: VelvetColors.textSecondary(context),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ClayCard(
-                      color: VelvetColors.cardSurface(context),
-                      padding: const EdgeInsets.all(12),
-                      onTap: () => LpaTaxCalculatorModal.show(context),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: VelvetColors.periwinkle.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.calculate_rounded, color: VelvetColors.periwinkle, size: 18),
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('🧮 LPA Tax Calculator', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
-                                SizedBox(height: 2),
-                                Text('Calculate in-hand salary', style: TextStyle(fontSize: 9.5)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: VelvetColors.textSecondary(context),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
 
               const SizedBox(height: 16),
@@ -287,14 +437,26 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               jobsAsync.when(
                 data: (jobs) {
                   final filtered = jobs.where((j) {
+                    if (_searchQuery.isNotEmpty &&
+                        !j.company.toLowerCase().contains(_searchQuery) &&
+                        !j.role.toLowerCase().contains(_searchQuery)) {
+                      return false;
+                    }
                     if (_selectedStageFilter == 'All') return true;
                     return j.status == _selectedStageFilter;
                   }).toList();
 
+                  if (filtered.isEmpty && _searchQuery.isNotEmpty) {
+                    return const VEmptyState(
+                      icon: Icons.work_off_rounded,
+                      headline: 'No matching jobs',
+                      subtext: 'Try a different company or role name.',
+                    );
+                  }
                   if (filtered.isEmpty) {
                     return Center(
                       child: Container(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topLeft,
@@ -341,17 +503,88 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(fontSize: 11.5, color: VelvetColors.textSecondary(context)),
                             ),
-                            const SizedBox(height: 14),
-                            ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: VelvetColors.mint,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: VelvetColors.mint,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                  ),
+                                  icon: const Icon(Icons.add_rounded, size: 16),
+                                  label: const Text('Add Application', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                                  onPressed: () => _showAddJobSheet(),
+                                ),
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: VelvetColors.coralPeach,
+                                    side: BorderSide(color: VelvetColors.coralPeach.withValues(alpha: 0.5)),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                  ),
+                                  icon: const Icon(Icons.description_rounded, size: 15, color: VelvetColors.coralPeach),
+                                  label: const Text('Resume Matcher', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  onPressed: () => PdfResumeMatcherModal.show(context),
+                                ),
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: VelvetColors.periwinkle,
+                                    side: BorderSide(color: VelvetColors.periwinkle.withValues(alpha: 0.5)),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  ),
+                                  icon: const Icon(Icons.calculate_rounded, size: 15, color: VelvetColors.periwinkle),
+                                  label: const Text('LPA Tax Calc', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  onPressed: () => LpaTaxCalculatorModal.show(context),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              'CAREER PIPELINE BLUEPRINTS',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                                color: VelvetColors.textSecondary(context),
                               ),
-                              icon: const Icon(Icons.add_rounded, size: 16),
-                              label: const Text('Add Job Application', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                              onPressed: _showAddJobSheet,
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                _buildJobChip(
+                                  'Google • Staff Mobile',
+                                  'Google',
+                                  'Staff Mobile Architect',
+                                  'Referral',
+                                ),
+                                _buildJobChip(
+                                  'Stripe • Principal Eng',
+                                  'Stripe',
+                                  'Principal Flutter Engineer',
+                                  'LinkedIn DM',
+                                ),
+                                _buildJobChip(
+                                  'OpenAI • Systems Eng',
+                                  'OpenAI',
+                                  'AI Systems & Platform Engineer',
+                                  'Company Portal',
+                                ),
+                                _buildJobChip(
+                                  'CrowdStrike • Security',
+                                  'CrowdStrike',
+                                  'Senior Security Researcher',
+                                  'Email',
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -359,8 +592,12 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     );
                   }
 
-                  return Column(
-                    children: filtered.map((job) {
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, idx) {
+                      final job = filtered[idx];
                       final isOverdue = job.status == 'Outreach Sent' &&
                           (job.followUpDate != null
                               ? DateTime.now().isAfter(job.followUpDate!)
@@ -477,7 +714,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                                   overflow: TextOverflow.ellipsis,
                                                 ),
                                               ),
-                                            ],
+                                             ],
                                           ),
                                           const SizedBox(height: 6),
                                           Wrap(
@@ -492,7 +729,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                                     borderRadius: BorderRadius.circular(8),
                                                   ),
                                                   child: Text(
-                                                    '💰 ${job.salaryTarget}',
+                                                    ' ${job.salaryTarget}',
                                                     style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.teal),
                                                   ),
                                                 ),
@@ -504,7 +741,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                                     borderRadius: BorderRadius.circular(8),
                                                   ),
                                                   child: Text(
-                                                    '👤 ${job.contactPerson}',
+                                                    ' ${job.contactPerson}',
                                                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                                                   ),
                                                 ),
@@ -532,6 +769,41 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                                     ],
                                                   ),
                                                 ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  HapticFeedback.selectionClick();
+                                                  CompanyDossierModal.show(
+                                                    context,
+                                                    companyName: job.company,
+                                                    companyUrl: job.jobUrl,
+                                                  );
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: VelvetColors.periwinkle.withValues(alpha: 0.14),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    border: Border.all(
+                                                      color: VelvetColors.periwinkle.withValues(alpha: 0.35),
+                                                    ),
+                                                  ),
+                                                  child: const Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Icon(Icons.business_center_rounded, size: 10, color: VelvetColors.periwinkle),
+                                                      SizedBox(width: 3),
+                                                      Text(
+                                                        'Dossier',
+                                                        style: TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight: FontWeight.w700,
+                                                          color: VelvetColors.periwinkle,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                             ],
                                           ),
                                           if (isOverdue) ...[
@@ -566,10 +838,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                           ),
                         ),
                       );
-                    }).toList(),
+                    },
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const VSkeletonList(itemCount: 3, itemHeight: 110),
                 error: (err, _) => Center(child: Text('Error loading applications: $err')),
               ),
               const SizedBox(height: 40),
@@ -577,6 +849,24 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildJobChip(String label, String company, String role, String channel) {
+    return ActionChip(
+      avatar: const Icon(Icons.work_rounded, size: 13, color: VelvetColors.mint),
+      label: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+      backgroundColor: VelvetColors.cardSurface(context),
+      side: BorderSide(color: VelvetColors.mint.withValues(alpha: 0.35)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        _showAddJobSheet(
+          initialCompany: company,
+          initialRole: role,
+          initialChannel: channel,
+        );
+      },
     );
   }
 }
@@ -610,7 +900,15 @@ class _JobPill extends StatelessWidget {
 }
 
 class _AddJobSheet extends ConsumerStatefulWidget {
-  const _AddJobSheet();
+  final String? initialCompany;
+  final String? initialRole;
+  final String? initialChannel;
+
+  const _AddJobSheet({
+    this.initialCompany,
+    this.initialRole,
+    this.initialChannel,
+  });
 
   @override
   ConsumerState<_AddJobSheet> createState() => _AddJobSheetState();
@@ -631,6 +929,20 @@ class _AddJobSheetState extends ConsumerState<_AddJobSheet> {
   int? _selectedProjectId;
 
   final List<String> _outreachPresets = ['LinkedIn DM', 'Email', 'Referral', 'Twitter/X', 'Company Portal', 'Cold Outreach'];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCompany != null) {
+      _companyController.text = widget.initialCompany!;
+    }
+    if (widget.initialRole != null) {
+      _roleController.text = widget.initialRole!;
+    }
+    if (widget.initialChannel != null) {
+      _outreachController.text = widget.initialChannel!;
+    }
+  }
 
   @override
   void dispose() {
@@ -667,6 +979,7 @@ class _AddJobSheetState extends ConsumerState<_AddJobSheet> {
     );
 
     await ref.read(jobRepositoryProvider).insertApplication(companion);
+    unawaited(ReviewService.recordAction()); // 5-star review counter
 
     // Physical success haptic vibration
     await ref.read(hapticServiceProvider).successPattern();

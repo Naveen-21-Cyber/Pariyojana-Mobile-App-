@@ -20,8 +20,8 @@ class GlassSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white.withValues(alpha: 0.90) : VelvetColors.cocoa.withValues(alpha: 0.85);
-    final bgColor = isDark ? const Color(0xFF1E232B).withValues(alpha: 0.92) : VelvetColors.cream.withValues(alpha: 0.90);
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.16) : VelvetColors.border(context);
+    final bgColor = isDark ? VelvetColors.darkCard : Colors.white;
+    final borderColor = isDark ? Colors.white12 : const Color(0xFFE4E4E7);
 
     return RepaintBoundary(
       child: Container(

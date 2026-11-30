@@ -88,7 +88,7 @@ class _LiquidFabState extends ConsumerState<LiquidFab> with SingleTickerProvider
                   child: Center(
                     child: IconTheme(
                       data: const IconThemeData(
-                        color: VelvetColors.cocoa,
+                        color: Colors.white,
                         size: 26,
                       ),
                       child: widget.icon,

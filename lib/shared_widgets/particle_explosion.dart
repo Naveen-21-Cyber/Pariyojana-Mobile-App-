@@ -69,23 +69,23 @@ class _ExplosionWidgetState extends State<_ExplosionWidget> with SingleTickerPro
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return CustomPaint(
                 painter: _ExplosionPainter(
                   origin: widget.position,
                   particles: _particles,
                   progress: _controller.value,
                   color: widget.color,
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     );
   }

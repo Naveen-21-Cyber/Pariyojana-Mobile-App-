@@ -1,12 +1,12 @@
-import 'dart:math';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/theme/velvet_colors.dart';
 import '../core/haptics/haptic_service.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/providers/feature_toggles_provider.dart';
+import 'professional_icon.dart';
 
 class GitaShlokaNotifier extends StateNotifier<bool> {
   final SharedPreferences? _prefs;
@@ -195,7 +195,7 @@ class GitaShloka {
   });
 }
 
-class GitaStartupDialog extends ConsumerWidget {
+class GitaStartupDialog extends ConsumerStatefulWidget {
   const GitaStartupDialog({super.key, required this.shloka});
 
   final GitaShloka shloka;
@@ -205,7 +205,7 @@ class GitaStartupDialog extends ConsumerWidget {
     final enabled = ref.read(gitaShlokaEnabledProvider);
     if (!enabled) return;
 
-    final shloka = _kGitaShlokas[Random.secure().nextInt(_kGitaShlokas.length)];
+    final shloka = _kGitaShlokas[math.Random.secure().nextInt(_kGitaShlokas.length)];
 
     await showDialog(
       context: context,
@@ -217,7 +217,7 @@ class GitaStartupDialog extends ConsumerWidget {
 
   /// Show a random shloka manually on-demand.
   static Future<void> showManual(BuildContext context) async {
-    final shloka = _kGitaShlokas[Random.secure().nextInt(_kGitaShlokas.length)];
+    final shloka = _kGitaShlokas[math.Random.secure().nextInt(_kGitaShlokas.length)];
     await showDialog(
       context: context,
       useRootNavigator: true,
@@ -227,233 +227,436 @@ class GitaStartupDialog extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GitaStartupDialog> createState() => _GitaStartupDialogState();
+}
+
+class _GitaStartupDialogState extends ConsumerState<GitaStartupDialog>
+    with SingleTickerProviderStateMixin {
+  late GitaShloka _currentShloka;
+  late final AnimationController _orbitCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentShloka = widget.shloka;
+    _orbitCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 20),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _orbitCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isEnabled = ref.watch(gitaShlokaEnabledProvider);
     final haptic = ref.read(hapticServiceProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Container(
+        constraints: const BoxConstraints(maxWidth: 420),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF111827) : const Color(0xFFFFFBF7),
-          borderRadius: BorderRadius.circular(28),
+          // Iridescent pastel radial & linear gradient matching Sholkas.jpg
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? const [
+                    Color(0xFF141923),
+                    Color(0xFF1A1F2C),
+                    Color(0xFF121620),
+                  ]
+                : const [
+                    Color(0xFFF4F7FC),
+                    Color(0xFFFFF7ED),
+                    Color(0xFFFAF5FF),
+                  ],
+          ),
+          borderRadius: BorderRadius.circular(32),
           border: Border.all(
-            color: VelvetColors.coralPeach.withValues(alpha: isDark ? 0.6 : 0.9),
-            width: 2.0,
+            color: isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+            width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.6) : VelvetColors.cocoa.withValues(alpha: 0.25),
-              blurRadius: 30,
-              spreadRadius: 4,
+              color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.18),
+              blurRadius: 36,
+              spreadRadius: 2,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Sacred Om Symbol Header
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: VelvetColors.coralPeach.withValues(alpha: isDark ? 0.22 : 0.15),
-                  border: Border.all(color: VelvetColors.coralPeach, width: 2),
-                ),
-                child: const Center(
-                  child: Text(
-                    '🕉️',
-                    style: TextStyle(fontSize: 32),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              Text(
-                'BHAGAVAD GITA — SACRED INVOCATION',
-                style: GoogleFonts.outfit(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2.0,
-                  color: VelvetColors.coralPeach,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 4),
-
-              Text(
-                shloka.chapter,
-                style: GoogleFonts.outfit(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? const Color(0xFF94A3B8) : VelvetColors.cocoa.withValues(alpha: 0.75),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 18),
-
-              // Sanskrit / Kannada Shloka Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFFFF9F5),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: VelvetColors.coralPeach.withValues(alpha: isDark ? 0.5 : 0.4),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark ? Colors.black.withValues(alpha: 0.3) : VelvetColors.cocoa.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top close button & Sacred Om Badge
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const ProfessionalIcon('•', size: 12),
+                          const SizedBox(width: 5),
+                          Text(
+                            'DAILY DIVINE WISDOM',
+                            style: GoogleFonts.ubuntu(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFFD97706),
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        haptic.lightTap();
+                        Navigator.of(context).pop();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: isDark ? Colors.white70 : const Color(0xFF64748B),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                child: Text(
-                  shloka.sanskrit,
-                  style: TextStyle(
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? const Color(0xFFF8FAFC) : const Color(0xFF2C1E1E),
-                    height: 1.55,
+
+                const SizedBox(height: 10),
+
+                // ── Celestial Orbital Star & 3D Icons Scene (Per Sholkas.jpg) ──
+                SizedBox(
+                  height: 140,
+                  width: double.infinity,
+                  child: AnimatedBuilder(
+                    animation: _orbitCtrl,
+                    builder: (context, child) {
+                      final val = _orbitCtrl.value;
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Concentric orbit circles
+                          Container(
+                            width: 130,
+                            height: 130,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                                width: 1.2,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: 80,
+                            height: 80,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFEC4899).withValues(alpha: 0.20),
+                                width: 1.0,
+                              ),
+                            ),
+                          ),
+
+                          // Center Glowing Radiant 4-Pointed Celestial Star 
+                          Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFFFFFBEB),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
+                                  blurRadius: 20,
+                                  spreadRadius: 4,
+                                ),
+                              ],
+                            ),
+                            child: const Center(
+                              child: Text(
+                                '•',
+                                style: TextStyle(
+                                  fontSize: 34,
+                                  color: Color(0xFFF59E0B),
+                                  height: 1.0,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Orbiting Icon 1: Calendar 21
+                          _buildOrbitIcon(
+                            angle: (val * 2 * math.pi),
+                            radius: 65,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.1),
+                                    blurRadius: 6,
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                '21',
+                                style: GoogleFonts.ubuntu(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w900,
+                                  color: const Color(0xFF1E293B),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Orbiting Icon 2: Location Pin
+                          _buildOrbitIcon(
+                            angle: (val * 2 * math.pi) + (math.pi / 2),
+                            radius: 65,
+                            child: const ProfessionalIcon('PIN', size: 14),
+                          ),
+
+                          // Orbiting Icon 3: Sacred Conch / Shell
+                          _buildOrbitIcon(
+                            angle: (val * 2 * math.pi) + math.pi,
+                            radius: 65,
+                            child: const ProfessionalIcon('•', size: 14),
+                          ),
+
+                          // Orbiting Icon 4: Cosmic Globe
+                          _buildOrbitIcon(
+                            angle: (val * 2 * math.pi) + (3 * math.pi / 2),
+                            radius: 65,
+                            child: const ProfessionalIcon('WEB', size: 14),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+
+                // Headline with dual-tone gradient styling
+                Text(
+                  'Daily Divine Wisdom',
+                  style: GoogleFonts.ubuntu(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? const Color(0xFFF8FAFC) : const Color(0xFF1E293B),
+                    letterSpacing: -0.4,
                   ),
                   textAlign: TextAlign.center,
                 ),
-              ),
-              const SizedBox(height: 14),
 
-              // English Translation Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF0F172A).withValues(alpha: 0.9)
-                      : VelvetColors.coralPeach.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: VelvetColors.coralPeach.withValues(alpha: isDark ? 0.45 : 0.35),
+                const SizedBox(height: 2),
+
+                Text(
+                  _currentShloka.chapter,
+                  style: GoogleFonts.ubuntu(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFFD97706),
+                    letterSpacing: 0.5,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.translate_rounded,
-                          size: 16,
-                          color: isDark ? VelvetColors.coralPeach : VelvetColors.cocoa,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'English Translation',
-                          style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? VelvetColors.coralPeach : VelvetColors.cocoa,
-                          ),
-                        ),
-                      ],
+
+                const SizedBox(height: 14),
+
+                // ── Sanskrit / Kannada Shloka Card ──
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                      width: 1.5,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      shloka.english,
-                      style: GoogleFonts.outfit(
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w600,
-                        fontStyle: FontStyle.italic,
-                        color: isDark ? const Color(0xFFE2E8F0) : VelvetColors.cocoa,
-                        height: 1.45,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
                       ),
+                    ],
+                  ),
+                  child: Text(
+                    _currentShloka.sanskrit,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? const Color(0xFFF8FAFC) : const Color(0xFF2C1E1E),
+                      height: 1.55,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Toggle Row: On / Off Startup Shloka
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : VelvetColors.clayTan.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? Colors.white10 : Colors.transparent,
+                    textAlign: TextAlign.center,
                   ),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.wb_sunny_rounded, size: 18, color: VelvetColors.coralPeach),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Show Shloka on App Startup',
-                        style: GoogleFonts.outfit(
+
+                const SizedBox(height: 10),
+
+                // ── English Contemplation Card ──
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF0F172A).withValues(alpha: 0.8)
+                        : const Color(0xFFF59E0B).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.auto_stories_rounded,
+                            size: 14,
+                            color: Color(0xFFD97706),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Contemplation',
+                            style: GoogleFonts.ubuntu(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFFD97706),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _currentShloka.english,
+                        style: GoogleFonts.ubuntu(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? const Color(0xFFF1F5F9) : VelvetColors.cocoa,
+                          fontStyle: FontStyle.italic,
+                          color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF475569),
+                          height: 1.45,
                         ),
                       ),
-                    ),
-                    Switch.adaptive(
-                      value: isEnabled,
-                      activeTrackColor: VelvetColors.coralPeach,
-                      onChanged: (val) {
-                        ref.read(gitaShlokaEnabledProvider.notifier).toggle(val);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Enter App Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: VelvetColors.coralPeach,
-                    foregroundColor: Colors.white,
-                    elevation: 3,
-                    shadowColor: VelvetColors.coralPeach.withValues(alpha: 0.4),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  onPressed: () async {
-                    await haptic.lightTap();
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                    }
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Enter Pariyojana 🕉️',
-                        style: GoogleFonts.outfit(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, size: 18),
                     ],
                   ),
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 12),
+
+                // Toggle: Show on startup
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : Colors.black.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.wb_sunny_rounded, size: 16, color: Color(0xFFF59E0B)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Show Shloka on App Startup',
+                          style: GoogleFonts.ubuntu(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF334155),
+                          ),
+                        ),
+                      ),
+                      Switch.adaptive(
+                        value: isEnabled,
+                        activeTrackColor: const Color(0xFFF59E0B),
+                        onChanged: (val) {
+                          ref.read(gitaShlokaEnabledProvider.notifier).toggle(val);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // ── Bottom Button: Continue ──
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      await haptic.lightTap();
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark ? const Color(0xFF1E293B) : const Color(0xFF111827),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    ),
+                    child: Text(
+                      'Continue',
+                      style: GoogleFonts.ubuntu(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _buildOrbitIcon({
+    required double angle,
+    required double radius,
+    required Widget child,
+  }) {
+    final x = radius * math.cos(angle);
+    final y = radius * math.sin(angle);
+
+    return Transform.translate(
+      offset: Offset(x, y),
+      child: child,
+    );
+  }
 }
+

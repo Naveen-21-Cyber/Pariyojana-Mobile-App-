@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/router/safe_navigation.dart';
 import 'package:intl/intl.dart';
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart' as drift;
@@ -26,6 +27,7 @@ class JobDetailScreen extends ConsumerStatefulWidget {
 
 class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   final Map<String, bool> _checklistState = {};
+  bool _isPopping = false;
   Color _getStatusColor(String status) {
     switch (status) {
       case 'Saved':
@@ -87,7 +89,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: VelvetColors.iconColor(context)),
-          onPressed: () => context.pop(),
+          onPressed: () => context.safePop(fallback: '/jobs'),
         ),
         title: Text(
           'Application Details',
@@ -97,8 +99,9 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       ),
       body: GestureDetector(
         onVerticalDragUpdate: (details) {
-          if (details.primaryDelta! > 12) {
-            context.pop();
+          if (!_isPopping && (details.primaryDelta ?? 0) > 12) {
+            _isPopping = true;
+            context.safePop(fallback: '/jobs');
           }
         },
         child: jobsAsync.when(
@@ -196,7 +199,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '💰 Target: ${job.salaryTarget}',
+                                  'Target: ${job.salaryTarget}',
                                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.teal),
                                 ),
                               ),
@@ -208,7 +211,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '👤 Recruiter: ${job.contactPerson}',
+                                  'Recruiter: ${job.contactPerson}',
                                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                                 ),
                               ),
@@ -359,7 +362,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               icon: const Icon(Icons.psychology_outlined, size: 16),
-                              label: const Text('Practice AI Interview 🎯', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                              label: const Text('Practice AI Interview', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                               onPressed: () {
                                 showDialog(
                                   context: context,
@@ -372,39 +375,49 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              initialValue: job.status,
-                              decoration: const InputDecoration(
-                                labelText: 'Move Stage',
-                                border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-                                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20)), borderSide: BorderSide(color: VelvetColors.clayTan)),
-                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20)), borderSide: BorderSide(color: VelvetColors.coralPeach, width: 2)),
+                      Builder(
+                        builder: (context) {
+                          const stages = ['Saved', 'Applied', 'Shortlisted', 'Interview', 'Interviewing', 'Outreach Sent', 'Offer', 'Rejected'];
+                          final matchedInitial = stages.firstWhere(
+                            (s) => s.toLowerCase() == job.status.toLowerCase(),
+                            orElse: () => stages.first,
+                          );
+
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: matchedInitial,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Move Stage',
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20)), borderSide: BorderSide(color: VelvetColors.clayTan)),
+                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(20)), borderSide: BorderSide(color: VelvetColors.coralPeach, width: 2)),
+                                  ),
+                                  dropdownColor: VelvetColors.dropdownFill(context),
+                                  borderRadius: BorderRadius.circular(20),
+                                  menuMaxHeight: 220,
+                                  items: stages
+                                      .map((s) => DropdownMenuItem(
+                                            value: s,
+                                            child: Text(s, style: TextStyle(color: VelvetColors.textPrimary(context), fontSize: 13, fontWeight: FontWeight.bold)),
+                                          ))
+                                      .toList(),
+                                  onChanged: (val) {
+                                    if (val != null) _updateStage(job, val);
+                                  },
+                                ),
                               ),
-                              dropdownColor: VelvetColors.dropdownFill(context),
-                              borderRadius: BorderRadius.circular(20),
-                              menuMaxHeight: 220,
-                              items: ['Saved', 'Applied', 'Shortlisted', 'Interview', 'Offer', 'Rejected']
-                                  .map((s) => DropdownMenuItem(
-                                        value: s,
-                                        child: Text(s, style: TextStyle(color: VelvetColors.textPrimary(context), fontSize: 13, fontWeight: FontWeight.bold)),
-                                      ))
-                                  .toList(),
-                              onChanged: (val) {
-                                if (val != null) _updateStage(job, val);
-                              },
-                            ),
-                          ),
-                          if (job.status == 'Outreach Sent') ...[
-                            const SizedBox(width: 12),
-                            IconButton(
-                              icon: const Icon(Icons.calendar_month_rounded, color: VelvetColors.coralPeach, size: 28),
-                              onPressed: () => _setFollowUpDate(job),
-                            ),
-                          ],
-                        ],
+                              if (job.status == 'Outreach Sent') ...[
+                                const SizedBox(width: 12),
+                                IconButton(
+                                  icon: const Icon(Icons.calendar_month_rounded, color: VelvetColors.coralPeach, size: 28),
+                                  onPressed: () => _setFollowUpDate(job),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),

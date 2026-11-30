@@ -223,3 +223,149 @@ final autofillAgentProvider = Provider<AutofillAgent>((ref) {
   return AutofillAgent(gateway);
 });
 
+class ProjectBreakdownResult {
+  final String summary;
+  final String suggestedPriority;
+  final List<String> milestones;
+  final List<String> suggestedTasks;
+  final List<String> securityChecklist;
+
+  ProjectBreakdownResult({
+    required this.summary,
+    required this.suggestedPriority,
+    required this.milestones,
+    required this.suggestedTasks,
+    required this.securityChecklist,
+  });
+
+  factory ProjectBreakdownResult.fromJsonString(String jsonStr) {
+    try {
+      final int start = jsonStr.indexOf('{');
+      final int end = jsonStr.lastIndexOf('}');
+      if (start != -1 && end != -1 && end > start) {
+        final cleaned = jsonStr.substring(start, end + 1);
+        final Map<String, dynamic> data = json.decode(cleaned) as Map<String, dynamic>;
+        final milestones = (data['milestones'] as List<dynamic>? ?? [])
+            .map((e) => e.toString())
+            .where((e) => e.trim().isNotEmpty)
+            .toList();
+        final tasks = (data['tasks'] as List<dynamic>? ?? [])
+            .map((e) => e.toString())
+            .where((e) => e.trim().isNotEmpty)
+            .toList();
+        final security = (data['security'] as List<dynamic>? ?? [])
+            .map((e) => e.toString())
+            .where((e) => e.trim().isNotEmpty)
+            .toList();
+
+        return ProjectBreakdownResult(
+          summary: data['summary'] as String? ?? 'Project organized with AI milestone plan.',
+          suggestedPriority: (data['priority'] as String? ?? 'MEDIUM').toUpperCase(),
+          milestones: milestones.isNotEmpty
+              ? milestones
+              : ['Setup Architecture', 'Core Features', 'QA & Review', 'Deployment'],
+          suggestedTasks: tasks.isNotEmpty
+              ? tasks
+              : [
+                  'Setup local environment and repository structure',
+                  'Implement core data layer with local encryption',
+                  'Build primary user screens and state management',
+                ],
+          securityChecklist: security.isNotEmpty
+              ? security
+              : [
+                  'Ensure all local data is encrypted at rest',
+                  'Redact API keys and tokens in all log outputs',
+                ],
+        );
+      }
+    } catch (_) {}
+    return ProjectBreakdownResult(
+      summary: 'Automated project plan with sprint milestones and security baseline.',
+      suggestedPriority: 'MEDIUM',
+      milestones: ['Setup Architecture', 'Core Features', 'QA & Review', 'Deployment'],
+      suggestedTasks: [
+        'Setup local environment and repository structure',
+        'Implement core data layer with local encryption',
+        'Build primary user screens and state management',
+        'Add integration tests and error boundaries',
+        'Verify zero hardcoded secrets and release build',
+      ],
+      securityChecklist: [
+        'Ensure all local data is encrypted at rest',
+        'Redact API keys and tokens in all log outputs',
+        'Validate input sanitization across UI fields',
+      ],
+    );
+  }
+}
+
+class ProjectOrganizerAgent {
+  final AgentGateway _gateway;
+  ProjectOrganizerAgent(this._gateway);
+
+  Future<ProjectBreakdownResult> breakdownProject({
+    required String name,
+    String? description,
+    String? techStack,
+  }) async {
+    final prompt = '''
+You are the AI Project Organizer for Pariyojana.
+Analyze this software project:
+- Name: "$name"
+- Description: "${description ?? 'No description provided'}"
+- Tech Stack: "${techStack ?? 'Not specified'}"
+
+Generate a structured, practical development plan.
+Return ONLY a valid JSON object matching this schema exactly:
+{
+  "summary": "1-2 sentence actionable summary",
+  "priority": "HIGH or MEDIUM or LOW",
+  "milestones": ["Milestone 1", "Milestone 2", "Milestone 3"],
+  "tasks": [
+    "Actionable task 1",
+    "Actionable task 2",
+    "Actionable task 3",
+    "Actionable task 4",
+    "Actionable task 5"
+  ],
+  "security": [
+    "Security check 1",
+    "Security check 2"
+  ]
+}
+''';
+    try {
+      final response = await _gateway.dispatchPrompt(prompt);
+      return ProjectBreakdownResult.fromJsonString(response);
+    } catch (_) {
+      return ProjectBreakdownResult.fromJsonString('{}');
+    }
+  }
+
+  Future<String> organizeAllProjects(String projectsSummary) async {
+    final prompt = '''
+You are the AI Project Organizer for Pariyojana.
+Here is the user's current project portfolio:
+$projectsSummary
+
+Provide a concise, high-impact organization review (3-4 bullet points):
+1. Top priority project to focus on today.
+2. Stalled or bottlenecked projects needing unblocking.
+3. Quick win or next action step.
+Keep language clear, energetic, and human without technical jargon.
+''';
+    try {
+      return await _gateway.dispatchPrompt(prompt);
+    } catch (_) {
+      return 'Focus on your most active sprint project today. Review pending tasks and ship the next core milestone.';
+    }
+  }
+}
+
+final projectOrganizerAgentProvider = Provider<ProjectOrganizerAgent>((ref) {
+  final gateway = ref.watch(agentGatewayProvider);
+  return ProjectOrganizerAgent(gateway);
+});
+
+

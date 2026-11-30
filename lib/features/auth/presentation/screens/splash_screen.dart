@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:velvet/core/sounds/sound_service.dart';
 import '../../../../core/theme/velvet_colors.dart';
 import '../../../../core/security/auth_service.dart';
-import '../../../../core/providers/feature_toggles_provider.dart';
-import '../../../../shared_widgets/animated_3d_logo.dart';
+import '../../../../shared_widgets/studio_p_animation.dart';
 
 /// Ultra-Premium 2-Billion-Dollar Company Cinematic Splash Screen
 /// Features quantum orbital preloader, iridescent metallic typography,
@@ -28,10 +28,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
   int _telemetryIndex = 0;
   final List<String> _telemetryMessages = [
-    'INITIALIZING SECURE ENCLAVE 🛡️',
-    'SQLCIPHER 256-BIT VAULT ARMED 🔒',
-    'QUANTUM AI ORCHESTRATOR ONLINE ⚡',
-    'EXECUTIVE WORKSPACE READY 🚀',
+    'Securing your workspace',
+    'Encrypting local data',
+    'Loading your projects & ideas',
+    'Workspace ready',
   ];
 
   @override
@@ -39,7 +39,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1700),
+      // 900ms → P visible & rotating in under 1 second
+      duration: const Duration(milliseconds: 900),
     );
 
     _pulseController = AnimationController(
@@ -49,85 +50,137 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
     _fadeAnimation = CurvedAnimation(
       parent: _entranceController,
-      curve: const Interval(0.0, 0.65, curve: Curves.easeOutCubic),
+      curve: const Interval(0.0, 0.55, curve: Curves.easeOutCubic),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.82, end: 1.0).animate(
+    _scaleAnimation = Tween<double>(begin: 0.75, end: 1.0).animate(
       CurvedAnimation(
         parent: _entranceController,
-        curve: const Interval(0.0, 0.78, curve: Curves.easeOutBack),
+        // elasticOut gives the premium springy bounce on first appearance
+        curve: const Interval(0.0, 0.85, curve: Curves.elasticOut),
       ),
     );
 
-    _letterSpacingAnimation = Tween<double>(begin: 16.0, end: 7.0).animate(
+    _letterSpacingAnimation = Tween<double>(begin: 18.0, end: 7.0).animate(
       CurvedAnimation(
         parent: _entranceController,
-        curve: const Interval(0.15, 0.90, curve: Curves.easeOutCubic),
+        curve: const Interval(0.1, 0.85, curve: Curves.easeOutCubic),
       ),
     );
 
     _entranceController.forward();
 
-    // Trigger signature startup sound if enabled
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        final soundEnabled = ref.read(masterSoundEnabledProvider);
-        if (soundEnabled) {
-          ref.read(soundServiceProvider).playPariyojanaBootSound();
-        }
-      } catch (_) {}
-    });
-
     // Rotate status telemetry
-    Future.delayed(const Duration(milliseconds: 650), () {
+    Future.delayed(const Duration(milliseconds: 450), () {
       if (mounted) setState(() => _telemetryIndex = 1);
     });
-    Future.delayed(const Duration(milliseconds: 1350), () {
+    Future.delayed(const Duration(milliseconds: 900), () {
       if (mounted) setState(() => _telemetryIndex = 2);
     });
-    Future.delayed(const Duration(milliseconds: 2050), () {
+    Future.delayed(const Duration(milliseconds: 1400), () {
       if (mounted) setState(() => _telemetryIndex = 3);
     });
 
-    _initializeApp();
+    // Gate 1: Fast splash exit when locked (so biometrics/PIN appear immediately),
+    // short branded hold for onboarding/unlocked transitions.
+    Future.delayed(const Duration(milliseconds: 180), () {
+      if (!mounted) return;
+      _fastLockedReady = true;
+      if (_authReady && _pendingAuthStatus == AuthStatus.locked) {
+        _maybeNavigate(_pendingAuthStatus!);
+      }
+    });
+
+    Future.delayed(const Duration(milliseconds: 550), () {
+      if (!mounted) return;
+      _splashComplete = true;
+      if (_authReady && _pendingAuthStatus != null) {
+        _maybeNavigate(_pendingAuthStatus!);
+      }
+    });
+
+    // Hard safety-net: if BOTH gates somehow fail (storage hang, provider
+    // init race), force-navigate after 1.5 seconds so the app never freezes.
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (!mounted || _navigated) return;
+      _navigated = true;
+      final status = ref.read(authServiceProvider);
+      debugPrint('[SplashScreen] Safety net triggered, navigating for status: $status');
+      _navigateForStatus(status);
+    });
+
+    // Gate 2: wait for checkPinStatus() to emit the *real* auth state.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final authNotifier = ref.read(authServiceProvider.notifier);
+
+      ref.listenManual(authServiceProvider, (previous, next) {
+        if (!mounted) return;
+        debugPrint('[SplashScreen] Auth status resolved: $next');
+        _pendingAuthStatus = next;
+        _authReady = authNotifier.cachedHasPin != null;
+        if (_authReady) _maybeNavigate(next);
+      }, fireImmediately: true);
+
+      await authNotifier.pinStatusReady.timeout(
+        const Duration(milliseconds: 800),
+        onTimeout: () {},
+      );
+      if (!mounted || _navigated) return;
+      _authReady = true;
+      _pendingAuthStatus = ref.read(authServiceProvider);
+      _maybeNavigate(_pendingAuthStatus!);
+    });
   }
 
   @override
   void dispose() {
+    try {
+      ref.read(soundServiceProvider).stopBootSound();
+    } catch (_) {}
     _entranceController.dispose();
     _pulseController.dispose();
     super.dispose();
   }
 
-  Future<void> _initializeApp() async {
-    await Future.delayed(const Duration(milliseconds: 2900));
+  bool _splashComplete = false;
+  bool _fastLockedReady = false;
+  bool _authReady = false;
+  bool _navigated = false;
+  AuthStatus? _pendingAuthStatus;
 
+  void _maybeNavigate(AuthStatus status) {
+    if (!mounted || _navigated) return;
+    final canExit = _splashComplete || (_fastLockedReady && status == AuthStatus.locked);
+    if (canExit && _authReady) {
+      _navigated = true;
+      try {
+        ref.read(soundServiceProvider).stopBootSound();
+      } catch (_) {}
+      _navigateForStatus(status);
+    }
+  }
+
+  Future<void> _navigateForStatus(AuthStatus status) async {
     if (!mounted) return;
-
-    // Check first-time onboarding
-    try {
-      final prefs = ref.read(sharedPreferencesProvider);
+    debugPrint('[SplashScreen] _navigateForStatus: $status');
+    if (status == AuthStatus.onboarding) {
+      final prefs = await SharedPreferences.getInstance();
       final onboardingDone = prefs.getBool('velvet_onboarding_complete') ?? false;
-      if (!onboardingDone) {
-        context.go('/onboarding');
-        return;
-      }
-    } catch (_) {}
-
-    final authStatus = ref.read(authServiceProvider);
-
-    if (authStatus == AuthStatus.onboarding) {
-      context.go('/pin_setup');
-    } else if (authStatus == AuthStatus.locked) {
-      final success = await ref.read(authServiceProvider.notifier).authenticateBiometrics();
       if (!mounted) return;
-      if (success) {
-        context.go('/ideas');
+      if (!onboardingDone) {
+        debugPrint('[SplashScreen] Navigating to /onboarding');
+        context.go('/onboarding');
       } else {
-        context.go('/pin_login');
+        debugPrint('[SplashScreen] Navigating to /gateway');
+        context.go('/gateway');
       }
+    } else if (status == AuthStatus.locked) {
+      debugPrint('[SplashScreen] Navigating to /pin_login');
+      if (mounted) context.go('/pin_login');
     } else {
-      context.go('/ideas');
+      debugPrint('[SplashScreen] Navigating to /ideas');
+      if (mounted) context.go('/ideas');
     }
   }
 
@@ -190,8 +243,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // 3D Orbiting Preloader & Monogram
-                            const Animated3DLoader(size: 220),
+                            // Next-Level Studio-Grade P Vector Animation
+                            const StudioPAnimation(size: 145),
 
                             const SizedBox(height: 38),
 
@@ -199,7 +252,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                             Text(
                               'PARIYOJANA',
                               style: TextStyle(
-                                fontFamily: GoogleFonts.outfit().fontFamily,
+                                fontFamily: GoogleFonts.ubuntu().fontFamily,
                                 fontSize: 30,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: _letterSpacingAnimation.value,
@@ -233,12 +286,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                                 ],
                               ),
                               child: Text(
-                                'PERSONAL COMMAND CENTER // SECURE ENCLAVE',
+                                'PROJECTS • RESEARCH • IDEAS',
                                 style: TextStyle(
-                                  fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 2.0,
+                                  fontFamily: GoogleFonts.ubuntu().fontFamily,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 2.5,
                                   color: VelvetColors.coralPeach,
                                 ),
                               ),
@@ -265,7 +318,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                                 _telemetryMessages[_telemetryIndex],
                                 key: ValueKey<int>(_telemetryIndex),
                                 style: TextStyle(
-                                  fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+                                  fontFamily: GoogleFonts.ubuntuMono().fontFamily,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 1.4,

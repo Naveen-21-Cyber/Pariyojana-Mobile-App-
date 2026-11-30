@@ -93,15 +93,15 @@ class _SecurityHardeningScannerState extends State<SecurityHardeningScanner> {
 
   void _copyChecklist() {
     final buffer = StringBuffer();
-    buffer.writeln('🛡️ SECURITY HARDENING AUDIT CHECKLIST FOR ${widget.project.name.toUpperCase()}');
+    buffer.writeln('SECURITY HARDENING AUDIT CHECKLIST FOR ${widget.project.name.toUpperCase()}');
     buffer.writeln('Tech Stack: ${widget.project.techStack ?? "Standard"}\n');
     for (int i = 0; i < _checkpoints.length; i++) {
       final isDone = _completed.contains(i);
-      buffer.writeln('${isDone ? "[✔]" : "[ ]"} ${_checkpoints[i]['title']} (${_checkpoints[i]['category']})');
+      buffer.writeln('${isDone ?"[]" : "[ ]"} ${_checkpoints[i]['title']} (${_checkpoints[i]['category']})');
       buffer.writeln('    └─ ${_checkpoints[i]['desc']}');
     }
     Clipboard.setData(ClipboardData(text: buffer.toString()));
-    GlassSnackBar.show(context, 'Security Audit Checklist copied to clipboard! 📋🛡️');
+    GlassSnackBar.show(context, 'Security Audit Checklist copied to clipboard!');
   }
 
   @override

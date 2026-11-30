@@ -21,9 +21,28 @@ class ForensicSecurityGuard {
     return '';
   }
 
-  /// Engages Anti-Forensic lock state.
+  static final List<void Function()> _lockListeners = [];
+
+  /// Registers a listener to be notified when tamper/forensic lock is engaged.
+  static void addLockListener(void Function() listener) {
+    if (!_lockListeners.contains(listener)) {
+      _lockListeners.add(listener);
+    }
+  }
+
+  /// Unregisters a lock listener.
+  static void removeLockListener(void Function() listener) {
+    _lockListeners.remove(listener);
+  }
+
+  /// Engages Anti-Forensic lock state and notifies all registered security listeners.
   static void engageLockState() {
     _isSecureSessionActive = false;
+    for (final listener in List<void Function()>.from(_lockListeners)) {
+      try {
+        listener();
+      } catch (_) {}
+    }
   }
 
   /// Unlocks secure session.

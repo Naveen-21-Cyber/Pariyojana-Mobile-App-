@@ -7,8 +7,7 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     // NOTE: google-services plugin intentionally REMOVED.
-    // It injects play-services-measurement (Google Analytics/AD_ID) automatically,
-    // causing Amazon Appstore Content Policy rejections.
+    // It injects play-services-measurement (Google Analytics/AD_ID) automatically.
     // Firebase Crashlytics is initialized manually via FirebaseOptions in main.dart.
 }
 
@@ -21,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.navii.pariyojana"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "28.2.13676358"  // NDK r28c — stable for SQLCipher JNI
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -35,7 +34,8 @@ android {
 
     defaultConfig {
         applicationId = "com.navii.pariyojana"
-        minSdk = 29
+        // minSdk 26: Android 8.0+ (Oreo).
+        minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -60,26 +60,41 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("release")
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "r8-rules.pro"
             )
         }
     }
 
     applicationVariants.all {
+        val variant = this
         outputs.all {
             val output = this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl
-            output?.outputFileName = "Pariyojana.apk"
+            // Include ABI filter in name so split-per-abi builds don't collide
+            val abi = filters.find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI.name }?.identifier
+            output?.outputFileName = if (abi != null) {
+                "Pariyojana-${abi}-${variant.buildType.name}.apk"
+            } else {
+                "Pariyojana-${variant.buildType.name}.apk"
+            }
         }
     }
 }
@@ -88,15 +103,7 @@ flutter {
     source = "../.."
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PERMANENT AD-NETWORK EXCLUSION — Amazon Appstore Content Policy Compliance
-// ─────────────────────────────────────────────────────────────────────────────
-// Firebase Crashlytics and firebase_core pull in firebase-analytics as a
-// transitive dependency, which brings in play-services-ads-identifier (Google
-// Advertising ID). Amazon's scanner detects this bytecode and rejects the app.
-// These exclusions permanently strip all ad/analytics transitive libs from
-// EVERY configuration, so this rejection can NEVER happen again regardless
-// of which Flutter packages are added in the future.
+
 configurations.all {
     exclude(group = "com.google.android.gms", module = "play-services-ads")
     exclude(group = "com.google.android.gms", module = "play-services-ads-identifier")
@@ -109,9 +116,14 @@ configurations.all {
     exclude(group = "com.google.android.gms", module = "play-services-measurement-sdk-api")
     exclude(group = "com.google.firebase", module = "firebase-analytics")
     exclude(group = "com.google.firebase", module = "firebase-analytics-ktx")
-    exclude(group = "com.google.firebase", module = "firebase-measurement-connector")
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Phase 1 upgrade — desugar_jdk_libs 2.1.5 fixes java.time backport issues on API 26-28
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // activity-ktx 1.10.1 — required for AGP 8.11 / Kotlin 2.2.20 compatibility
+    implementation("androidx.activity:activity-ktx:1.10.1")
+    // Google Play In-App Updates (flexible + immediate install flows)
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
 }

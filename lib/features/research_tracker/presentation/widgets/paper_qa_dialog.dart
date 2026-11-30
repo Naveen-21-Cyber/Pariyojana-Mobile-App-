@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/velvet_colors.dart';
 import '../../../../shared_widgets/ai_sparkle_guide_modal.dart';
 import '../../../ai_agents/domain/agent_gateway.dart';
+import '../../../../shared_widgets/professional_icon.dart';
 
 
 class PaperQaDialog extends ConsumerStatefulWidget {
@@ -90,14 +91,14 @@ class _PaperQaDialogState extends ConsumerState<PaperQaDialog> {
               Expanded(
                 child: Text(
                   'Paper Q&A: ${widget.paperTitle}',
-                  style: TextStyle(fontFamily: GoogleFonts.outfit().fontFamily, fontSize: 15, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
+                  style: TextStyle(fontFamily: GoogleFonts.ubuntu().fontFamily, fontSize: 15, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
                 icon: const Icon(Icons.help_outline_rounded, color: VelvetColors.coralPeach, size: 18),
-                tooltip: 'AI Sparkle Guide ✨',
+                tooltip: 'AI Sparkle Guide',
                 onPressed: () {
                   AiSparkleGuideModal.show(
                     context,
@@ -105,17 +106,17 @@ class _PaperQaDialogState extends ConsumerState<PaperQaDialog> {
                     description: 'Engage in interactive technical discussions with your BYOK AI agent grounded strictly in the context of this research paper.',
                     capabilities: const [
                       {
-                        'icon': '💬',
+                        'icon': 'CHAT',
                         'title': 'Context-Grounded Q&A',
                         'detail': 'Answers are grounded directly in the paper\'s methodology, formulas, and experimental data.',
                       },
                       {
-                        'icon': '🛡️',
+                        'icon': 'SEC',
                         'title': 'OWASP LLM Guard Active',
                         'detail': 'All queries are protected against prompt injection and sensitive data disclosure.',
                       },
                       {
-                        'icon': '⚡',
+                        'icon': 'FAST',
                         'title': '70%+ Token Efficiency',
                         'detail': 'Conversation history is compressed and cached in an LRU memory buffer.',
                       },
@@ -137,7 +138,7 @@ class _PaperQaDialogState extends ConsumerState<PaperQaDialog> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('💬', style: TextStyle(fontSize: 32)),
+                        const ProfessionalIcon('CHAT', size: 32),
                         const SizedBox(height: 8),
                         Text('Ask anything about this research paper!', style: TextStyle(fontSize: 12, color: VelvetColors.textSecondary(context))),
                       ],

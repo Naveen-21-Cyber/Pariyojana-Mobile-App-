@@ -71,7 +71,7 @@ class JobAnalyticsFunnel extends StatelessWidget {
           _buildFunnelRow(context, '2. Applied', applied, total, const Color(0xFF3B82F6)),
           _buildFunnelRow(context, '3. Shortlisted', shortlisted, total, const Color(0xFF8B5CF6)),
           _buildFunnelRow(context, '4. Interview', interview, total, const Color(0xFFF97316)),
-          _buildFunnelRow(context, '5. Offer 🎯', offer, total, const Color(0xFF10B981)),
+          _buildFunnelRow(context, '5. Offer', offer, total, const Color(0xFF10B981)),
         ],
       ),
     );

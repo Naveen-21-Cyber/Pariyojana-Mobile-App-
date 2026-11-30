@@ -6,7 +6,11 @@ import '../core/haptics/haptic_service.dart';
 import '../core/database/database.dart';
 import '../core/security/credential_scanner.dart';
 import '../features/idea_vault/presentation/providers/idea_provider.dart';
+import '../features/streak/presentation/streak_provider.dart';
+import '../features/streak/presentation/streak_widgets.dart';
 import 'glass_snackbar.dart';
+import 'app_lottie.dart';
+import 'professional_icon.dart';
 
 class QuickThoughtCaptureSheet extends ConsumerStatefulWidget {
   const QuickThoughtCaptureSheet({super.key});
@@ -34,6 +38,7 @@ class _QuickThoughtCaptureSheetState extends ConsumerState<QuickThoughtCaptureSh
   final FocusNode _focusNode = FocusNode();
   String _selectedCategory = 'Quick Thought';
   bool _isSaving = false;
+  bool _isVaulted = false;
 
   final List<String> _categories = [
     'Quick Thought',
@@ -80,9 +85,24 @@ class _QuickThoughtCaptureSheetState extends ConsumerState<QuickThoughtCaptureSh
 
       await ref.read(ideaRepositoryProvider).insertIdea(companion);
 
+      // ── Streak signal ─────────────────────────────────────────────────
+      final milestone = await ref.read(streakProvider.notifier).recordActivity();
+
       if (mounted) {
-        Navigator.pop(context);
-        GlassSnackBar.show(context, '⚡ Thought vaulted securely in SQLCipher');
+        setState(() {
+          _isSaving = false;
+          _isVaulted = true;
+        });
+        await Future.delayed(const Duration(milliseconds: 700));
+        if (mounted) {
+          Navigator.pop(context);
+          GlassSnackBar.show(context, 'Thought vaulted securely in SQLCipher');
+        }
+      }
+      if (milestone != null && mounted) {
+        // Small delay so the snackbar doesn’t overlap the celebration dialog
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (mounted) await StreakCelebrationDialog.show(context, milestone, ref);
       }
     } catch (e) {
       if (mounted) {
@@ -95,6 +115,41 @@ class _QuickThoughtCaptureSheetState extends ConsumerState<QuickThoughtCaptureSh
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (_isVaulted) {
+      return Container(
+        height: 220,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: VelvetColors.surface(context),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border.all(color: VelvetColors.border(context)),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppLottie.success(size: 80, repeat: false),
+              const SizedBox(height: 12),
+              Text(
+                'Thought Vaulted!',
+                style: TextStyle(
+                  fontFamily: GoogleFonts.ubuntu().fontFamily,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: VelvetColors.textPrimary(context),
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Encrypted with SQLCipher on-device',
+                style: TextStyle(fontSize: 11, color: VelvetColors.mint, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -129,7 +184,7 @@ class _QuickThoughtCaptureSheetState extends ConsumerState<QuickThoughtCaptureSh
                   color: VelvetColors.coralPeach.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text('⚡', style: TextStyle(fontSize: 18)),
+                child: const ProfessionalIcon('FAST', size: 18),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -138,7 +193,7 @@ class _QuickThoughtCaptureSheetState extends ConsumerState<QuickThoughtCaptureSh
                   children: [
                     Text(
                       'Quick Thought Capture',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.ubuntu(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: VelvetColors.textPrimary(context),
@@ -255,8 +310,8 @@ class _QuickThoughtCaptureSheetState extends ConsumerState<QuickThoughtCaptureSh
                         const Icon(Icons.flash_on_rounded, size: 18),
                         const SizedBox(width: 8),
                         Text(
-                          'Vault Thought Instantly ⚡',
-                          style: GoogleFonts.outfit(
+                          'Vault Thought Instantly',
+                          style: GoogleFonts.ubuntu(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),

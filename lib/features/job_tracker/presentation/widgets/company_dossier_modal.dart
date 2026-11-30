@@ -14,6 +14,7 @@ import 'package:velvet/shared_widgets/microchip_circuit_loader.dart';
 import '../../../../shared_widgets/sparkle_generate_button.dart';
 import '../../../../shared_widgets/ai_sparkle_guide_modal.dart';
 import '../../data/company_dossier_service.dart';
+import '../../../../shared_widgets/professional_icon.dart';
 
 
 class CompanyDossierModal extends ConsumerStatefulWidget {
@@ -195,12 +196,12 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
 
       unawaited(ref.read(hapticServiceProvider).mediumImpact());
       if (mounted) {
-        GlassSnackBar.show(context, '📥 Downloaded .md report to Documents/$filename');
+        GlassSnackBar.show(context, 'Downloaded .md report to Documents/$filename');
       }
     } catch (e) {
       unawaited(Clipboard.setData(ClipboardData(text: _dossier!.toFormattedMarkdownNote())));
       if (mounted) {
-        GlassSnackBar.show(context, '📋 Report copied to clipboard as Markdown (.md)!');
+        GlassSnackBar.show(context, 'Report copied to clipboard as Markdown (.md)!');
       }
     }
   }
@@ -216,14 +217,14 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
     });
     CompanyDossierService.resetRateLimit();
     ref.read(hapticServiceProvider).lightTap();
-    GlassSnackBar.show(context, '🔄 Form & API limits reset cleanly!');
+    GlassSnackBar.show(context, 'Form & API limits reset cleanly!');
   }
 
   void _copyToClipboard() {
     if (_dossier == null) return;
     Clipboard.setData(ClipboardData(text: _dossier!.toFormattedMarkdownNote()));
     ref.read(hapticServiceProvider).lightTap();
-    GlassSnackBar.show(context, '📋 Full Dossier copied to clipboard!');
+    GlassSnackBar.show(context, 'Full Dossier copied to clipboard!');
   }
 
   @override
@@ -254,13 +255,13 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Text('🕵️‍♂️', style: TextStyle(fontSize: 20)),
+                        const ProfessionalIcon('•', size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'AI Company & JD Intel',
                             style: TextStyle(
-                              fontFamily: GoogleFonts.outfit().fontFamily,
+                              fontFamily: GoogleFonts.ubuntu().fontFamily,
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
                               color: VelvetColors.textPrimary(context),
@@ -274,7 +275,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                   ),
                   IconButton(
                     icon: const Icon(Icons.help_outline_rounded, size: 18, color: VelvetColors.coralPeach),
-                    tooltip: 'AI Sparkle Guide ✨',
+                    tooltip: 'AI Sparkle Guide',
                     onPressed: () {
                       AiSparkleGuideModal.show(
                         context,
@@ -282,22 +283,22 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                         description: 'Autonomous multi-dimensional intelligence synthesizer that analyzes company web domains, tech stacks, engineering cultures, and job descriptions into actionable interview blueprints.',
                         capabilities: const [
                           {
-                            'icon': '🏢',
+                            'icon': '•',
                             'title': '360° Company Analysis',
                             'detail': 'Extracts product ecosystems, tech architectures, funding rounds, and executive leadership.',
                           },
                           {
-                            'icon': '🎯',
+                            'icon': 'GOAL',
                             'title': 'Job Fit & Skill Matching',
                             'detail': 'Computes exact match score percentages between your profile and job requirements.',
                           },
                           {
-                            'icon': '💼',
+                            'icon': 'JOB',
                             'title': 'Salary & Negotiation Strategy',
                             'detail': 'Provides market benchmark compensation ranges and tactical counter-offer arguments.',
                           },
                           {
-                            'icon': '⚡',
+                            'icon': 'FAST',
                             'title': '70%+ Token Efficiency',
                             'detail': 'All web scraping and dossier synthesis runs with prompt compression and local caching.',
                           },
@@ -345,7 +346,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                           child: Text(
                             'WEB SCRAPER & INTEL',
                             style: TextStyle(
-                              fontFamily: GoogleFonts.outfit().fontFamily,
+                              fontFamily: GoogleFonts.ubuntu().fontFamily,
                               fontSize: 10.5,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.2,
@@ -433,7 +434,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '1️⃣ Company Website URL (Primary)',
+                            '1⃣ Company Website URL (Primary)',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -461,7 +462,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                           const SizedBox(height: 14),
 
                           Text(
-                            '2️⃣ LinkedIn / Naukri / Indeed Job URL (Secondary)',
+                            '2⃣ LinkedIn / Naukri / Indeed Job URL (Secondary)',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -489,7 +490,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                           const SizedBox(height: 14),
 
                           Text(
-                            '3️⃣ Upload Job Description (PDF / Screenshot Image / Text)',
+                            '3⃣ Upload Job Description (PDF / Screenshot Image / Text)',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -594,7 +595,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                                 color: Color(0xFFFEF3C7),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Text('🏢', style: TextStyle(fontSize: 24)),
+                              child: const ProfessionalIcon('•', size: 24),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -604,7 +605,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                                   Text(
                                     _dossier!.companyName,
                                     style: TextStyle(
-                                      fontFamily: GoogleFonts.outfit().fontFamily,
+                                      fontFamily: GoogleFonts.ubuntu().fontFamily,
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                       color: const Color(0xFF1E1005),
@@ -642,11 +643,11 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            _buildTabPill(0, '🏢 Overview & Match'),
+                            _buildTabPill(0, 'Overview & Match'),
                             _buildTabPill(1, '⏰ Shift & Culture'),
-                            _buildTabPill(2, '🤝 Partners & Tech'),
-                            _buildTabPill(3, '🎯 Interview Prep'),
-                            _buildTabPill(4, '🗣️ Counter-Offer & Practice'),
+                            _buildTabPill(2, 'Partners & Tech'),
+                            _buildTabPill(3, 'Interview Prep'),
+                            _buildTabPill(4, 'Counter-Offer & Practice'),
                           ],
                         ),
                       ),
@@ -747,7 +748,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             _dossier!.fundingStatus.toLowerCase().contains('public');
 
         return _buildClaySection(
-          title: '🏢 COMPANY SNAPSHOT & CANDIDATE MATCH',
+          title: 'COMPANY SNAPSHOT & CANDIDATE MATCH',
           children: [
             // Feature 1: Should I Apply? AI Verdict Scorecard
             Container(
@@ -801,7 +802,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '📊 Resume Skill Match — Use the AI Resume Match Matrix (🎯 icon on Job Card) to upload your PDF resume and evaluate your exact skill match & gaps with AI.',
+                      'Resume Skill Match — Use the AI Resume Match Matrix ( icon on Job Card) to upload your PDF resume and evaluate your exact skill match & gaps with AI.',
                       style: TextStyle(fontSize: 11.5, color: Color(0xFF334155), fontWeight: FontWeight.w500, height: 1.35),
                     ),
                   ),
@@ -863,7 +864,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                       const Icon(Icons.monetization_on_rounded, size: 20, color: Color(0xFF16A34A)),
                       const SizedBox(width: 8),
                       Text(
-                        isPublicCompany ? '📈 Public Listed Equity & RSU Structure:' : '📈 Startup ESOP & Equity Calculator:',
+                        isPublicCompany ?'Public Listed Equity & RSU Structure:' : 'Startup ESOP & Equity Calculator:',
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
                       ),
                     ],
@@ -953,7 +954,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             ],
             if (_dossier!.investorsOrBoard.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text('💰 Key Investors:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+              Text('Key Investors:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -965,7 +966,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             ],
             if (_dossier!.recentHighlights.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text('📰 Recent Highlights:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+              Text('Recent Highlights:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
               const SizedBox(height: 6),
               ..._dossier!.recentHighlights.map((h) => Padding(
                 padding: const EdgeInsets.only(bottom: 5),
@@ -977,7 +978,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             ],
             if (_dossier!.coreServicesAndProducts.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text('🛠️ Core Products & Services:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+              Text('Core Products & Services:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -1003,7 +1004,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
         final hasTechData = _dossier!.partnershipsAndClients.isNotEmpty || _dossier!.techStack.isNotEmpty || _dossier!.openSourceProjects.isNotEmpty;
 
         return _buildClaySection(
-          title: '🤝 PARTNERS, CLIENTS & GITHUB TECH STACK',
+          title: 'PARTNERS, CLIENTS & GITHUB TECH STACK',
           children: [
             if (_dossier!.partnershipsAndClients.isNotEmpty) ...[
               Text('Key Partners & Clients:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
@@ -1018,7 +1019,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             ],
             if (_dossier!.techStack.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Text('⚙️ Core Tech Stack:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+              Text('Core Tech Stack:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -1030,13 +1031,13 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             ],
             if (_dossier!.openSourceProjects.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Text('🐙 GitHub Open Source Repos:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+              Text('GitHub Open Source Repos:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: _dossier!.openSourceProjects
-                    .map((repo) => _buildChip('📦 $repo', const Color(0xFFF3F4F6), const Color(0xFF1F2937)))
+                    .map((repo) => _buildChip(' $repo', const Color(0xFFF3F4F6), const Color(0xFF1F2937)))
                     .toList(),
               ),
             ],
@@ -1057,12 +1058,12 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
         final hasPrep = prep.whyUsScript.isNotEmpty || prep.keyJdBuzzwords.isNotEmpty || prep.questionsToAskInterviewer.isNotEmpty || prep.topLeetCodeTopics.isNotEmpty || prep.atsKeywordsToInject.isNotEmpty;
 
         return _buildClaySection(
-          title: '🎯 INTERVIEW CHEAT SHEET & ATS OPTIMIZER',
+          title: 'INTERVIEW CHEAT SHEET & ATS OPTIMIZER',
           children: [
             // Feature 4: ATS Resume Keywords Card
             if (prep.atsKeywordsToInject.isNotEmpty) ...[
               const Text(
-                '📝 High-Frequency ATS Keywords (Paste in Resume):',
+                'High-Frequency ATS Keywords (Paste in Resume):',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF4F46E5)),
               ),
               const SizedBox(height: 6),
@@ -1070,7 +1071,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                 spacing: 6,
                 runSpacing: 6,
                 children: prep.atsKeywordsToInject
-                    .map((k) => _buildChip('📌 $k', const Color(0xFFEEF2FF), const Color(0xFF3730A3)))
+                    .map((k) => _buildChip(' $k', const Color(0xFFEEF2FF), const Color(0xFF3730A3)))
                     .toList(),
               ),
               const SizedBox(height: 4),
@@ -1090,7 +1091,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
 
             if (prep.whyUsScript.isNotEmpty) ...[
               const Text(
-                '💡 Custom "Why Us?" Script:',
+                'Custom"Why Us?"Script:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
               ),
               const SizedBox(height: 4),
@@ -1110,7 +1111,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
 
             if (prep.topLeetCodeTopics.isNotEmpty) ...[
               Text(
-                '💻 Top LeetCode & Technical Topics Asked:',
+                'Top LeetCode & Technical Topics Asked:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
               ),
               const SizedBox(height: 6),
@@ -1118,7 +1119,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
                 spacing: 6,
                 runSpacing: 6,
                 children: prep.topLeetCodeTopics
-                    .map((t) => _buildChip('⚡ $t', const Color(0xFFEEF2FF), const Color(0xFF3730A3)))
+                    .map((t) => _buildChip(' $t', const Color(0xFFEEF2FF), const Color(0xFF3730A3)))
                     .toList(),
               ),
               const SizedBox(height: 12),
@@ -1126,7 +1127,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
 
             if (prep.keyJdBuzzwords.isNotEmpty) ...[
               Text(
-                '🔑 Key JD Buzzwords to Drop:',
+                'Key JD Buzzwords to Drop:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
               ),
               const SizedBox(height: 6),
@@ -1141,7 +1142,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             ],
 
             if (prep.typicalInterviewRounds.isNotEmpty) ...[
-              Text('🔄 Typical Interview Rounds:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+              Text('Typical Interview Rounds:', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
               const SizedBox(height: 6),
               ...prep.typicalInterviewRounds.asMap().entries.map((e) => Padding(
                 padding: const EdgeInsets.only(bottom: 5),
@@ -1159,7 +1160,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
 
             if (prep.questionsToAskInterviewer.isNotEmpty) ...[
               Text(
-                '❓ Smart Questions to Ask Interviewer:',
+                'Smart Questions to Ask Interviewer:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
               ),
               const SizedBox(height: 6),
@@ -1217,7 +1218,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
             if (_dossier!.mockInterviewQuestions.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                '🎯 Company-Specific Practice Questions:',
+                'Company-Specific Practice Questions:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
               ),
               const SizedBox(height: 6),
@@ -1262,15 +1263,15 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
       case 4: // Negotiation & Practice Emails
       default:
         return _buildClaySection(
-          title: '🗣️ COUNTER-OFFER, FOLLOW-UP EMAILS & AI MOCK INTERVIEW',
+          title: 'COUNTER-OFFER, FOLLOW-UP EMAILS & AI MOCK INTERVIEW',
           children: [
             // Feature 5: Follow-Up & Negotiation Email Templates
             if (_dossier!.salaryNegotiationScript.isNotEmpty) ...[
-              _buildEmailCard('💰 Salary Negotiation Counter-Offer Email:', _dossier!.salaryNegotiationScript, const Color(0xFF047857), const Color(0xFFECFDF5), const Color(0xFFA7F3D0)),
+              _buildEmailCard('Salary Negotiation Counter-Offer Email:', _dossier!.salaryNegotiationScript, const Color(0xFF047857), const Color(0xFFECFDF5), const Color(0xFFA7F3D0)),
               const SizedBox(height: 12),
             ],
             if (_dossier!.followUpThankYouEmail.isNotEmpty) ...[
-              _buildEmailCard('💌 Post-Interview Thank You Note:', _dossier!.followUpThankYouEmail, const Color(0xFF4338CA), const Color(0xFFEEF2FF), const Color(0xFFC7D2FE)),
+              _buildEmailCard('Post-Interview Thank You Note:', _dossier!.followUpThankYouEmail, const Color(0xFF4338CA), const Color(0xFFEEF2FF), const Color(0xFFC7D2FE)),
               const SizedBox(height: 12),
             ],
             if (_dossier!.followUpStatusCheckEmail.isNotEmpty) ...[
@@ -1278,7 +1279,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
               const SizedBox(height: 12),
             ],
             if (_dossier!.followUpCompetingOfferEmail.isNotEmpty) ...[
-              _buildEmailCard('⚡ Competing Offer Leverage Email:', _dossier!.followUpCompetingOfferEmail, const Color(0xFFBE185D), const Color(0xFFFCE7F3), const Color(0xFFFBCFE8)),
+              _buildEmailCard('Competing Offer Leverage Email:', _dossier!.followUpCompetingOfferEmail, const Color(0xFFBE185D), const Color(0xFFFCE7F3), const Color(0xFFFBCFE8)),
               const SizedBox(height: 16),
             ],
           ],
@@ -1347,7 +1348,7 @@ class _CompanyDossierModalState extends ConsumerState<CompanyDossierModal> with 
           Text(
             title,
             style: TextStyle(
-              fontFamily: GoogleFonts.outfit().fontFamily,
+              fontFamily: GoogleFonts.ubuntu().fontFamily,
               fontSize: 10.5,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,

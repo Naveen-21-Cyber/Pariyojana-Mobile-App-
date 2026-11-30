@@ -71,7 +71,7 @@ class _MicrochipCircuitLoaderState extends State<MicrochipCircuitLoader> with Si
               Text(
                 widget.label,
                 style: TextStyle(
-                  fontFamily: GoogleFonts.outfit().fontFamily,
+                  fontFamily: GoogleFonts.ubuntu().fontFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
@@ -180,7 +180,7 @@ class _CircuitPainter extends CustomPainter {
       text: TextSpan(
         text: 'PARIYOJANA',
         style: TextStyle(
-          fontFamily: GoogleFonts.outfit().fontFamily,
+          fontFamily: GoogleFonts.ubuntu().fontFamily,
           fontSize: 10,
           fontWeight: FontWeight.w900,
           color: const Color(0xFF94A3B8),

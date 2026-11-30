@@ -40,4 +40,15 @@ class DrmSecurityService {
     final shortSig = sig.length > 16 ? sig.substring(0, 16) : sig;
     return 'Widevine L1 HSM • Sig: $shortSig...';
   }
+
+  /// Toggles Android window FLAG_SECURE dynamically.
+  Future<bool> toggleFlagSecure(bool enable) async {
+    try {
+      final bool? result = await _channel.invokeMethod('toggleFlagSecure', {'enable': enable});
+      return result ?? enable;
+    } catch (e) {
+      debugPrint('[DrmSecurityService] toggleFlagSecure error: $e');
+      return false;
+    }
+  }
 }

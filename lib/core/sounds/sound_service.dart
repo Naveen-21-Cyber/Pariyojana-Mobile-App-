@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,7 +101,7 @@ const List<String> kVadyaSongs = [
 
 // ─── SoundService ─────────────────────────────────────────────────────────────
 
-final soundServiceProvider = Provider<SoundService>((ref) {
+final soundServiceProvider = ChangeNotifierProvider<SoundService>((ref) {
   final service = SoundService();
   service.initialize();
 
@@ -113,11 +114,12 @@ final soundServiceProvider = Provider<SoundService>((ref) {
   ref.listen<AsyncValue<bool>>(vadyaMusicProvider, (prev, next) {
     next.whenData((enabled) {
       service.setVadyaMuted(!enabled);
-      if (enabled) {
-        service.playRandomSong();
-      } else {
+      if (!enabled) {
         service.stopMusic();
       }
+      // Note: Never auto-play music on app launch or provider init.
+      // Playback must only be started when the user explicitly triggers it
+      // in the app (e.g. tapping play/next in Vadya player).
     });
   });
 
@@ -129,7 +131,7 @@ final soundServiceProvider = Provider<SoundService>((ref) {
   return service;
 });
 
-class SoundService {
+class SoundService extends ChangeNotifier {
   final AudioPlayer _effectPlayer = AudioPlayer();
   final AudioPlayer _musicPlayer  = AudioPlayer();
   final _random = Random.secure();
@@ -137,12 +139,21 @@ class SoundService {
   bool    _isUIMuted    = false;
   bool    _isVadyaMuted = true; // OFF by default
   String? _currentSong;
+  bool    _isPlaying    = false;
 
   Future<void> initialize() async {
     await _effectPlayer.setReleaseMode(ReleaseMode.stop);
     await _musicPlayer.setReleaseMode(ReleaseMode.loop);
     await _effectPlayer.setVolume(0.5);
     await _musicPlayer.setVolume(0.7);
+
+    _musicPlayer.onPlayerStateChanged.listen((state) {
+      final playing = (state == PlayerState.playing);
+      if (_isPlaying != playing) {
+        _isPlaying = playing;
+        notifyListeners();
+      }
+    });
   }
 
   void setUIMuted(bool muted)    => _isUIMuted = muted;
@@ -159,28 +170,96 @@ class SoundService {
   bool    get isVadyaMuted => _isVadyaMuted;
   String? get currentSong  => _currentSong;
   List<String> get songList => kVadyaSongs;
+  bool get isPlaying => _isPlaying || _musicPlayer.state == PlayerState.playing;
+  Stream<PlayerState> get onPlayerStateChanged => _musicPlayer.onPlayerStateChanged;
+  int get currentSongIndex => _currentSong != null ? kVadyaSongs.indexOf(_currentSong!) : -1;
+
+  static String formatSongTitle(String path) {
+    final filename = path.split('/').last.replaceAll('.mp3', '');
+    return filename
+        .replaceAll('_', ' ')
+        .replaceAll('-', ' ')
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .map((w) => w[0].toUpperCase() + w.substring(1))
+        .join(' ');
+  }
 
   /// Pick and play a random song.
   Future<void> playRandomSong() async {
-    if (_isVadyaMuted) return;
+    _isVadyaMuted = false;
+    final song = kVadyaSongs[_random.nextInt(kVadyaSongs.length)];
+    _currentSong = song;
+    _isPlaying = true;
+    notifyListeners();
     try {
-      final song = kVadyaSongs[_random.nextInt(kVadyaSongs.length)];
-      _currentSong = song;
       await _musicPlayer.stop();
       await _musicPlayer.play(AssetSource(song));
-    } catch (_) {}
+    } catch (_) {
+      _isPlaying = false;
+      notifyListeners();
+    }
   }
 
   /// Play a specific song by index.
   Future<void> playSongAt(int index) async {
-    if (_isVadyaMuted) return;
     if (index < 0 || index >= kVadyaSongs.length) return;
+    _isVadyaMuted = false;
+    final song = kVadyaSongs[index];
+    _currentSong = song;
+    _isPlaying = true;
+    notifyListeners();
     try {
-      final song = kVadyaSongs[index];
-      _currentSong = song;
       await _musicPlayer.stop();
       await _musicPlayer.play(AssetSource(song));
-    } catch (_) {}
+    } catch (_) {
+      _isPlaying = false;
+      notifyListeners();
+    }
+  }
+
+  /// Toggle play/pause state
+  Future<void> togglePlayPause() async {
+    _isVadyaMuted = false;
+    if (isPlaying) {
+      _isPlaying = false;
+      notifyListeners();
+      try {
+        await _musicPlayer.pause();
+      } catch (_) {
+        _isPlaying = (_musicPlayer.state == PlayerState.playing);
+        notifyListeners();
+      }
+    } else {
+      _isPlaying = true;
+      notifyListeners();
+      try {
+        if (_currentSong != null) {
+          await _musicPlayer.resume();
+        } else {
+          await playRandomSong();
+        }
+      } catch (_) {
+        _isPlaying = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Skip to next song in playlist
+  Future<void> nextSong() async {
+    if (_isVadyaMuted) return;
+    final curr = currentSongIndex;
+    final nextIdx = (curr + 1) % kVadyaSongs.length;
+    await playSongAt(nextIdx);
+  }
+
+  /// Skip to previous song in playlist
+  Future<void> prevSong() async {
+    if (_isVadyaMuted) return;
+    final curr = currentSongIndex;
+    final prevIdx = (curr - 1 + kVadyaSongs.length) % kVadyaSongs.length;
+    await playSongAt(prevIdx);
   }
 
   Future<void> playTap() async {
@@ -195,7 +274,7 @@ class SoundService {
 
   Future<void> playError() async {
     if (_isUIMuted) return;
-    try { await _effectPlayer.play(AssetSource('sounds/error.wav'), volume: 0.4); } catch (_) {}
+    try { await _effectPlayer.play(AssetSource('sounds/notification.wav'), volume: 0.4); } catch (_) {}
   }
 
   Future<void> playPresetSound(int index) async {
@@ -214,19 +293,28 @@ class SoundService {
   }
 
   Future<void> playPariyojanaBootSound() async {
-    if (_isVadyaMuted) return;
+    // Disabled: Launch is completely silent.
+  }
+
+  Future<void> stopBootSound() async {
     try {
-      await _musicPlayer.stop();
-      await _musicPlayer.setVolume(0.9);
-      await _musicPlayer.play(
-        AssetSource('sounds/Pariyojana.mp3'),
-      );
+      await _effectPlayer.stop();
+    } catch (_) {}
+  }
+
+  Future<void> pauseMusic() async {
+    _isPlaying = false;
+    notifyListeners();
+    try {
+      await _musicPlayer.pause();
     } catch (_) {}
   }
 
   Future<void> stopMusic() async {
+    _isPlaying = false;
+    _currentSong = null;
+    notifyListeners();
     try {
-      _currentSong = null;
       await _musicPlayer.stop();
     } catch (_) {}
   }

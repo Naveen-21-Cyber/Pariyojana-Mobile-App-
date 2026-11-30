@@ -17,8 +17,8 @@ class HelpPariyojanaGrowBadge extends StatefulWidget {
 
   const HelpPariyojanaGrowBadge({
     super.key,
-    this.text = 'Help Pariyojana to Grow!! 🌱',
-    this.targetUrl = 'http://pariyojana.gt.tc/',
+    this.text = 'Help Pariyojana to Grow!!',
+    this.targetUrl = 'https://pariyojana.gt.tc/',
   });
 
   @override
@@ -93,7 +93,11 @@ class _HelpPariyojanaGrowBadgeState extends State<HelpPariyojanaGrowBadge>
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('🌱', style: TextStyle(fontSize: 18)),
+                        Icon(
+                          Icons.public_rounded,
+                          size: 18,
+                          color: isDark ? const Color(0xFFC6E377) : const Color(0xFF3F5641),
+                        ),
                         const SizedBox(width: 8),
                         Flexible(
                           child: FittedBox(

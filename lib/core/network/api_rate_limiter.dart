@@ -18,7 +18,7 @@ class ApiRateLimiter {
       if (context != null && context.mounted) {
         GlassSnackBar.show(
           context,
-          '⚠️ Rate Limit (5 req/min): Please wait $waitSeconds sec before requesting $featureName again.',
+          'Rate Limit (5 req/min): Please wait $waitSeconds sec before requesting $featureName again.',
           icon: Icons.hourglass_top_rounded,
           iconColor: Colors.amber,
         );

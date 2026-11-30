@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/profile/user_profile_provider.dart';
 import '../core/theme/velvet_colors.dart';
+import 'professional_icon.dart';
 
 /// Ultra-Luxurious Executive User Avatar
 /// Supports Google Network photos, emoji personas, custom metallic initials,
@@ -88,12 +89,10 @@ class ExecutiveUserAvatar extends ConsumerWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Text(
+        child: ProfessionalIcon(
           avatar,
-          style: TextStyle(
-            fontSize: size * 0.52,
-            height: 1.1,
-          ),
+          size: size * 0.54,
+          color: VelvetColors.coralPeach,
         ),
       );
     } else {

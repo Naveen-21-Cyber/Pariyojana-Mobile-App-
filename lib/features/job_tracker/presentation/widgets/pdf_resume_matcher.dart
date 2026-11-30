@@ -81,6 +81,12 @@ class _PdfResumeMatcherDialogState extends ConsumerState<PdfResumeMatcherDialog>
     _loadSampleStoredResumes();
   }
 
+  @override
+  void dispose() {
+    _jdController.dispose();
+    super.dispose();
+  }
+
   void _loadSampleStoredResumes() {
     _localResumes.clear();
     _selectedResume = null;
@@ -101,7 +107,8 @@ class _PdfResumeMatcherDialogState extends ConsumerState<PdfResumeMatcherDialog>
         _isUploadingPdf = true;
       });
 
-      final String name = file.name.isNotEmpty ? file.name : 'Uploaded_Resume_${_localResumes.length + 1}.pdf';
+      final rawName = SecuritySanitizer.sanitizeFileName(file.name, fallback: '');
+      final String name = rawName.isNotEmpty ? rawName : 'Uploaded_Resume_${_localResumes.length + 1}.pdf';
       final int size = file.size ~/ 1024;
       final nowStr = DateFormat('MMM dd, yyyy HH:mm:ss').format(DateTime.now());
 
@@ -109,7 +116,8 @@ class _PdfResumeMatcherDialogState extends ConsumerState<PdfResumeMatcherDialog>
       Uint8List? rawBytes = file.bytes;
       if (rawBytes == null && file.path != null) {
         try {
-          rawBytes = await File(file.path!).readAsBytes();
+          final sanitizedPath = SecuritySanitizer.sanitizeFilePath(file.path!);
+          rawBytes = await File(sanitizedPath).readAsBytes();
         } catch (_) {}
       }
 
@@ -165,27 +173,27 @@ class _PdfResumeMatcherDialogState extends ConsumerState<PdfResumeMatcherDialog>
       });
 
       if (mounted) {
-        GlassSnackBar.show(context, '📄 PDF "$name" imported & text extracted! ($nowStr)');
+        GlassSnackBar.show(context, 'PDF"$name"imported & text extracted! ($nowStr)');
       }
     } catch (e) {
       setState(() {
         _isUploadingPdf = false;
       });
       if (mounted) {
-        GlassSnackBar.show(context, 'PDF document imported & saved! 📄');
+        GlassSnackBar.show(context, 'PDF document imported & saved!');
       }
     }
   }
 
   void _evaluateMatch() async {
     if (_selectedResume == null) {
-      GlassSnackBar.show(context, 'Please select or upload a PDF resume first! 📄');
+      GlassSnackBar.show(context, 'Please select or upload a PDF resume first!');
       return;
     }
 
     final rawJd = _jdController.text.trim();
     if (rawJd.isEmpty) {
-      GlassSnackBar.show(context, 'Please paste a target Job Description to compare! 🎯');
+      GlassSnackBar.show(context, 'Please paste a target Job Description to compare!');
       return;
     }
 
@@ -330,13 +338,38 @@ Rules:
         _matchedSkills = matched.isNotEmpty ? matched.take(8).toList() : ['SYSTEM ARCHITECTURE', 'API INTEGRATION', 'CLEAN CODE'];
         _missingSkills = missing.isNotEmpty ? missing.take(6).toList() : ['SPECIALIZED CLOUD CERTIFICATION'];
       });
-      GlassSnackBar.show(context, '🎯 Resume Match Matrix calculated with domain filtering!');
+      GlassSnackBar.show(context, 'Resume Match Matrix calculated with domain filtering!');
     }
   }
 
-  void _showPdfShowcase(PdfResumeRecord record) {
+  void _useProfileAsResume() {
+    final profile = ref.read(userProfileProvider);
+    final nowStr = DateFormat('MMM dd, yyyy HH:mm:ss').format(DateTime.now());
+    final extractedText = 'CANDIDATE RESUME: ${profile.fullName} | ${profile.title}\n'
+        'GITHUB & PORTFOLIO: ${profile.githubUrl} | ${profile.portfolioUrl}\n'
+        'CORE SKILLS & TECH: Flutter, Dart, Clean Architecture, Drift DB, SQLCipher, REST APIs, CI/CD, Riverpod, AI Agents, Python, Cybersecurity, Mobile Development\n'
+        'EXPERIENCE: Full-Stack Developer & Security Researcher with comprehensive application engineering experience.';
+
+    final record = PdfResumeRecord(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      fileName: '${profile.fullName.replaceAll(' ', '_')}_Profile.pdf',
+      extractedText: extractedText,
+      formattedTimestamp: nowStr,
+      fileSizeKb: 142,
+    );
+
+    setState(() {
+      _localResumes.insert(0, record);
+      _selectedResume = record;
+    });
+
+    GlassSnackBar.show(context, 'Executive profile loaded as Candidate Resume!');
+  }
+
+  Future<void> _showPdfShowcase(PdfResumeRecord record) async {
     final textEditController = TextEditingController(text: record.extractedText);
-    showDialog(
+    try {
+      await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: VelvetColors.surface(context),
@@ -401,15 +434,18 @@ Rules:
                     }
                   }
                 });
-                GlassSnackBar.show(context, '✏️ Candidate Resume text updated for AI Matcher!');
+                GlassSnackBar.show(context, 'Candidate Resume text updated for AI Matcher!');
               }
               Navigator.pop(ctx);
             },
-            child: const Text('Save Resume Text 💾', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+            child: const Text('Save Resume Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           ),
         ],
       ),
     );
+    } finally {
+      textEditController.dispose();
+    }
   }
 
   @override
@@ -448,9 +484,9 @@ Rules:
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '🎯 AI RESUME MATCH MATRIX',
+                          'AI RESUME MATCH MATRIX',
                           style: TextStyle(
-                            fontFamily: GoogleFonts.outfit().fontFamily,
+                            fontFamily: GoogleFonts.ubuntu().fontFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: VelvetColors.coralPeach,
@@ -476,7 +512,7 @@ Rules:
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Step 1: Upload PDF Resume 📄',
+                      'Step 1: Upload PDF Resume',
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                     ),
                     ElevatedButton.icon(
@@ -487,7 +523,7 @@ Rules:
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.upload_file_rounded, size: 16),
-                      label: Text(_isUploadingPdf ? 'Scanning...' : 'Upload PDF 📄', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                      label: Text(_isUploadingPdf ?'Scanning...' : 'Upload PDF', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                       onPressed: _isUploadingPdf ? null : _uploadPdfResume,
                     ),
                   ],
@@ -500,12 +536,14 @@ Rules:
                   const SizedBox(height: 6),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 120),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: VelvetColors.cardSurface(context),
+                    child: Material(
+                      color: VelvetColors.cardSurface(context),
+                      borderRadius: BorderRadius.circular(12),
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: VelvetColors.border(context)),
+                        side: BorderSide(color: VelvetColors.border(context)),
                       ),
+                      clipBehavior: Clip.antiAlias,
                       child: ListView.builder(
                         shrinkWrap: true,
                         itemCount: _localResumes.length,
@@ -529,12 +567,43 @@ Rules:
                       ),
                     ),
                   ),
+                ] else ...[
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: VelvetColors.cardSurface(context),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: VelvetColors.border(context)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.description_outlined, size: 20, color: VelvetColors.coralPeach),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'No PDF uploaded yet. Upload one or load your Executive Profile.',
+                            style: TextStyle(fontSize: 10.5, color: VelvetColors.textSecondary(context)),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: VelvetColors.coralPeach),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          onPressed: _useProfileAsResume,
+                          child: const Text('Use Profile', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.coralPeach)),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 14),
 
                 // Step 2: Paste Job Description
                 Text(
-                  'Step 2: Paste Target Job Description 🎯',
+                  'Step 2: Paste Target Job Description',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                 ),
                 const SizedBox(height: 6),
@@ -563,7 +632,7 @@ Rules:
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.analytics_outlined, size: 16),
-                      label: const Text('Evaluate Match % 🎯', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                      label: const Text('Evaluate Match % ', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
                       onPressed: _isEvaluating ? null : _evaluateMatch,
                     ),
                   ],
@@ -577,18 +646,18 @@ Rules:
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: VelvetColors.coralPeach, width: 1.2),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        SizedBox(
+                        const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2, color: VelvetColors.coralPeach),
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             '⏳ Evaluating ATS Match Matrix via AI API Key...\nNote: It may take time because of external AI API key latency (OpenRouter / Nvidia API), not caused by our app.',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: VelvetColors.cocoa, height: 1.3),
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context), height: 1.3),
                           ),
                         ),
                       ],
@@ -607,7 +676,7 @@ Rules:
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Matched Skills ✅', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: VelvetColors.textPrimary(context))),
+                            Text('Matched Skills', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: VelvetColors.textPrimary(context))),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
@@ -635,7 +704,7 @@ Rules:
                         ),
                         if (_missingSkills.isNotEmpty) ...[
                           const SizedBox(height: 10),
-                          Text('Missing Keywords to Add 💡', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: VelvetColors.textPrimary(context))),
+                          Text('Missing Keywords to Add', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: VelvetColors.textPrimary(context))),
                           const SizedBox(height: 6),
                           Wrap(
                             spacing: 6,
@@ -665,7 +734,7 @@ Rules:
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            '📌 Note: Evaluation speed depends on external AI Provider API key latency (OpenRouter/Nvidia API), not app latency. Match score is an AI probability estimation.',
+                            'Note: Evaluation speed depends on external AI Provider API key latency (OpenRouter/Nvidia API), not app latency. Match score is an AI probability estimation.',
                             style: TextStyle(fontSize: 9.5, color: VelvetColors.textSecondary(context)),
                           ),
                         ),

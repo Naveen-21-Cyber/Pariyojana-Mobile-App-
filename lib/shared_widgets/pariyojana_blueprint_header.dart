@@ -165,7 +165,7 @@ class _BlueprintPainter extends CustomPainter {
       text: TextSpan(
         text: 'PARIYOJANA',
         style: TextStyle(
-          fontFamily: GoogleFonts.syne().fontFamily,
+          fontFamily: GoogleFonts.ubuntu().fontFamily,
           fontSize: (h * 0.32).clamp(24.0, 38.0),
           fontWeight: FontWeight.w900,
           letterSpacing: 6.0,

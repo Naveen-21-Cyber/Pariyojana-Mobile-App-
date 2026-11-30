@@ -1,0 +1,49 @@
+name: Auto-Sync Google Play & Website Metadata
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'pubspec.yaml'
+      - 'fastlane/**'
+      - 'tool/scripts/sync_play_store_website.py'
+  schedule:
+    # Run automatically every 4 hours to fetch Google Play store updates
+    - cron: '0 */4 * * *'
+  workflow_dispatch: # Allows 1-click manual trigger from GitHub Actions UI
+
+permissions:
+  contents: write
+
+jobs:
+  sync-play-store:
+    name: Sync Live Store Data
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch and Sync Google Play Data
+        run: |
+          python tool/scripts/sync_play_store_website.py
+
+      - name: Check for Changes & Push
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add website/app_data.json
+          if git diff --staged --quiet; then
+            echo "No new Play Store metadata detected. Already up-to-date."
+          else
+            echo "New updates detected from Google Play! Committing..."
+            git commit -m "chore(website): auto-sync latest Google Play release metadata [skip ci]"
+            git push origin main
+          fi

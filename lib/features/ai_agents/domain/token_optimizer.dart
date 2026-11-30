@@ -27,7 +27,7 @@ class TokenSavings {
       'Saved $tokensSaved tokens (~${savingsPercent.toStringAsFixed(1)}%) | $cacheHits cache hits';
 }
 
-/// 🛡️ OWASP LLM Top 10 (2025/2026) Security Suite
+/// OWASP LLM Top 10 (2025/2026) Security Suite
 class OwaspLlmGuard {
   // LLM01: Prompt Injection Defense Regexes
   static final List<RegExp> _injectionPatterns = [
@@ -88,7 +88,7 @@ class OwaspLlmGuard {
   }
 }
 
-/// ⚡ High-Performance 70%+ Token Efficiency Optimizer with LRU Cache
+/// High-Performance 70%+ Token Efficiency Optimizer with LRU Cache
 class TokenOptimizer {
   static final Map<String, _CacheEntry> _lru = {};
   static const int _maxSlots = 2048;
@@ -145,7 +145,7 @@ class TokenOptimizer {
     return sha256.convert(bytes).toString().substring(0, 24);
   }
 
-  /// 🚀 Aggressive Multi-Stage Token Compression Pipeline
+  /// Aggressive Multi-Stage Token Compression Pipeline
   static String _pipeline(String text) {
     String t = text;
 

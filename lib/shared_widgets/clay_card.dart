@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/haptics/haptic_service.dart';
 import '../core/theme/velvet_colors.dart';
 
 class ClayCard extends StatefulWidget {
@@ -42,7 +43,7 @@ class _ClayCardState extends State<ClayCard> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final depth = _isPressed ? widget.depth * 0.25 : widget.depth;
-    final scale = _isPressed ? 0.97 : 1.0;
+    final scale = _isPressed ? 0.975 : 1.0;
 
     // Adapt color for Dark Mode if card has light/cream color
     Color effectiveColor = widget.color;
@@ -50,42 +51,61 @@ class _ClayCardState extends State<ClayCard> {
       if (widget.color == VelvetColors.cream ||
           widget.color == VelvetColors.clayTan ||
           widget.color == Colors.white ||
+          widget.color == VelvetColors.lightBg ||
+          widget.color == VelvetColors.lightSurface ||
+          widget.color == VelvetColors.lightCard ||
+          widget.color == VelvetColors.lightCardRich ||
           widget.color == const Color(0xFFFFFBF7)) {
         effectiveColor = VelvetColors.darkCard;
       }
     }
 
+    // ── Polish 2: Claymorphic Dual-Layer Physical Shadows ───────────────────────
+    // Layer 1: Crisp contact shadow directly beneath the physical card.
+    // Layer 2: Wide ambient occlusion dispersion for floating elevation.
+    // Layer 3: Top-left specular bounce rim for natural physical extrusion.
     final shadowList = isDark
         ? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: depth * 2,
-              offset: Offset(depth * 0.8, depth * 0.8),
+              color: Colors.black.withValues(alpha: 0.65),
+              blurRadius: depth * 0.9,
+              offset: Offset(0, depth * 0.45),
             ),
             BoxShadow(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: Colors.black.withValues(alpha: 0.70),
+              blurRadius: depth * 2.8,
+              spreadRadius: depth * 0.08,
+              offset: Offset(0, depth * 1.2),
+            ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.08),
               blurRadius: depth * 0.5,
-              offset: Offset(-depth * 0.4, -depth * 0.4),
+              offset: Offset(-depth * 0.35, -depth * 0.35),
             ),
           ]
         : [
             BoxShadow(
-              color: VelvetColors.cocoa.withValues(alpha: 0.07),
-              blurRadius: depth * 2.5,
-              spreadRadius: depth * 0.2,
-              offset: Offset(depth * 0.8, depth * 0.8),
+              color: VelvetColors.cocoa.withValues(alpha: 0.10),
+              blurRadius: depth * 0.8,
+              offset: Offset(0, depth * 0.4),
             ),
             BoxShadow(
-              color: VelvetColors.cocoa.withValues(alpha: 0.04),
-              blurRadius: depth * 1.0,
-              offset: Offset(depth * 0.4, depth * 0.4),
+              color: VelvetColors.cocoa.withValues(alpha: 0.06),
+              blurRadius: depth * 2.6,
+              spreadRadius: depth * 0.15,
+              offset: Offset(0, depth * 1.1),
+            ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.85),
+              blurRadius: depth * 0.6,
+              offset: Offset(-depth * 0.35, -depth * 0.35),
             ),
           ];
 
-
+    // ── Polish 5: Spring-Physics Easing Curves ─────────────────────────────────
     final cardWidget = AnimatedContainer(
-      duration: const Duration(milliseconds: 100),
-      curve: Curves.easeOut,
+      duration: Duration(milliseconds: _isPressed ? 60 : 160),
+      curve: _isPressed ? Curves.easeInCubic : Curves.easeOutBack,
       width: widget.width,
       height: widget.height,
       margin: widget.margin,
@@ -97,26 +117,62 @@ class _ClayCardState extends State<ClayCard> {
       decoration: BoxDecoration(
         color: effectiveColor,
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: isDark ? Border.all(color: Colors.white12, width: 1.0) : null,
+        // ── Polish 1: Edge-Lit Specular Highlight Border ────────────────────────
+        border: Border.all(
+          color: VelvetColors.border(context),
+          width: 1.0,
+        ),
         boxShadow: shadowList,
       ),
-      child: Container(
-        padding: widget.padding,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-        ),
-        child: IconTheme.merge(
-          data: IconThemeData(
-            color: isDark ? const Color(0xFFE6EDF3) : VelvetColors.cocoa,
-          ),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(
-              color: isDark ? VelvetColors.darkText : VelvetColors.cocoa,
+      child: Stack(
+        children: [
+          // ── Polish 1: Top Specular Light Sheen Overlay ─────────────────────────
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 24,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(widget.borderRadius),
+                    topRight: Radius.circular(widget.borderRadius),
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: isDark ? 0.04 : 0.25),
+                      Colors.white.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            child: widget.child,
           ),
-        ),
+          Container(
+            padding: widget.padding,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+            ),
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: VelvetColors.iconColor(context),
+              ),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: VelvetColors.textPrimary(context),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: widget.child,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
 
@@ -125,7 +181,11 @@ class _ClayCardState extends State<ClayCard> {
     }
 
     return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapDown: (_) {
+        // ── Polish 4: Tactile Haptic Texture Differentiation ─────────────────
+        HapticService().mechanicalTick();
+        setState(() => _isPressed = true);
+      },
       onTapUp: (_) => _resetPress(),
       onTapCancel: () => _resetPress(),
       onTap: widget.onTap,

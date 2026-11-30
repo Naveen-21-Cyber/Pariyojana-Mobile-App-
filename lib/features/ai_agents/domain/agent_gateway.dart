@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velvet/core/security/secure_storage_service.dart';
 import 'package:velvet/core/security/auth_service.dart';
+import 'package:velvet/core/security/security_sanitizer.dart';
 import 'token_optimizer.dart';
 
 class RateLimitException implements Exception {
@@ -109,24 +110,24 @@ class AgentGateway {
       backend = _AiBackend.openRouter;
       activeKey = openRouterKey.trim();
       endpoint = 'https://openrouter.ai/api/v1/chat/completions';
-      modelName = selectedOpenRouter ?? 'meta-llama/llama-3.3-70b-instruct';
+      modelName = selectedOpenRouter ?? 'google/gemini-4-hydrogen';
     } else if (claudeKey != null && claudeKey.trim().isNotEmpty) {
       backend = _AiBackend.anthropicClaude;
       activeKey = claudeKey.trim();
       endpoint = 'https://api.anthropic.com/v1/messages';
-      modelName = selectedClaude ?? 'claude-3-5-sonnet-20241022';
+      modelName = selectedClaude ?? 'claude-sonnet-5-5';
     } else if (gptKey != null && gptKey.trim().isNotEmpty) {
       backend = _AiBackend.openAiGpt;
       activeKey = gptKey.trim();
       endpoint = 'https://api.openai.com/v1/chat/completions';
-      modelName = selectedGpt ?? 'gpt-4o-mini';
+      modelName = selectedGpt ?? 'gpt-6.1-sol';
     } else if (geminiKey != null && geminiKey.trim().isNotEmpty) {
       backend = _AiBackend.googleGemini;
       activeKey = geminiKey.trim();
-      final model = selectedGemini ?? 'gemini-2.0-flash';
-      // Gemini REST uses the key as a query param
+      final model = selectedGemini ?? 'gemini-4-hydrogen';
+      // Pass key via x-goog-api-key header rather than query param to avoid URL key exposure.
       endpoint =
-          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${geminiKey.trim()}';
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent';
       modelName = model;
     } else if (groqKey != null && groqKey.trim().isNotEmpty) {
       backend = _AiBackend.groq;
@@ -134,11 +135,11 @@ class AgentGateway {
       endpoint = 'https://api.groq.com/openai/v1/chat/completions';
       modelName = selectedGroq ?? 'llama-3.3-70b-versatile';
     } else if (hfKey != null && hfKey.trim().isNotEmpty) {
-      // HuggingFace Inference API — OpenAI-compatible endpoint per model
-      final model = selectedHf ?? 'meta-llama/Llama-3.1-8B-Instruct';
+      // HuggingFace Unified Inference Providers Router (OpenAI-compatible v1 endpoint)
+      final model = selectedHf ?? 'deepseek-ai/DeepSeek-V4.1-Flash:fastest';
       backend = _AiBackend.huggingFace;
       activeKey = hfKey.trim();
-      endpoint = 'https://api-inference.huggingface.co/models/$model/v1/chat/completions';
+      endpoint = 'https://router.huggingface.co/v1/chat/completions';
       modelName = model;
     } else {
       backend = _AiBackend.notConfigured;
@@ -168,6 +169,7 @@ class AgentGateway {
         );
       } else if (backend == _AiBackend.googleGemini) {
         result = await _callGemini(
+          apiKey: activeKey,
           endpoint: endpoint,
           messages: payloadMessages,
           isStructured: isStructured,
@@ -213,9 +215,10 @@ class AgentGateway {
       // OpenRouter fallback chain when primary fails
       if (backend == _AiBackend.openRouter) {
         const fallbackModels = [
-          'google/gemma-3-12b-it:free',        // Google — verified live
-          'meta-llama/llama-3.1-8b-instruct:free', // Meta — verified live
-          'mistralai/mistral-7b-instruct:free', // Mistral — verified live
+          'meta-llama/llama-4-scout:free',          // Meta Llama 4 — newest free
+          'google/gemma-3-12b-it:free',             // Google — verified live
+          'meta-llama/llama-3.1-8b-instruct:free',  // Meta — verified live
+          'mistralai/mistral-7b-instruct:free',      // Mistral — verified live
         ];
         final headers = <String, String>{
           'Content-Type': 'application/json',
@@ -259,18 +262,18 @@ class AgentGateway {
       }
 
       if (statusCode == 401 || statusCode == 403) {
-        return '⚠️ AI API key is invalid or expired (HTTP $statusCode). Please update your key in **Settings → AI Keys**.';
+        return'AI API key is invalid or expired (HTTP $statusCode). Please update your key in **Settings → AI Keys**.';
       } else if (statusCode == 429) {
-        return '⚠️ AI API rate limit reached. Please wait a moment and try again.';
+        return'AI API rate limit reached. Please wait a moment and try again.';
       }
       // For structured requests or fallback queries, return intelligent on-device heuristic
       final mock = _simulateMockAgent(prompt);
       if (mock.isNotEmpty && !mock.startsWith('The AI gateway is in offline mode')) {
         return mock;
       }
-      return '⚠️ AI API unreachable (${e.type.name}). Switched to on-device engine.';
+      return'AI API unreachable (${e.type.name}). Switched to on-device engine.';
     } catch (e) {
-      debugPrint('[AgentGateway] Unexpected error: $e');
+      debugPrint('[AgentGateway] Unexpected error: ${SecuritySanitizer.sanitizeErrorMessage(e)}');
       return _simulateMockAgent(prompt);
     }
   }
@@ -323,6 +326,7 @@ class AgentGateway {
   }
 
   Future<String> _callGemini({
+    required String apiKey,
     required String endpoint,
     required List<Map<String, String>> messages,
     bool isStructured = false,
@@ -370,18 +374,12 @@ class AgentGateway {
       };
     }
 
-    // Extract API key for fallback endpoint generation
-    final keyMatch = RegExp(r'key=([^&]+)').firstMatch(endpoint);
-    final apiKey = keyMatch?.group(1) ?? '';
-
     final candidateModels = [
       endpoint,
-      if (apiKey.isNotEmpty) ...[
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$apiKey',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=$apiKey',
-      ],
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
     ];
 
     for (final url in candidateModels.toSet()) {
@@ -391,7 +389,10 @@ class AgentGateway {
           options: Options(
             receiveTimeout: const Duration(seconds: 35),
             sendTimeout: const Duration(seconds: 15),
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              if (apiKey.isNotEmpty) 'x-goog-api-key': apiKey,
+            },
           ),
           data: dataPayload,
         );
@@ -409,7 +410,8 @@ class AgentGateway {
           }
         }
       } catch (e) {
-        debugPrint('[AgentGateway Gemini] Error on $url: $e');
+        final safeUrl = SecuritySanitizer.redactSensitiveData(url);
+        debugPrint('[AgentGateway Gemini] Error on $safeUrl: ${SecuritySanitizer.sanitizeErrorMessage(e)}');
       }
     }
     return '';
@@ -456,7 +458,7 @@ class AgentGateway {
         return _cleanThinkingTags(raw);
       }
     } catch (e) {
-      debugPrint('[AgentGateway OpenAI-Compatible] Primary call failed ($model): $e');
+      debugPrint('[AgentGateway OpenAI-Compatible] Primary call failed ($model): ${SecuritySanitizer.sanitizeErrorMessage(e)}');
       
       // Automatic universal fallback if primary model is unavailable or 404
       if (isOpenRouter && model != 'meta-llama/llama-3.3-70b-instruct') {
@@ -483,7 +485,7 @@ class AgentGateway {
             return _cleanThinkingTags(raw);
           }
         } catch (fbErr) {
-          debugPrint('[AgentGateway] Fallback also failed: $fbErr');
+          debugPrint('[AgentGateway] Fallback also failed: ${SecuritySanitizer.sanitizeErrorMessage(fbErr)}');
         }
       }
       rethrow;
@@ -561,6 +563,24 @@ Gaps: Cortex-M3 benchmarks, power analysis side-channel evaluation.''';
 
     return 'The AI assistant is operating with on-device heuristics. '
         'Configure your API key in **Settings → AI Keys** for real-time cloud LLM generation.';
+  }
+
+  /// Checks whether any BYOK API key is configured (cloud models)
+  Future<bool> hasConfiguredKey() async {
+    final env = dotenv.isInitialized ? dotenv.env : <String, String>{};
+    final claudeKey = (await _secureStorage.getAnthropicApiKey()) ?? env['ANTHROPIC_API_KEY'];
+    final gptKey = (await _secureStorage.getOpenAiApiKey()) ?? env['OPENAI_API_KEY'];
+    final geminiKey = (await _secureStorage.getGeminiApiKey()) ?? env['GEMINI_API_KEY'];
+    final openRouterKey = (await _secureStorage.getOpenRouterApiKey()) ?? env['OPENROUTER_API_KEY'];
+    final groqKey = (await _secureStorage.getGroqApiKey()) ?? env['GROQ_API_KEY'];
+    final hfKey = (await _secureStorage.readSetting('pariyojana_hf_key')) ?? env['HUGGINGFACE_API_KEY'];
+
+    return (claudeKey != null && claudeKey.trim().isNotEmpty) ||
+        (gptKey != null && gptKey.trim().isNotEmpty) ||
+        (geminiKey != null && geminiKey.trim().isNotEmpty) ||
+        (openRouterKey != null && openRouterKey.trim().isNotEmpty) ||
+        (groqKey != null && groqKey.trim().isNotEmpty) ||
+        (hfKey != null && hfKey.trim().isNotEmpty);
   }
 }
 

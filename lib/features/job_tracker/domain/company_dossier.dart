@@ -270,10 +270,10 @@ class CompanyDossier {
 
   String toFormattedMarkdownNote() {
     final buffer = StringBuffer();
-    buffer.writeln('# 🏢 $companyName — Company & JD Intel Dossier');
+    buffer.writeln('# $companyName — Company & JD Intel Dossier');
     buffer.writeln('*Extracted: ${extractedAt.year}-${extractedAt.month.toString().padLeft(2, '0')}-${extractedAt.day.toString().padLeft(2, '0')}*');
     buffer.writeln();
-    buffer.writeln('## 📌 Company Overview');
+    buffer.writeln('## Company Overview');
     buffer.writeln('- **Founded**: $foundingYear');
     buffer.writeln('- **Headquarters**: $headquartersLocation');
     buffer.writeln('- **Global Presence**: $internationalPresence');
@@ -282,25 +282,25 @@ class CompanyDossier {
     buffer.writeln('- **Work Mode**: $workMode');
     buffer.writeln();
     if (recentHighlights.isNotEmpty) {
-      buffer.writeln('## 📰 Recent Highlights');
+      buffer.writeln('## Recent Highlights');
       for (final h in recentHighlights) {
         buffer.writeln('- $h');
       }
       buffer.writeln();
     }
-    buffer.writeln('## 🛠️ Core Services & Products');
+    buffer.writeln('## Core Services & Products');
     for (final service in coreServicesAndProducts) {
       buffer.writeln('- $service');
     }
     buffer.writeln();
     if (techStack.isNotEmpty) {
-      buffer.writeln('## ⚙️ Tech Stack');
+      buffer.writeln('## Tech Stack');
       for (final t in techStack) {
         buffer.writeln('- $t');
       }
       buffer.writeln();
     }
-    buffer.writeln('## 🤝 Partnerships & Key Clients');
+    buffer.writeln('## Partnerships & Key Clients');
     for (final partner in partnershipsAndClients) {
       buffer.writeln('- $partner');
     }
@@ -309,7 +309,7 @@ class CompanyDossier {
     buffer.writeln('- **Shift Schedule**: $shiftTypeAndHours');
     buffer.writeln('- **Team Culture**: $careerAndTeamCulture');
     buffer.writeln();
-    buffer.writeln('## 🎯 Interview Cheat Sheet');
+    buffer.writeln('## Interview Cheat Sheet');
     buffer.writeln('### "Why Us?" Script');
     buffer.writeln('> ${interviewPrep.whyUsScript}');
     buffer.writeln();
@@ -331,12 +331,12 @@ class CompanyDossier {
     }
     if (interviewPrep.potentialRedFlags.isNotEmpty) {
       buffer.writeln();
-      buffer.writeln('### ⚠️ Watchouts');
+      buffer.writeln('### Watchouts');
       buffer.writeln('- ${interviewPrep.potentialRedFlags}');
     }
     buffer.writeln();
     buffer.writeln('---');
-    buffer.writeln('*⚖️ **Legal & Public Data Disclaimer**: Information in this dossier is automatically synthesized from publicly accessible web sources and AI models for interview preparation and research purposes only. Pariyojana does not verify entity authenticity and assumes no liability for recruitment scams, false postings, or third-party offer activities. Always verify employer credentials independently through official corporate channels.*');
+    buffer.writeln('* **Legal & Public Data Disclaimer**: Information in this dossier is automatically synthesized from publicly accessible web sources and AI models for interview preparation and research purposes only. Pariyojana does not verify entity authenticity and assumes no liability for recruitment scams, false postings, or third-party offer activities. Always verify employer credentials independently through official corporate channels.*');
     return buffer.toString();
   }
 }

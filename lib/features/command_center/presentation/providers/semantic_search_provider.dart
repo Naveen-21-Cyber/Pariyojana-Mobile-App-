@@ -74,7 +74,7 @@ final semanticSearchResultsProvider = FutureProvider<List<SearchResultItem>>((re
   }
 
   // 2. Fetch all local data streams
-  final db = ref.read(databaseProvider);
+  final db = ref.read(requiredDatabaseProvider);
 
   final List<SearchResultItem> results = [];
 
@@ -90,9 +90,9 @@ final semanticSearchResultsProvider = FutureProvider<List<SearchResultItem>>((re
     return score;
   }
 
-  // Ideas Match
+  // Ideas Match (exclude Sovereign Vault ideas from general semantic search)
   if (categoryFilter == 'all' || categoryFilter == 'idea') {
-    final ideas = await db.select(db.ideas).get();
+    final ideas = await (db.select(db.ideas)..where((t) => t.isSovereign.equals(false))).get();
     for (final idea in ideas) {
       final textToMatch = '${idea.content} ${idea.category}';
       final score = computeRelevance(textToMatch, terms);
@@ -175,19 +175,24 @@ final semanticSearchResultsProvider = FutureProvider<List<SearchResultItem>>((re
 });
 
 final dbStatsProvider = FutureProvider<WorkspaceDbStats>((ref) async {
-  final db = ref.watch(databaseProvider);
+  final db = ref.watch(requiredDatabaseProvider);
   
   // 1. Database file size
   final dbFolder = await getApplicationDocumentsDirectory();
   final file = File('${dbFolder.path}${Platform.pathSeparator}velvet.db');
   double sizeMb = 0.0;
   if (await file.exists()) {
-    sizeMb = (await file.length()) / (1024.0 * 1024.0);
+    var bytes = await file.length();
+    final walFile = File('${file.path}-wal');
+    if (await walFile.exists()) {
+      bytes += await walFile.length();
+    }
+    sizeMb = bytes / (1024.0 * 1024.0);
   }
 
-  // 2. Query latency metric
+  // 2. Query latency metric (exclude sovereign ideas from public stats)
   final stopwatch = Stopwatch()..start();
-  final ideas = await db.select(db.ideas).get();
+  final ideas = await (db.select(db.ideas)..where((t) => t.isSovereign.equals(false))).get();
   final projects = await db.select(db.projects).get();
   final papers = await db.select(db.researchPapers).get();
   final jobs = await db.select(db.jobApplications).get();
@@ -208,8 +213,8 @@ final dbStatsProvider = FutureProvider<WorkspaceDbStats>((ref) async {
 });
 
 final heatmapDataProvider = FutureProvider<Map<DateTime, int>>((ref) async {
-  final db = ref.watch(databaseProvider);
-  final ideas = await db.select(db.ideas).get();
+  final db = ref.watch(requiredDatabaseProvider);
+  final ideas = await (db.select(db.ideas)..where((t) => t.isSovereign.equals(false))).get();
   final projects = await db.select(db.projects).get();
   final papers = await db.select(db.researchPapers).get();
   final jobs = await db.select(db.jobApplications).get();
@@ -245,9 +250,10 @@ class DbOptimizerNotifier extends AutoDisposeAsyncNotifier<void> {
     state = const AsyncValue.loading();
     final stopwatch = Stopwatch()..start();
     try {
-      final db = ref.read(databaseProvider);
+      final db = ref.read(requiredDatabaseProvider);
       
-      // 1. Run Vacuum & Analyze
+      // 1. Checkpoint WAL into velvet.db first so VACUUM can reclaim all dirty pages
+      await db.checkpoint();
       await db.customStatement('VACUUM;');
       await db.customStatement('ANALYZE;');
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:velvet/core/security/secure_storage_service.dart';
@@ -11,6 +12,12 @@ class UserProfile {
   final String githubUrl;
   final String avatarUrl;
   final int bannerIndex;
+  final int paletteIndex;
+  final String tag1;
+  final String tag2;
+  final String twitterUrl;
+  final String linkedinUrl;
+  final String discordUrl;
 
   const UserProfile({
     required this.fullName,
@@ -19,6 +26,12 @@ class UserProfile {
     required this.githubUrl,
     this.avatarUrl = '',
     this.bannerIndex = 0,
+    this.paletteIndex = 0,
+    this.tag1 = 'Writer',
+    this.tag2 = 'Golden User',
+    this.twitterUrl = '',
+    this.linkedinUrl = '',
+    this.discordUrl = '',
   });
 
   /// Friendly display name — falls back to 'User' if not configured yet.
@@ -42,6 +55,12 @@ class UserProfile {
     String? githubUrl,
     String? avatarUrl,
     int? bannerIndex,
+    int? paletteIndex,
+    String? tag1,
+    String? tag2,
+    String? twitterUrl,
+    String? linkedinUrl,
+    String? discordUrl,
   }) {
     return UserProfile(
       fullName: fullName ?? this.fullName,
@@ -50,8 +69,30 @@ class UserProfile {
       githubUrl: githubUrl ?? this.githubUrl,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       bannerIndex: bannerIndex ?? this.bannerIndex,
+      paletteIndex: paletteIndex ?? this.paletteIndex,
+      tag1: tag1 ?? this.tag1,
+      tag2: tag2 ?? this.tag2,
+      twitterUrl: twitterUrl ?? this.twitterUrl,
+      linkedinUrl: linkedinUrl ?? this.linkedinUrl,
+      discordUrl: discordUrl ?? this.discordUrl,
     );
   }
+}
+
+class GooglePhotoSyncResult {
+  final bool success;
+  final String? photoUrl;
+  final String? email;
+  final String? displayName;
+  final String? errorMessage;
+
+  const GooglePhotoSyncResult({
+    required this.success,
+    this.photoUrl,
+    this.email,
+    this.displayName,
+    this.errorMessage,
+  });
 }
 
 class UserProfileNotifier extends StateNotifier<UserProfile> {
@@ -109,6 +150,12 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
     }
 
     final bannerIndex = int.tryParse(data['bannerIndex'] ?? '0') ?? 0;
+    final paletteIndex = int.tryParse(data['paletteIndex'] ?? '0') ?? 0;
+    final tag1 = (data['tag1'] != null && data['tag1']!.isNotEmpty) ? data['tag1']! : 'Writer';
+    final tag2 = (data['tag2'] != null && data['tag2']!.isNotEmpty) ? data['tag2']! : 'Golden User';
+    final twitterUrl = data['twitterUrl'] ?? '';
+    final linkedinUrl = data['linkedinUrl'] ?? '';
+    final discordUrl = data['discordUrl'] ?? '';
 
     state = UserProfile(
       fullName: fullName,
@@ -117,6 +164,12 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
       githubUrl: githubUrl,
       avatarUrl: avatarUrl,
       bannerIndex: bannerIndex,
+      paletteIndex: paletteIndex,
+      tag1: tag1,
+      tag2: tag2,
+      twitterUrl: twitterUrl,
+      linkedinUrl: linkedinUrl,
+      discordUrl: discordUrl,
     );
   }
 
@@ -128,6 +181,12 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
     String? githubUrl,
     String? avatarUrl,
     int? bannerIndex,
+    int? paletteIndex,
+    String? tag1,
+    String? tag2,
+    String? twitterUrl,
+    String? linkedinUrl,
+    String? discordUrl,
   }) async {
     state = state.copyWith(
       fullName: fullName,
@@ -136,6 +195,12 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
       githubUrl: githubUrl,
       avatarUrl: avatarUrl,
       bannerIndex: bannerIndex,
+      paletteIndex: paletteIndex,
+      tag1: tag1,
+      tag2: tag2,
+      twitterUrl: twitterUrl,
+      linkedinUrl: linkedinUrl,
+      discordUrl: discordUrl,
     );
     await _secureStorage.saveUserProfile(
       fullName: state.fullName,
@@ -144,23 +209,27 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
       githubUrl: state.githubUrl,
       avatarUrl: state.avatarUrl,
       bannerIndex: state.bannerIndex,
+      paletteIndex: state.paletteIndex,
+      tag1: state.tag1,
+      tag2: state.tag2,
+      twitterUrl: state.twitterUrl,
+      linkedinUrl: state.linkedinUrl,
+      discordUrl: state.discordUrl,
     );
     if (fullName != null && fullName.isNotEmpty) {
       await _secureStorage.saveUsername(fullName);
     }
   }
 
-  /// 1-Tap Google Account Photo Sync
+  /// 1-Tap Google Account Photo Sync with detailed reporting
   /// Prompts or uses existing Google Sign-In session, extracts the high-res photo URL,
   /// saves it to secure storage, and immediately updates the live profile state.
-  Future<String?> syncGooglePhoto() async {
+  Future<GooglePhotoSyncResult> syncGooglePhotoDetailed() async {
     try {
       final googleSignIn = GoogleSignIn(
-        serverClientId:
-            '962236967041-i761g5d908cideg170daha86o7g9r0f5.apps.googleusercontent.com',
-        scopes: [
-          'https://www.googleapis.com/auth/drive.appdata',
+        scopes: const [
           'email',
+          'profile',
         ],
       );
 
@@ -168,28 +237,34 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
       account ??= await googleSignIn.signInSilently();
       account ??= await googleSignIn.signIn();
 
-      if (account != null) {
-        String? photo = account.photoUrl;
-        final name = account.displayName;
+      if (account == null) {
+        return const GooglePhotoSyncResult(
+          success: false,
+          errorMessage: 'Google Sign-In was cancelled or not completed.',
+        );
+      }
 
-        if (photo != null && photo.isNotEmpty) {
-          // Request higher resolution photo if available from Google
-          if (photo.contains('=s96-c')) {
-            photo = photo.replaceAll('=s96-c', '=s400-c');
-          }
-          await _secureStorage.saveAvatarUrl(photo);
+      final email = account.email;
+      final name = account.displayName;
+      String? photo = account.photoUrl;
+
+      await _secureStorage.setGoogleSignedIn(true);
+      await _secureStorage.setGoogleSimulated(false);
+      await _secureStorage.setGoogleUserEmail(email);
+
+      final updatedName = (state.fullName.isEmpty && name != null && name.isNotEmpty)
+          ? name
+          : state.fullName;
+
+      if (photo != null && photo.isNotEmpty) {
+        // Request higher resolution photo if available from Google
+        if (photo.contains('=s96-c')) {
+          photo = photo.replaceAll('=s96-c', '=s400-c');
         }
-
-        await _secureStorage.setGoogleSignedIn(true);
-        await _secureStorage.setGoogleSimulated(false);
-        await _secureStorage.setGoogleUserEmail(account.email);
-
-        final updatedName = (state.fullName.isEmpty && name != null && name.isNotEmpty)
-            ? name
-            : state.fullName;
+        await _secureStorage.saveAvatarUrl(photo);
 
         state = state.copyWith(
-          avatarUrl: photo ?? state.avatarUrl,
+          avatarUrl: photo,
           fullName: updatedName.isNotEmpty ? updatedName : state.fullName,
         );
 
@@ -201,19 +276,66 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
           avatarUrl: state.avatarUrl,
         );
 
-        return photo;
+        return GooglePhotoSyncResult(
+          success: true,
+          photoUrl: photo,
+          email: email,
+          displayName: name,
+        );
+      } else {
+        // Connected to Google, but the account doesn't have an avatar photo set
+        state = state.copyWith(
+          fullName: updatedName.isNotEmpty ? updatedName : state.fullName,
+        );
+        await _secureStorage.saveUserProfile(
+          fullName: state.fullName,
+          title: state.title,
+          portfolioUrl: state.portfolioUrl,
+          githubUrl: state.githubUrl,
+          avatarUrl: state.avatarUrl,
+        );
+
+        return GooglePhotoSyncResult(
+          success: false,
+          email: email,
+          displayName: name,
+          errorMessage: 'Connected to $email, but no profile photo is associated with this Google account.',
+        );
       }
     } catch (e) {
-      // Non-fatal, handled gracefully by caller
+      final errorStr = e.toString();
+      String readable = 'Failed to sync Google photo: $errorStr';
+      if (errorStr.contains('10') || errorStr.contains('DEVELOPER_ERROR')) {
+        readable = 'Google Play Services (Code 10): App SHA-1 certificate must be registered in Firebase / Google Cloud Console.';
+      } else if (errorStr.contains('network_error') || errorStr.contains('7:')) {
+        readable = 'Network error while connecting to Google Services.';
+      } else if (errorStr.contains('12500')) {
+        readable = 'Google Sign-In failed (Code 12500): Check Google Play Services and OAuth Consent setup.';
+      }
+      return GooglePhotoSyncResult(
+        success: false,
+        errorMessage: readable,
+      );
     }
-    return null;
+  }
+
+  /// Backward-compatible wrapper returning the photoUrl
+  Future<String?> syncGooglePhoto() async {
+    final result = await syncGooglePhotoDetailed();
+    return result.photoUrl;
   }
 
   /// Async helper — runs Google silent sign-in in the background and patches
   /// state with the avatar URL once resolved.
   Future<void> _tryFetchGoogleAvatar(String currentFullName) async {
     try {
-      final googleSignIn = GoogleSignIn();
+      final googleSignIn = GoogleSignIn(
+        scopes: const [
+          'email',
+          'profile',
+          'https://www.googleapis.com/auth/userinfo.profile',
+        ],
+      );
       var googleUser = googleSignIn.currentUser;
       googleUser ??= await googleSignIn.signInSilently();
       if (googleUser == null) return;
@@ -270,33 +392,33 @@ class BannerPreset {
 }
 
 const List<AvatarPreset> kAvatarPresets = [
-  AvatarPreset(id: 'dev', label: 'Full-Stack Dev', emoji: '👨‍💻'),
-  AvatarPreset(id: 'ai_hacker', label: 'AI Hacker', emoji: '🤖'),
-  AvatarPreset(id: 'cyber_ninja', label: 'Cyber Defender', emoji: '🥷'),
-  AvatarPreset(id: 'architect', label: 'System Architect', emoji: '⚡'),
-  AvatarPreset(id: 'polyglot', label: 'Polyglot Coder', emoji: '🚀'),
-  AvatarPreset(id: 'scholar', label: 'Deep Scholar', emoji: '🧠'),
-  AvatarPreset(id: 'artisan', label: 'UI/UX Artisan', emoji: '🎨'),
-  AvatarPreset(id: 'mobile', label: 'Mobile Crafter', emoji: '📱'),
-  AvatarPreset(id: 'data_wizard', label: 'Data Wizard', emoji: '📊'),
-  AvatarPreset(id: 'cloud', label: 'Cloud Architect', emoji: '🌐'),
-  AvatarPreset(id: 'robotics', label: 'Robotics Eng', emoji: '🦾'),
-  AvatarPreset(id: 'lead', label: 'Tech Lead', emoji: '🎯'),
-  AvatarPreset(id: 'quantum', label: 'Quantum Dev', emoji: '🔮'),
-  AvatarPreset(id: 'neko', label: 'Cyber Neko', emoji: '🐱'),
-  AvatarPreset(id: 'fox', label: 'Code Fox', emoji: '🦊'),
-  AvatarPreset(id: 'pioneer', label: 'Pioneer', emoji: '🦁'),
+  AvatarPreset(id: 'dev', label: 'Full-Stack Dev', emoji: 'DEV'),
+  AvatarPreset(id: 'ai_hacker', label: 'AI Hacker', emoji: 'AI'),
+  AvatarPreset(id: 'cyber_ninja', label: 'Cyber Defender', emoji: 'NINJA'),
+  AvatarPreset(id: 'architect', label: 'System Architect', emoji: 'FAST'),
+  AvatarPreset(id: 'polyglot', label: 'Polyglot Coder', emoji: 'GO'),
+  AvatarPreset(id: 'scholar', label: 'Deep Scholar', emoji: 'MIND'),
+  AvatarPreset(id: 'artisan', label: 'UI/UX Artisan', emoji: 'UI'),
+  AvatarPreset(id: 'mobile', label: 'Mobile Crafter', emoji: 'APP'),
+  AvatarPreset(id: 'data_wizard', label: 'Data Wizard', emoji: 'DATA'),
+  AvatarPreset(id: 'cloud', label: 'Cloud Architect', emoji: 'WEB'),
+  AvatarPreset(id: 'robotics', label: 'Robotics Eng', emoji: 'BOT'),
+  AvatarPreset(id: 'lead', label: 'Tech Lead', emoji: 'GOAL'),
+  AvatarPreset(id: 'quantum', label: 'Quantum Dev', emoji: 'ML'),
+  AvatarPreset(id: 'neko', label: 'Cyber Neko', emoji: 'CAT'),
+  AvatarPreset(id: 'fox', label: 'Code Fox', emoji: 'FOX'),
+  AvatarPreset(id: 'pioneer', label: 'Pioneer', emoji: 'PRO'),
 ];
 
 const List<String> kBioPresets = [
-  'Full-Stack Developer 💻',
-  'AI & ML Researcher 🤖',
-  'Cybersecurity Analyst 🛡️',
-  'Product & Systems Architect ⚡',
-  'Mobile Software Engineer 📱',
-  'Open Source Innovator 🌐',
-  'Competitive Programmer 🏆',
-  'Cloud & DevOps Engineer ☁️',
+  'Full-Stack Developer',
+  'AI & ML Researcher',
+  'Cybersecurity Analyst',
+  'Product & Systems Architect',
+  'Mobile Software Engineer',
+  'Open Source Innovator',
+  'Competitive Programmer',
+  'Cloud & DevOps Engineer',
 ];
 
 final userProfileProvider =
@@ -306,3 +428,35 @@ final userProfileProvider =
   notifier.loadFromStorage();
   return notifier;
 });
+
+const List<List<Color>> kProfilePaletteGradients = [
+  [Color(0xFFA8C4D0), Color(0xFFF6AA84), Color(0xFFD4B3C5)], // 0: Atmospheric Aurora (Classic Velvet)
+  [Color(0xFF00F2FE), Color(0xFF4FACFE), Color(0xFF8B5CF6)], // 1: Cyber Blue (Electric Cyan -> Blue -> Neon Violet)
+  [Color(0xFF00C6FF), Color(0xFF0072FF), Color(0xFF38BDF8)], // 2: Ocean Blue (Deep Azure -> Sky Blue)
+  [Color(0xFFFF6B6B), Color(0xFFFF8E53), Color(0xFFFE8C00)], // 3: Sunset Peach (Warm Coral & Sunset)
+  [Color(0xFFFF0844), Color(0xFFFF4E50), Color(0xFFF9D423)], // 4: Solar Flare (Vivid Crimson -> Gold)
+  [Color(0xFF6366F1), Color(0xFF4F46E5), Color(0xFF818CF8)], // 5: Cosmic Indigo (Deep Electric Indigo)
+  [Color(0xFF00F260), Color(0xFF0575E6), Color(0xFF10B981)], // 6: Quantum Emerald (Neon Mint & Emerald)
+  [Color(0xFF833AB4), Color(0xFFFD1D1D), Color(0xFFFCB045)], // 7: Cyber Velvet (Magenta -> Sunset Gold)
+  [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF38BDF8)], // 8: Obsidian Cyan (Stealth Carbon & Electric Cyan)
+  [Color(0xFF4A00E0), Color(0xFF8E2DE2), Color(0xFFD946EF)], // 9: Midnight Nebula (Deep Purple -> Ultraviolet)
+  [Color(0xFFFF8008), Color(0xFFFFC837), Color(0xFFF59E0B)], // 10: Electric Amber (Radiant Gold & Amber)
+  [Color(0xFFFF007F), Color(0xFF7928CA), Color(0xFF00DFD8)], // 11: Tokyo Neon (Hot Pink -> Violet -> Cyber Cyan)
+  [Color(0xFF334155), Color(0xFF64748B), Color(0xFF94A3B8)], // 12: Titanium Quartz (Sleek Slate Monochrome)
+];
+
+const List<String> kProfilePaletteNames = [
+  'Atmospheric Aurora',
+  'Cyber Blue',
+  'Ocean Blue',
+  'Sunset Peach',
+  'Solar Flare',
+  'Cosmic Indigo',
+  'Quantum Emerald',
+  'Cyber Velvet',
+  'Obsidian Cyan',
+  'Midnight Nebula',
+  'Electric Amber',
+  'Tokyo Neon',
+  'Titanium Quartz',
+];

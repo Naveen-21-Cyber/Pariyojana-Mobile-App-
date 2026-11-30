@@ -5,7 +5,7 @@ buildscript {
     }
     dependencies {
         // NOTE: google-services plugin classpath intentionally REMOVED.
-        // It injects play-services-measurement which triggers Amazon Appstore ad-network rejection.
+        // It injects play-services-measurement automatically.
     }
 }
 

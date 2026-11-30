@@ -13,6 +13,7 @@ import '../../../../core/i18n/app_translation.dart';
 import '../../../../shared_widgets/clay_card.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
 import '../../../../core/haptics/haptic_service.dart';
+import '../../../../shared_widgets/tab_tour.dart';
 import '../providers/project_provider.dart';
 import 'package:velvet/features/ai_agents/domain/agents.dart';
 import 'package:velvet/features/research_tracker/presentation/providers/research_provider.dart';
@@ -28,11 +29,11 @@ import '../../../../core/security/credential_scanner.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../shared_widgets/interactive_3d_tilt_card.dart';
 import '../../../../core/network/api_rate_limiter.dart';
-import 'package:velvet/features/presentation/widgets/ai_smart_digest_card.dart';
 import '../widgets/github_repo_import_sheet.dart';
-import '../widgets/kanban_board_view.dart';
-import '../../../focus_timer/presentation/focus_timer_widget.dart';
-import '../../../../shared_widgets/workspace_tab_guide_modal.dart';
+import '../widgets/ai_project_organizer_sheet.dart';
+import '../../../../shared_widgets/ios_polish_widgets.dart';
+import '../../../../shared_widgets/professional_icon.dart';
+
 
 final workspaceRecommendationProvider = FutureProvider<String>((ref) async {
   final projects = await ref.watch(projectsStreamProvider.future);
@@ -59,21 +60,23 @@ class ProjectsScreen extends ConsumerStatefulWidget {
 
 class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   String _selectedFilter = 'All';
-  // ── Scrum Methodology Stages ────────────────────────────────────────────
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+  // -- Scrum Methodology Stages --
   final List<String> _filters = [
     'All',
-    '💡 Backlog',
-    '📋 Sprint Planning',
-    '🏃 In Progress',
-    '🧪 In Review & QA',
-    '🛡️ Security Audit',
-    '✅ Done & Deployed',
+    'Backlog',
+    'Sprint Planning',
+    'In Progress',
+    'In Review & QA',
+    'Security Audit',
+    'Done & Deployed',
   ];
   bool _isDashboardExpanded = true;
   bool _isGanttExpanded = false;
-  bool _isKanbanView = false;
 
-  void _showAddProjectSheet() {
+
+  void _showAddProjectSheet({String? initialName, String? initialPlatform}) {
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
@@ -81,7 +84,10 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
       enableDrag: true,
       isDismissible: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => const _AddProjectSheet(),
+      builder: (context) => _AddProjectSheet(
+        initialName: initialName,
+        initialPlatform: initialPlatform,
+      ),
     );
   }
 
@@ -114,69 +120,168 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 120.0),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 96.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TranslatedText(
-                'Projects',
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              const SizedBox(height: 4),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: TranslatedText(
-                      'Filesystem-grade engineering asset registry.',
-                      style: TextStyle(
-                        color: VelvetColors.textSecondary(context),
-                        fontSize: 13,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: TranslatedText(
+                        'Projects',
+                        style: Theme.of(context).textTheme.displaySmall,
                       ),
                     ),
                   ),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.add_circle_rounded, color: VelvetColors.coralPeach, size: 24),
-                        tooltip: 'Add New Project 🚀',
-                        onPressed: _showAddProjectSheet,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              AiSparkleGuideModal.show(
+                                context,
+                                featureName: 'Project Tracker & Delivery Engine',
+                                description: 'Manage engineering pipelines, GitHub repo sync, interactive Gantt timelines, and modular tech stacks.',
+                                capabilities: const [
+                                  {'icon': '•', 'title': 'GitHub Sync', 'detail': 'Import repositories, branches, and live commit feeds directly.'},
+                                  {'icon': 'DATA', 'title': 'Gantt Milestones', 'detail': 'Visual timeline view for sprint deadlines and target dates.'},
+                                  {'icon': '•', 'title': 'Modular Tech Stack', 'detail': 'Assign frameworks, languages, databases, and infra chips.'},
+                                  {'icon': 'AI', 'title': 'AI Project Organizer', 'detail': 'Auto-decompose large initiatives into deliverable task epics.'},
+                                  {'icon': 'LOCK', 'title': 'Encrypted Local Storage', 'detail': 'All sprint notes and velocity metrics are encrypted at rest.'},
+                                ],
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: VelvetColors.vedicGold.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: VelvetColors.vedicGold.withValues(alpha: 0.5), width: 1.2),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.auto_awesome_rounded, size: 14, color: VelvetColors.vedicGold),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Guide',
+                                    style: GoogleFonts.ubuntu(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: VelvetColors.vedicGold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              TabTour.showManual(AppTab.projects, context);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: VelvetColors.mint.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: VelvetColors.mint.withValues(alpha: 0.5), width: 1.2),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const ProfessionalIcon('PLAY', size: 14),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Tour & Game',
+                                    style: GoogleFonts.ubuntu(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: VelvetColors.mint,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.menu_book_rounded, color: VelvetColors.periwinkle),
-                        tooltip: 'Projects & Architecture Guide 📖',
-                        onPressed: () => WorkspaceTabGuideModal.show(context, initialTab: 'projects'),
-                      ),
-                      IconButton(
-                        icon: Icon(_isKanbanView ? Icons.view_list_rounded : Icons.view_kanban_outlined, color: VelvetColors.coralPeach),
-                        tooltip: _isKanbanView ? 'Switch to List View' : 'Switch to Kanban Board',
-                        onPressed: () => setState(() => _isKanbanView = !_isKanbanView),
-                      ),
-                      const SizedBox(width: 4),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: VelvetColors.textPrimary(context),
-                          side: BorderSide(color: VelvetColors.border(context)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        ),
-                        onPressed: () => GitHubRepoImportSheet.show(context),
-                        icon: const Icon(Icons.download_rounded, size: 14, color: VelvetColors.coralPeach),
-                        label: const Text('Import Repos', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),
+              const SizedBox(height: 4),
+              TranslatedText(
+                'Track your projects from idea to launch.',
+                style: TextStyle(
+                  color: VelvetColors.textSecondary(context),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               const SizedBox(height: 12),
-              const FocusTimerWidget(),
-              const SizedBox(height: 16),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: VelvetColors.coralPeach,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        elevation: 0,
+                      ),
+                      onPressed: _showAddProjectSheet,
+                      icon: const Icon(Icons.add_rounded, size: 16),
+                      label: const Text('New Project', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: VelvetColors.mint,
+                        side: const BorderSide(color: VelvetColors.mint),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      ),
+                      onPressed: () => AiProjectOrganizerSheet.show(context),
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 14, color: VelvetColors.mint),
+                      label: const Text('AI Organizer', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: VelvetColors.textPrimary(context),
+                        side: BorderSide(color: VelvetColors.border(context)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      ),
+                      onPressed: () => GitHubRepoImportSheet.show(context),
+                      icon: const Icon(Icons.download_rounded, size: 14, color: VelvetColors.coralPeach),
+                      label: const Text('Import Repos', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
 
-              if (_isKanbanView)
-                const KanbanBoardView()
-              else ...[
+
 
               // Stats pills bar — Scrum stage counts
               projectsAsync.when(
@@ -195,21 +300,21 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                     children: [
                       Expanded(
                         child: _StatPill(
-                            label: '🏃 Active',
+                            label: 'Active',
                             count: active,
                             color: VelvetColors.coralPeach),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _StatPill(
-                            label: '💡 Backlog',
+                            label: 'Backlog',
                             count: backlog,
                             color: VelvetColors.periwinkle),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _StatPill(
-                            label: '✅ Done',
+                            label: 'Done',
                             count: released,
                             color: VelvetColors.mint),
                       ),
@@ -219,10 +324,6 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                 loading: () => const SizedBox.shrink(),
                 error: (_, __) => const SizedBox.shrink(),
               ),
-              const SizedBox(height: 12),
-
-              // Feature A: Gemini AI Smart Digest Briefing Card
-              const AiSmartDigestCard(),
               const SizedBox(height: 12),
 
               // Workspace Metrics Card — Scrum stage breakdown
@@ -238,19 +339,26 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                   final addSecurityCount = projects.where((p) => p.status == 'SECURITY_AUDIT' || p.status == 'ADD SECURITY').length;
                   final releaseCount = projects.where((p) => p.status == 'DONE' || p.status == 'RELEASE').length;
 
-                  final hasSegments = (ideaCount +
-                          developCount +
-                          testCount +
-                          redevelopCount +
-                          addSecurityCount +
-                          releaseCount) >
-                      0;
+                  final totalCount = ideaCount +
+                      developCount +
+                      testCount +
+                      redevelopCount +
+                      addSecurityCount +
+                      releaseCount;
+                  final hasSegments = totalCount > 0;
+                  final shippedPct = totalCount > 0
+                      ? ((releaseCount / totalCount) * 100).round()
+                      : 0;
+                  final activeSprintCount = developCount + testCount;
+                  final linkedRepoCount = projects
+                      .where((p) => (p.repoUrl ?? '').trim().isNotEmpty)
+                      .length;
 
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 16.0),
+                    padding: const EdgeInsets.only(bottom: 14.0),
                     child: ClayCard(
-                      color: VelvetColors.surface(context),
-                      padding: const EdgeInsets.all(12),
+                      color: VelvetColors.cardSurface(context),
+                      padding: const EdgeInsets.all(14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -261,24 +369,85 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                                 _isDashboardExpanded = !_isDashboardExpanded;
                               });
                             },
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'WORKSPACE METRICS',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 10,
-                                    color: VelvetColors.periwinkle,
-                                    letterSpacing: 1.0,
-                                  ),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.insights_rounded, size: 14, color: VelvetColors.periwinkle),
+                                    const SizedBox(width: 6),
+                                    const Flexible(
+                                      child: Text(
+                                        'WORKSPACE METRICS',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 10.5,
+                                          color: VelvetColors.periwinkle,
+                                          letterSpacing: 1.0,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: VelvetColors.mint.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: VelvetColors.mint.withValues(alpha: 0.35)),
+                                      ),
+                                      child: Text(
+                                        '$shippedPct% Shipped',
+                                        style: const TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: VelvetColors.mint,
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: VelvetColors.periwinkle.withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: VelvetColors.periwinkle.withValues(alpha: 0.28)),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            _isDashboardExpanded ? 'Hide' : 'Details',
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: VelvetColors.periwinkle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 2),
+                                          Icon(
+                                            _isDashboardExpanded
+                                                ? Icons.keyboard_arrow_up_rounded
+                                                : Icons.keyboard_arrow_down_rounded,
+                                            size: 16,
+                                            color: VelvetColors.periwinkle,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Icon(
-                                  _isDashboardExpanded
-                                      ? Icons.keyboard_arrow_up
-                                      : Icons.keyboard_arrow_down,
-                                  size: 16,
-                                  color: VelvetColors.periwinkle,
+                                const SizedBox(height: 5),
+                                Text(
+                                  '$activeSprintCount active · $linkedRepoCount repos',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: VelvetColors.textSecondary(context),
+                                  ),
                                 ),
                               ],
                             ),
@@ -289,107 +458,151 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                               children: [
                                 if (hasSegments)
                                   SizedBox(
-                                    width: 110,
-                                    height: 110,
-                                    child: PieChart(
-                                      PieChartData(
-                                        sectionsSpace: 2,
-                                        centerSpaceRadius: 20,
-                                        sections: [
-                                          if (ideaCount > 0)
-                                            PieChartSectionData(
-                                              color: VelvetColors.periwinkle,
-                                              value: ideaCount.toDouble(),
-                                              title: '$ideaCount',
-                                              radius: 30,
-                                              titleStyle: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white),
+                                    width: 104,
+                                    height: 104,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        PieChart(
+                                          PieChartData(
+                                            sectionsSpace: 2,
+                                            centerSpaceRadius: 24,
+                                            sections: [
+                                              if (ideaCount > 0)
+                                                PieChartSectionData(
+                                                  color: VelvetColors.periwinkle,
+                                                  value: ideaCount.toDouble(),
+                                                  title: '$ideaCount',
+                                                  radius: 24,
+                                                  titleStyle: const TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.white),
+                                                ),
+                                              if (developCount > 0)
+                                                PieChartSectionData(
+                                                  color: Colors.orangeAccent,
+                                                  value: developCount.toDouble(),
+                                                  title: '$developCount',
+                                                  radius: 24,
+                                                  titleStyle: const TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.white),
+                                                ),
+                                              if (testCount > 0)
+                                                PieChartSectionData(
+                                                  color: Colors.amber,
+                                                  value: testCount.toDouble(),
+                                                  title: '$testCount',
+                                                  radius: 24,
+                                                  titleStyle: const TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.white),
+                                                ),
+                                              if (redevelopCount > 0)
+                                                PieChartSectionData(
+                                                  color: Colors.redAccent,
+                                                  value: redevelopCount.toDouble(),
+                                                  title: '$redevelopCount',
+                                                  radius: 24,
+                                                  titleStyle: const TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.white),
+                                                ),
+                                              if (addSecurityCount > 0)
+                                                PieChartSectionData(
+                                                  color: VelvetColors.coralPeach,
+                                                  value: addSecurityCount.toDouble(),
+                                                  title: '$addSecurityCount',
+                                                  radius: 24,
+                                                  titleStyle: const TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.white),
+                                                ),
+                                              if (releaseCount > 0)
+                                                PieChartSectionData(
+                                                  color: VelvetColors.mint,
+                                                  value: releaseCount.toDouble(),
+                                                  title: '$releaseCount',
+                                                  radius: 24,
+                                                  titleStyle: const TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Colors.white),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              '$totalCount',
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w900,
+                                                color: VelvetColors.textPrimary(context),
+                                              ),
                                             ),
-                                          if (developCount > 0)
-                                            PieChartSectionData(
-                                              color: Colors.orangeAccent,
-                                              value: developCount.toDouble(),
-                                              title: '$developCount',
-                                              radius: 30,
-                                              titleStyle: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white),
+                                            Text(
+                                              'TOTAL',
+                                              style: TextStyle(
+                                                fontSize: 7.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: VelvetColors.textSecondary(context),
+                                              ),
                                             ),
-                                          if (testCount > 0)
-                                            PieChartSectionData(
-                                              color: Colors.amber,
-                                              value: testCount.toDouble(),
-                                              title: '$testCount',
-                                              radius: 30,
-                                              titleStyle: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white),
-                                            ),
-                                          if (redevelopCount > 0)
-                                            PieChartSectionData(
-                                              color: Colors.redAccent,
-                                              value: redevelopCount.toDouble(),
-                                              title: '$redevelopCount',
-                                              radius: 30,
-                                              titleStyle: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white),
-                                            ),
-                                          if (addSecurityCount > 0)
-                                            PieChartSectionData(
-                                              color: VelvetColors.coralPeach,
-                                              value:
-                                                  addSecurityCount.toDouble(),
-                                              title: '$addSecurityCount',
-                                              radius: 30,
-                                              titleStyle: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white),
-                                            ),
-                                          if (releaseCount > 0)
-                                            PieChartSectionData(
-                                              color: VelvetColors.mint,
-                                              value: releaseCount.toDouble(),
-                                              title: '$releaseCount',
-                                              radius: 30,
-                                              titleStyle: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white),
-                                            ),
-                                        ],
-                                      ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                const SizedBox(width: 24),
+                                const SizedBox(width: 14),
                                 Expanded(
                                   child: Wrap(
-                                    spacing: 12,
-                                    runSpacing: 8,
+                                    spacing: 6,
+                                    runSpacing: 6,
                                     children: [
-                                      _buildLegendItem('IDEA', ideaCount,
-                                          VelvetColors.periwinkle),
-                                      _buildLegendItem('DEV', developCount,
-                                          Colors.orangeAccent),
-                                      _buildLegendItem(
-                                          'TEST', testCount, Colors.amber),
-                                      _buildLegendItem('REDEV', redevelopCount,
-                                          Colors.redAccent),
-                                      _buildLegendItem('SEC', addSecurityCount,
-                                          VelvetColors.coralPeach),
-                                      _buildLegendItem('RELEASE', releaseCount,
-                                          VelvetColors.mint),
+                                      _buildLegendItem('IDEA', ideaCount, VelvetColors.periwinkle, filterKey: 'Backlog'),
+                                      _buildLegendItem('DEV', developCount, Colors.orangeAccent, filterKey: 'Sprint Planning'),
+                                      _buildLegendItem('TEST', testCount, Colors.amber, filterKey: 'In Progress'),
+                                      _buildLegendItem('REDEV', redevelopCount, Colors.redAccent, filterKey: 'In Review & QA'),
+                                      _buildLegendItem('SEC', addSecurityCount, VelvetColors.coralPeach, filterKey: 'Security Audit'),
+                                      _buildLegendItem('RELEASE', releaseCount, VelvetColors.mint, filterKey: 'Done & Deployed'),
                                     ],
                                   ),
                                 ),
                               ],
                             ),
+                            if (hasSegments) ...[
+                              const SizedBox(height: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: SizedBox(
+                                  height: 5,
+                                  child: Row(
+                                    children: [
+                                      if (ideaCount > 0)
+                                        Expanded(flex: ideaCount, child: Container(color: VelvetColors.periwinkle)),
+                                      if (developCount > 0)
+                                        Expanded(flex: developCount, child: Container(color: Colors.orangeAccent)),
+                                      if (testCount > 0)
+                                        Expanded(flex: testCount, child: Container(color: Colors.amber)),
+                                      if (redevelopCount > 0)
+                                        Expanded(flex: redevelopCount, child: Container(color: Colors.redAccent)),
+                                      if (addSecurityCount > 0)
+                                        Expanded(flex: addSecurityCount, child: Container(color: VelvetColors.coralPeach)),
+                                      if (releaseCount > 0)
+                                        Expanded(flex: releaseCount, child: Container(color: VelvetColors.mint)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ],
                       ),
@@ -399,6 +612,20 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                 loading: () => const SizedBox.shrink(),
                 error: (e, s) => const SizedBox.shrink(),
               ),
+
+              // iOS-style search bar
+              VSearchBar(
+                controller: _searchCtrl,
+                hint: 'Search projects...',
+                cyclingHints: const [
+                  'Search projects...',
+                  'Filter by Flutter, Rust, Python...',
+                  'Search milestones & roadmap...',
+                  'Search linked GitHub repos...',
+                ],
+                onChanged: (q) => setState(() => _searchQuery = q.toLowerCase()),
+              ),
+              const SizedBox(height: 10),
 
               // Filter Chips
               SingleChildScrollView(
@@ -476,14 +703,32 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                             decoration: BoxDecoration(
-                              color: VelvetColors.coralPeach.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
+                              color: VelvetColors.coralPeach.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: VelvetColors.coralPeach.withValues(alpha: 0.28)),
                             ),
-                            child: Text(
-                              _isGanttExpanded ? 'Collapse ▲' : 'Expand Roadmap ▼',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.coralPeach),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _isGanttExpanded ? 'Collapse' : 'Expand Roadmap',
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: VelvetColors.coralPeach,
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Icon(
+                                  _isGanttExpanded
+                                      ? Icons.keyboard_arrow_up_rounded
+                                      : Icons.keyboard_arrow_down_rounded,
+                                  size: 15,
+                                  color: VelvetColors.coralPeach,
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -502,10 +747,15 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
               projectsAsync.when(
                 data: (projects) {
                   final filtered = projects.where((p) {
+                    // Text search
+                    if (_searchQuery.isNotEmpty &&
+                        !p.name.toLowerCase().contains(_searchQuery) &&
+                        !(p.description?.toLowerCase().contains(_searchQuery) ?? false)) {
+                      return false;
+                    }
                     if (_selectedFilter == 'All') return true;
                     final f = _selectedFilter.toLowerCase();
                     final s = p.status.toLowerCase();
-                    // Scrum stage matching
                     if (f.contains('backlog') && (s == 'backlog' || s == 'idea')) return true;
                     if (f.contains('sprint') && (s == 'sprint' || s == 'develop')) return true;
                     if (f.contains('in progress') && (s == 'in_progress' || s == 'test')) return true;
@@ -515,10 +765,17 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                     return p.status == _selectedFilter;
                   }).toList();
 
+                  if (filtered.isEmpty && _searchQuery.isNotEmpty) {
+                    return const VEmptyState(
+                      icon: Icons.folder_off_rounded,
+                      headline: 'No matching projects',
+                      subtext: 'Try a different search term or filter.',
+                    );
+                  }
                   if (filtered.isEmpty) {
                     return Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
@@ -565,27 +822,96 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                             style: TextStyle(fontSize: 12, color: VelvetColors.textSecondary(context)),
                           ),
                           const SizedBox(height: 18),
-                          ElevatedButton.icon(
-                            onPressed: _showAddProjectSheet,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: VelvetColors.coralPeach,
-                              foregroundColor: Colors.white,
-                              elevation: 3,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              ElevatedButton.icon(
+                                onPressed: () => _showAddProjectSheet(),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: VelvetColors.coralPeach,
+                                  foregroundColor: Colors.white,
+                                  elevation: 3,
+                                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                ),
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: const Text('Add Project', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => GitHubRepoImportSheet.show(context),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: VelvetColors.textPrimary(context),
+                                  side: BorderSide(color: VelvetColors.coralPeach.withValues(alpha: 0.5)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                ),
+                                icon: const Icon(Icons.download_rounded, size: 16, color: VelvetColors.coralPeach),
+                                label: const Text('Import Repos', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => AiProjectOrganizerSheet.show(context),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: VelvetColors.mint,
+                                  side: BorderSide(color: VelvetColors.mint.withValues(alpha: 0.6)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                ),
+                                icon: const Icon(Icons.auto_awesome_rounded, size: 15, color: VelvetColors.mint),
+                                label: const Text('AI Organizer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            'STARTER BLUEPRINTS',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                              color: VelvetColors.textSecondary(context),
                             ),
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text('Add New Project', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              _buildStarterChip(
+                                'Mobile App',
+                                'Cross-Platform Mobile App',
+                                'Cross-Platform Mobile',
+                              ),
+                              _buildStarterChip(
+                                'Web SaaS',
+                                'Full-Stack Web SaaS',
+                                'Web Application',
+                              ),
+                              _buildStarterChip(
+                                'AI Agent',
+                                'Autonomous AI Agent System',
+                                'AI Agent / ML Pipeline',
+                              ),
+                              _buildStarterChip(
+                                'Zero-Trust Engine',
+                                'Zero-Trust Security Engine',
+                                'Cybersecurity / Zero-Trust',
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     );
                   }
 
-                  return Column(
-                    children: filtered.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final project = entry.value;
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final project = filtered[index];
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12.0),
                         child: Interactive3DTiltCard(
@@ -595,16 +921,14 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                             .fadeIn(duration: 400.ms, delay: (index * 40).ms)
                             .scale(begin: const Offset(0.92, 0.92), curve: Curves.easeOutBack),
                       );
-                    }).toList(),
+                    },
                   );
                 },
                 loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                    const VSkeletonList(itemCount: 3, itemHeight: 110),
                 error: (err, _) =>
                     Center(child: Text('Error loading projects: $err')),
               ),
-              const SizedBox(height: 40),
-              ],
             ],
           ),
         ),
@@ -612,25 +936,63 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     );
   }
 
-  Widget _buildLegendItem(String label, int count, Color color) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          '$label ($count)',
-          style: TextStyle(
-            fontSize: 10,
-            color: VelvetColors.textPrimary(context),
-            fontWeight: FontWeight.w500,
+  Widget _buildStarterChip(String label, String projectName, String platform) {
+    return ActionChip(
+      avatar: const Icon(Icons.auto_awesome, size: 13, color: VelvetColors.coralPeach),
+      label: Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+      backgroundColor: VelvetColors.cardSurface(context),
+      side: BorderSide(color: VelvetColors.coralPeach.withValues(alpha: 0.35)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        _showAddProjectSheet(initialName: projectName, initialPlatform: platform);
+      },
+    );
+  }
+
+
+  Widget _buildLegendItem(String label, int count, Color color, {String? filterKey}) {
+    final isActive = filterKey != null && _selectedFilter == filterKey;
+    return GestureDetector(
+      onTap: filterKey == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _selectedFilter = isActive ? 'All' : filterKey;
+              });
+            },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isActive ? 0.24 : 0.10),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: color.withValues(alpha: isActive ? 0.85 : 0.30),
+            width: isActive ? 1.3 : 1.0,
           ),
         ),
-      ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              '$label · $count',
+              style: TextStyle(
+                fontSize: 10,
+                color: VelvetColors.textPrimary(context),
+                fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -786,7 +1148,7 @@ class _ProjectCard extends ConsumerWidget {
       if (context.mounted) {
         showGlassSnackBar(
           context,
-          message: 'Repository created! Link copied to clipboard. 🚀',
+          message: 'Repository created! Link copied to clipboard.',
           icon: Icons.check_circle_outline,
           iconColor: Colors.green,
         );
@@ -943,7 +1305,7 @@ class _ProjectCard extends ConsumerWidget {
                                     border: Border.all(color: fg.withValues(alpha: 0.3)),
                                   ),
                                   child: Text(
-                                    '⚡ ${project.priority} Priority',
+                                    ' ${project.priority} Priority',
                                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: fg),
                                   ),
                                 );
@@ -957,7 +1319,7 @@ class _ProjectCard extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  '📅 Due: ${project.deadline!.day}/${project.deadline!.month}/${project.deadline!.year}',
+                                  'Due: ${project.deadline!.day}/${project.deadline!.month}/${project.deadline!.year}',
                                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                                 ),
                               ),
@@ -1011,7 +1373,7 @@ class _ProjectCard extends ConsumerWidget {
                         if (project.notes != null && project.notes!.isNotEmpty) ...[
                           const SizedBox(height: 6),
                           Text(
-                            '📝 Notes: ${project.notes}',
+                            'Notes: ${project.notes}',
                             style: TextStyle(
                               fontSize: 11,
                               fontStyle: FontStyle.italic,
@@ -1028,7 +1390,7 @@ class _ProjectCard extends ConsumerWidget {
                             '${project.storageDrive ?? ''}${project.storagePath}',
                             style: TextStyle(
                               fontSize: 11,
-                              fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+                              fontFamily: GoogleFonts.ubuntuMono().fontFamily,
                               color: VelvetColors.textSecondary(context),
                             ),
                             maxLines: 1,
@@ -1109,7 +1471,13 @@ class _ProjectCard extends ConsumerWidget {
 }
 
 class _AddProjectSheet extends ConsumerStatefulWidget {
-  const _AddProjectSheet();
+  final String? initialName;
+  final String? initialPlatform;
+
+  const _AddProjectSheet({
+    this.initialName,
+    this.initialPlatform,
+  });
 
   @override
   ConsumerState<_AddProjectSheet> createState() => _AddProjectSheetState();
@@ -1123,7 +1491,7 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
   final _notesController = TextEditingController();
 
   String _priority = 'Medium';
-  String _platformType = 'Cross-Platform Mobile 📱';
+  String _platformType = 'Cross-Platform Mobile';
   DateTime? _selectedDeadline;
   final List<String> _selectedTechStack = [];
   bool _isAutofilling = false;
@@ -1133,6 +1501,7 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
   // ── AI Suggestions per dropdown category ─────────────────────────────────
   Map<String, List<String>> _aiSuggestions = {};
   bool _isFetchingSuggestions = false;
+
 
   String _slugify(String text) {
     return text
@@ -1287,6 +1656,12 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialName != null) {
+      _nameController.text = widget.initialName!;
+    }
+    if (widget.initialPlatform != null) {
+      _platformType = widget.initialPlatform!;
+    }
     // Debounced AI suggestion trigger on name change
     _nameController.addListener(() {
       final name = _nameController.text.trim();
@@ -1462,20 +1837,26 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Icon(Icons.tune_rounded, color: VelvetColors.coralPeach, size: 24),
+                    const Icon(Icons.tune_rounded, color: VelvetColors.coralPeach, size: 22),
                     const SizedBox(width: 8),
-                    Text(
-                      'Config Project Asset 🚀',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: VelvetColors.textPrimary(context),
+                    Expanded(
+                      child: Text(
+                        'Config Project Asset',
+                        style: TextStyle(
+                          fontSize: MediaQuery.of(context).size.width < 360 ? 15.5 : 17.5,
+                          fontWeight: FontWeight.bold,
+                          color: VelvetColors.textPrimary(context),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Spacer(),
                     IconButton(
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      splashRadius: 18,
                       icon: const Icon(Icons.help_outline_rounded, color: VelvetColors.periwinkle, size: 20),
-                      tooltip: 'AI Sparkle Guide ✨',
+                      tooltip: 'AI Sparkle Guide',
                       onPressed: () {
                         AiSparkleGuideModal.show(
                           context,
@@ -1483,17 +1864,17 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                           description: 'Analyzes your project name & description to auto-generate the optimal tech stack, recommend complementary frameworks, and evaluate architecture compatibility.',
                           capabilities: const [
                             {
-                              'icon': '🪄',
+                              'icon': '•',
                               'title': '1-Tap Auto-Architect',
                               'detail': 'Tap the Sparkle icon to auto-generate project descriptions, pick frontend, backend & databases tailored to your build.',
                             },
                             {
-                              'icon': '📊',
+                              'icon': 'DATA',
                               'title': 'Compatibility Matrix',
                               'detail': 'Evaluates frontend & backend synergy with live compatibility scores, conflict detection, and recommended auth protocols.',
                             },
                             {
-                              'icon': '🧰',
+                              'icon': '•',
                               'title': 'Enterprise & Student Stacks',
                               'detail': 'Covers full range: Python Tkinter/PyQt, JavaFX, C# WinForms, HTML/CSS/JS, PHP/LAMP, Flutter, React 19, Next.js 15, Go, Rust & AI models.',
                             },
@@ -1502,7 +1883,10 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                       },
                     ),
                     IconButton(
-                      icon: Icon(Icons.close_rounded, color: VelvetColors.iconColor(context), size: 22),
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                      splashRadius: 18,
+                      icon: Icon(Icons.close_rounded, color: VelvetColors.iconColor(context), size: 21),
                       onPressed: () => Navigator.pop(context),
                       tooltip: 'Close sheet',
                     ),
@@ -1523,17 +1907,17 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                           final lower = val.toLowerCase();
                           String? detectedPlat;
                           if (lower.contains('tkinter') || lower.contains('gui') || lower.contains('desktop') || lower.contains('pyqt') || lower.contains('javafx')) {
-                            detectedPlat = 'Desktop / GUI App 💻';
+                            detectedPlat = 'Desktop / GUI App';
                           } else if (lower.contains('student') || lower.contains('academic') || lower.contains('college') || lower.contains('lab')) {
-                            detectedPlat = 'Student / Academic Project 🎓';
+                            detectedPlat = 'Student / Academic Project';
                           } else if (lower.contains('web') || lower.contains('react') || lower.contains('saas') || lower.contains('portal')) {
-                            detectedPlat = 'Web Application 🌐';
+                            detectedPlat = 'Web Application';
                           } else if (lower.contains('api') || lower.contains('backend') || lower.contains('microservice')) {
-                            detectedPlat = 'Microservice / Backend API ⚙️';
+                            detectedPlat = 'Microservice / Backend API';
                           } else if (lower.contains('ai') || lower.contains('agent') || lower.contains('llm') || lower.contains('model')) {
-                            detectedPlat = 'AI Agent / ML Pipeline 🧠';
+                            detectedPlat = 'AI Agent / ML Pipeline';
                           } else if (lower.contains('security') || lower.contains('vault') || lower.contains('auth')) {
-                            detectedPlat = 'Cybersecurity / Zero-Trust 🛡️';
+                            detectedPlat = 'Cybersecurity / Zero-Trust';
                           }
 
                           if (detectedPlat != null && detectedPlat != _platformType) {
@@ -1557,7 +1941,7 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                           )
                         : IconButton(
                             icon: const Icon(Icons.auto_awesome, color: VelvetColors.coralPeach),
-                            tooltip: 'AI Smart Autofill ✨',
+                            tooltip: 'AI Smart Autofill',
                             onPressed: _autofill,
                           ),
                   ],
@@ -1576,14 +1960,14 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                         isExpanded: true,
                         borderRadius: BorderRadius.circular(20),
                         items: [
-                          DropdownMenuItem(value: 'Cross-Platform Mobile 📱', child: Text('Cross-Platform Mobile 📱', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'Desktop / GUI App 💻', child: Text('Desktop / GUI App 💻', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'Student / Academic Project 🎓', child: Text('Student / Academic Project 🎓', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'Web Application 🌐', child: Text('Web Application 🌐', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'Microservice / Backend API ⚙️', child: Text('Microservice / Backend API ⚙️', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'AI Agent / ML Pipeline 🧠', child: Text('AI Agent / ML Pipeline 🧠', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'Embedded / IoT / Robotics 🤖', child: Text('Embedded / IoT / Robotics 🤖', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'Cybersecurity / Zero-Trust 🛡️', child: Text('Cybersecurity / Zero-Trust 🛡️', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Cross-Platform Mobile', child: Text('Cross-Platform Mobile', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Desktop / GUI App', child: Text('Desktop / GUI App', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Student / Academic Project', child: Text('Student / Academic Project', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Web Application', child: Text('Web Application', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Microservice / Backend API', child: Text('Microservice / Backend API', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'AI Agent / ML Pipeline', child: Text('AI Agent / ML Pipeline', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Embedded / IoT / Robotics', child: Text('Embedded / IoT / Robotics', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Cybersecurity / Zero-Trust', child: Text('Cybersecurity / Zero-Trust', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context)), overflow: TextOverflow.ellipsis)),
                         ],
                         onChanged: (val) {
                           if (val != null) {
@@ -1601,10 +1985,10 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                         dropdownColor: VelvetColors.dropdownFill(context),
                         borderRadius: BorderRadius.circular(20),
                         items: [
-                          DropdownMenuItem(value: 'High', child: Text('HIGH 🔴', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                          DropdownMenuItem(value: 'Medium', child: Text('MEDIUM 🟡', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                          DropdownMenuItem(value: 'Low', child: Text('LOW 🟢', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                          DropdownMenuItem(value: 'Critical', child: Text('CRITICAL ⚡', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                          DropdownMenuItem(value: 'High', child: Text('HIGH', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                          DropdownMenuItem(value: 'Medium', child: Text('MEDIUM', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                          DropdownMenuItem(value: 'Low', child: Text('LOW', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                          DropdownMenuItem(value: 'Critical', child: Text('CRITICAL', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
                         ],
                         onChanged: (val) {
                           if (val != null) setState(() => _priority = val);
@@ -1638,7 +2022,7 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                       children: [
                         SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: VelvetColors.periwinkle)),
                         SizedBox(width: 10),
-                        Text('🤖 AI is analysing your project...', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VelvetColors.periwinkle)),
+                        Text('AI is analysing your project...', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VelvetColors.periwinkle)),
                       ],
                     ),
                   )
@@ -1655,7 +2039,7 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                       children: [
                         Icon(Icons.auto_awesome, size: 14, color: VelvetColors.coralPeach),
                         SizedBox(width: 8),
-                        Expanded(child: Text('★ AI picks highlighted in each dropdown below', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VelvetColors.coralPeach))),
+                        Expanded(child: Text('AI picks highlighted in each dropdown below', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: VelvetColors.coralPeach))),
                       ],
                     ),
                   ),
@@ -1675,52 +2059,70 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                 Row(
                   children: [
                     Expanded(
+                      flex: 3,
                       child: TextFormField(
                         controller: _repoUrlController,
-                        style: const TextStyle(color: VelvetColors.cocoa),
-                        decoration: _buildInputDecoration('Repository URL (GitHub/Git) (Optional)'),
+                        style: TextStyle(color: VelvetColors.textPrimary(context)),
+                        decoration: _buildInputDecoration('Repository URL (Optional)'),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    InkWell(
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: DateTime.now().add(const Duration(days: 14)),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-                        );
-                        if (picked != null) {
-                          setState(() => _selectedDeadline = picked);
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: VelvetColors.inputFill(context),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: VelvetColors.border(context)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.calendar_today_rounded, size: 18, color: VelvetColors.coralPeach),
-                            const SizedBox(width: 6),
-                            Text(
-                              _selectedDeadline == null
-                                  ? 'Set Deadline'
-                                  : '${_selectedDeadline!.day}/${_selectedDeadline!.month}/${_selectedDeadline!.year}',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
-                            ),
-                          ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: InkWell(
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _selectedDeadline ?? DateTime.now().add(const Duration(days: 14)),
+                            firstDate: DateTime.now().subtract(const Duration(days: 30)),
+                            lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+                          );
+                          if (picked != null) {
+                            setState(() => _selectedDeadline = picked);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: VelvetColors.cardSurface(context),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: VelvetColors.border(context)),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.calendar_today_rounded, size: 15, color: VelvetColors.coralPeach),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  _selectedDeadline == null
+                                      ? 'Deadline'
+                                      : '${_selectedDeadline!.day}/${_selectedDeadline!.month}/${_selectedDeadline!.year}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: _selectedDeadline == null ? VelvetColors.textSecondary(context) : VelvetColors.textPrimary(context),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                InkWell(
-                  onTap: () => setState(() => _createGitHubRepo = !_createGitHubRepo),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: VelvetColors.cardSurface(context),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: VelvetColors.border(context)),
+                  ),
                   child: Row(
                     children: [
                       Checkbox(
@@ -1732,11 +2134,11 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                           }
                         },
                       ),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Auto-create remote GitHub repository on Save',
                           style: TextStyle(
-                            color: VelvetColors.cocoa,
+                            color: VelvetColors.textPrimary(context),
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
                           ),
@@ -1748,7 +2150,7 @@ class _AddProjectSheetState extends ConsumerState<_AddProjectSheet> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _notesController,
-                  style: const TextStyle(color: VelvetColors.cocoa),
+                  style: TextStyle(color: VelvetColors.textPrimary(context)),
                   maxLines: 2,
                   decoration: _buildInputDecoration('Architecture & Project Notes'),
                 ),

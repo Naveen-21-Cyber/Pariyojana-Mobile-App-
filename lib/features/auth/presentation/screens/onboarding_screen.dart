@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../shared_widgets/professional_icon.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -33,13 +34,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       title: 'Welcome to Pariyojana',
       subtitle: 'योगः कर्मसु कौशलम् — "Excellence & Skill in Action"',
       description:
-          'Pariyojana (ಪರಿಯೋಜನಾ) is a sovereign, privacy-first personal command center engineered for developers, AI researchers, and relentless builders.',
+          'Pariyojana (ಪರಿಯೋಜನಾ) is a private, offline-first personal workspace built for creators, researchers, and focused builders.',
       features: [
-        _SlideFeature('🛡️', 'Why It Exists',
-            'Built 100% offline-first with AES-256 SQLCipher. Your mind\'s work stays strictly private.'),
-        _SlideFeature('🎯', 'Who It Is For',
+        _SlideFeature('SEC', 'Why It Exists',
+            'Everything stays encrypted on your device. Your ideas and notes remain strictly private.'),
+        _SlideFeature('GOAL', 'Who It Is For',
             'Engineers, researchers & creators who demand total sovereignty over their code, ideas, and career.'),
-        _SlideFeature('⚡', 'How to Maximize',
+        _SlideFeature('FAST', 'How to Maximize',
             'Connect your own AI API key, import GitHub repos, record instant voice notes, and track sprints.'),
       ],
       accentColor: Color(0xFFFF9100),
@@ -52,17 +53,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     // ── SLIDE 1: ENCRYPTED VAULT & GOOGLE OAUTH (CYBER CORAL THEME) ───────────
     _OnboardingSlide(
       heroType: _HeroType.cryptoVault,
-      badgeText: 'SQLCIPHER AES-256 • GOOGLE OAUTH',
-      title: 'Your Encrypted\nCommand Center',
+      badgeText: 'PRIVATE & ENCRYPTED',
+      title: 'Your Private\nPersonal Workspace',
       subtitle: '100% On-Device & Google Sign-In',
       description:
           'Pariyojana encrypts your projects, ideas, research papers, and job applications locally at rest with real native Google OAuth sign-in support.',
       features: [
-        _SlideFeature('🔑', 'Master Key Security',
-            'All database tables protected by SQLCipher AES-256 encryption.'),
-        _SlideFeature('🌐', 'Google OAuth Sign-In',
+        _SlideFeature('LOCK', 'Master Key Security',
+            'All your notes, projects, and records are encrypted on your device.'),
+        _SlideFeature('WEB', 'Google OAuth Sign-In',
             'Sign in with Google for cloud backup while preserving 100% on-device zeroization.'),
-        _SlideFeature('📱', 'On-Device Sovereignty',
+        _SlideFeature('APP', 'On-Device Sovereignty',
             'Your personal intelligence never leaves your physical hardware unencrypted.'),
       ],
       accentColor: Color(0xFFFF8BA7),
@@ -81,9 +82,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       description:
           'Pariyojana uses BYOK (Bring Your Own Key) architecture. Connect your own API key (OpenAI, OpenRouter, Gemini, Claude, Groq, or Local LLM) with 100% freedom.',
       features: [
-        _SlideFeature('🔑', 'Your Own Keys',
-            'Store personal API keys in Android Encrypted SharedPreferences TEE HSM.'),
-        _SlideFeature('🧠', 'Multi-Model Freedom',
+        _SlideFeature('AI', 'Your Own Keys',
+            'Your personal API keys stay safely encrypted inside your device.'),
+        _SlideFeature('MIND', 'Multi-Model Freedom',
             'Generate company dossiers, summarize research papers, and automate tasks with zero vendor lock-in.'),
       ],
       accentColor: Color(0xFF00E5FF),
@@ -102,11 +103,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       description:
           'Inspect public & private GitHub repository names, folder structures, file trees, and code files lightweight without downloading heavy source archives.',
       features: [
-        _SlideFeature('🌐', 'Public Repo Tree & File Inspector',
+        _SlideFeature('WEB', 'Public Repo Tree & File Inspector',
             'Fetch folder trees, file structures & code files from any public GitHub repository.'),
-        _SlideFeature('🔒', 'Private Repo PAT Sync',
+        _SlideFeature('LOCK', 'Private Repo PAT Sync',
             'Connect encrypted PATs to inspect private repository files & issue pipelines with zero middleman servers.'),
-        _SlideFeature('🎙️', 'Offline Voice Notes',
+        _SlideFeature('MIC', 'Offline Voice Notes',
             'Speak ideas aloud to automatically transcribe and store them in your encrypted local vault.'),
       ],
       accentColor: Color(0xFFC6E377),
@@ -121,19 +122,19 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       heroType: _HeroType.biometricScanner,
       badgeText: 'HARDWARE DRM & TEE KEYSTORE',
       title: 'Hardware Security\n& Biometric Armor',
-      subtitle: 'Widevine L1 DRM • FLAG_SECURE • TEE HSM',
+      subtitle: 'Device Lock • Screen Shield • Local Storage',
       description:
-          'Military-grade protection with hardware DRM, TEE KeyStore HSM, anti-screenshot shields, and anti-forensic RAM buffer zeroing.',
+          'Strong protection with hardware-backed keys, screen-capture protection, and automatic memory cleanup.',
       features: [
-        _SlideFeature('🛡️', 'Widevine L1 Hardware DRM',
-            'Queries physical Widevine L1 HSM hardware signatures from Android OS.'),
-        _SlideFeature('🚫', 'FLAG_SECURE Screen Shield',
+        _SlideFeature('SEC', 'Widevine L1 Hardware DRM',
+            'Verifies your device security hardware automatically.'),
+        _SlideFeature('LOCK', 'FLAG_SECURE Screen Shield',
             'Blocks Android screenshots, screen recording, and task-switcher snapshots.'),
-        _SlideFeature('🔐', 'Android KeyStore TEE HSM',
+        _SlideFeature('SEC', 'Hardware-Backed Keys',
             'Hardware-backed Master Keys generated inside Android Trusted Execution Environment.'),
-        _SlideFeature('💾', 'SQLCipher AES-256 Encryption',
+        _SlideFeature('LOCK', 'Encrypted On-Device Vault',
             '100% of local database tables (Ideas, Projects, Papers, Jobs) encrypted at rest.'),
-        _SlideFeature('🧹', 'Anti-Forensic Memory Scrub',
+        _SlideFeature('FAST', 'Anti-Forensic Memory Scrub',
             'Zeroes out sensitive RAM byte buffers (0x00) and triggers System.gc sweeps.'),
       ],
       accentColor: Color(0xFFFFD700),
@@ -152,11 +153,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       description:
           'Built with genuine love for software craftsmanship by a solo indie developer. Zero corporate tracking, zero ads, zero investor pressure, zero subscription traps.',
       features: [
-        _SlideFeature('❤️', 'Solo Indie Craftsmanship',
+        _SlideFeature('PRO', 'Solo Indie Craftsmanship',
             'Created out of necessity & passion for developers, researchers & creators worldwide.'),
-        _SlideFeature('⚡', 'Native On-Device Speed',
+        _SlideFeature('FAST', 'Native On-Device Speed',
             'Runs 100% offline on your device with zero middleman servers or cloud latency.'),
-        _SlideFeature('📦', 'Total Data Sovereignty',
+        _SlideFeature('PKG', 'Total Data Sovereignty',
             'Export your encrypted data anytime in RSA/JSON format with zero platform lock-in.'),
       ],
       accentColor: Color(0xFFD0BCFF),
@@ -214,7 +215,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     await prefs.setBool('velvet_onboarding_complete', true);
 
     await Future.delayed(const Duration(milliseconds: 3000));
-    if (mounted) context.go('/splash');
+    if (mounted) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      } else {
+        context.go('/gateway');
+      }
+    }
   }
 
   void _next() {
@@ -321,7 +328,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 ),
                               ],
                             ),
-                            child: const Text('🔱', style: TextStyle(fontSize: 15)),
+                            child: const ProfessionalIcon('•', size: 15),
                           ),
                           const SizedBox(width: 10),
                           const Text(
@@ -453,9 +460,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                 Text(
                                   _currentPage < _slides.length - 1
                                       ? (_currentPage == 0
-                                          ? 'Explore Blueprint  ➔'
-                                          : 'Continue  ➔')
-                                      : 'JOIN THE SOVEREIGN BUILDERS 🚀',
+                                          ?'Explore Blueprint'
+                                          : 'Continue')
+                                      : 'JOIN THE SOVEREIGN BUILDERS',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w900,
                                     fontSize: _currentPage == _slides.length - 1
@@ -556,7 +563,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Loading local SQLCipher AES-256 & TEE KeyStore...',
+                        'Unlocking your private workspace...',
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.white.withValues(alpha: 0.6),
@@ -832,30 +839,35 @@ class _FAANGSlideCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Shimmer.fromColors(
-                      baseColor: slide.isSpecialOrange
-                          ? Colors.white
-                          : slide.accentColor,
-                      highlightColor: Colors.white,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: slide.accentColor.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: slide.accentColor.withValues(alpha: 0.5),
+                    Flexible(
+                      child: Shimmer.fromColors(
+                        baseColor: slide.isSpecialOrange
+                            ? Colors.white
+                            : slide.accentColor,
+                        highlightColor: Colors.white,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: slide.accentColor.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: slide.accentColor.withValues(alpha: 0.5),
+                            ),
                           ),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            slide.badgeText,
-                            style: TextStyle(
-                              color: slide.accentColor,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.1,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              slide.badgeText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: slide.accentColor,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.1,
+                              ),
                             ),
                           ),
                         ),
@@ -928,8 +940,11 @@ class _FAANGSlideCard extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(f.icon,
-                                    style: const TextStyle(fontSize: 14)),
+                                ProfessionalIcon(
+                                  f.icon,
+                                  size: 16,
+                                  color: slide.accentColor,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Column(
@@ -1027,7 +1042,7 @@ class _FAANGSlideCard extends StatelessWidget {
                       ],
                     ),
                     child: const Center(
-                      child: Text('📜', style: TextStyle(fontSize: 22)),
+                      child: ProfessionalIcon('IDEA', size: 22, color: Colors.white),
                     ),
                   ),
                 ],
@@ -1236,7 +1251,7 @@ class _FAANGSlideCard extends StatelessWidget {
                     ],
                   ),
                   child: const Center(
-                    child: Text('❤️', style: TextStyle(fontSize: 26)),
+                    child: ProfessionalIcon('•', size: 26),
                   ),
                 ),
               ),

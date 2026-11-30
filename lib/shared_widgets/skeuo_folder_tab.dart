@@ -75,7 +75,7 @@ class SkeuoFolderTab extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily: GoogleFonts.outfit().fontFamily,
+                fontFamily: GoogleFonts.ubuntu().fontFamily,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 13,
                 color: isSelected 

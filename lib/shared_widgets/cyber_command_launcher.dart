@@ -6,9 +6,9 @@ import 'package:velvet/core/sounds/sound_service.dart';
 import 'glass_snackbar.dart';
 import 'app_introduction_sheet.dart';
 import 'dynamic_island.dart';
-import '../features/presentation/navigation_shell.dart';
 import '../features/project_tracker/presentation/providers/project_provider.dart';
 import '../features/research_tracker/presentation/widgets/pdf_highlighter_sheet.dart';
+import 'quick_thought_capture_sheet.dart';
 
 class CyberCommandLauncher extends ConsumerStatefulWidget {
   const CyberCommandLauncher({super.key});
@@ -79,7 +79,7 @@ class _CyberCommandLauncherState extends ConsumerState<CyberCommandLauncher> {
         'color': Colors.amber,
         'onTap': () {
           Navigator.pop(context);
-          ref.read(quickCaptureTriggerProvider.notifier).state = 1;
+          QuickThoughtCaptureSheet.show(context);
         },
       },
       {
@@ -92,7 +92,7 @@ class _CyberCommandLauncherState extends ConsumerState<CyberCommandLauncher> {
           ref.read(masterSoundEnabledProvider.notifier).state = !soundEnabled;
           GlassSnackBar.show(
             context,
-            !soundEnabled ? '🔊 Master Audio ENABLED' : '🔇 Master Audio MUTED',
+            !soundEnabled ?'Master Audio ENABLED' : 'Master Audio MUTED',
           );
         },
       },

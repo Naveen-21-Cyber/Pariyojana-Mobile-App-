@@ -5,7 +5,10 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:safe_device/safe_device.dart';
 import 'forensic_security_guard.dart';
+import 'pki_service.dart';
 
 /// Threat level severity detected by the Anti-Forensics engine.
 enum AntiForensicThreatLevel {
@@ -111,6 +114,33 @@ class AntiForensicsService {
       details: suDetail,
     ));
 
+    // 1b. SafeDevice Hardware & Jailbreak Inspection
+    bool isSafeJailbroken = false;
+    bool isSafeRealDevice = true;
+    if (!kIsWeb) {
+      try {
+        isSafeJailbroken = await SafeDevice.isJailBroken;
+        isSafeRealDevice = await SafeDevice.isRealDevice;
+      } catch (_) {}
+    }
+    if (isSafeJailbroken) threatScore += 4;
+    vectors.add(TamperVector(
+      category: 'Privilege Escalation',
+      vectorName: 'SafeDevice OS Integrity Probe',
+      detected: isSafeJailbroken,
+      details: isSafeJailbroken
+          ? 'Device signature flagged as rooted or modified OS.'
+          : 'Passed SafeDevice root/jailbreak integrity check.',
+    ));
+    vectors.add(TamperVector(
+      category: 'Hardware Emulation',
+      vectorName: 'Physical Device Probe',
+      detected: !isSafeRealDevice,
+      details: isSafeRealDevice
+          ? 'Verified physical hardware execution.'
+          : 'Virtual emulator environment detected.',
+    ));
+
     // 2. Frida Port & Process Scan Check (TCP port 27042 default)
     bool fridaDetected = false;
     String fridaDetail = 'No active Frida / Gum instrumentation hooks detected.';
@@ -191,9 +221,9 @@ class AntiForensicsService {
       isTampered = false;
     }
 
-    // 6. Generate RSA-2048/4096 Cryptographic Challenge Seal
-    final rsaChallenge = _generateRsaChallengeFingerprint();
-    final hmacSeal = _generateHmacIntegritySeal(rsaChallenge, threatScore);
+    // 6. Generate RSA-2048 Cryptographic Challenge Seal from authentic PKI service
+    final rsaChallenge = await _generateRsaChallengeFingerprint();
+    final hmacSeal = await _generateHmacIntegritySeal(rsaChallenge, threatScore);
 
     final report = AntiForensicsReport(
       threatLevel: level,
@@ -208,17 +238,32 @@ class AntiForensicsService {
     return report;
   }
 
-  /// Generates a unique 2048-bit equivalent cryptographic challenge token
-  String _generateRsaChallengeFingerprint() {
-    final random = Random.secure();
-    final values = List<int>.generate(32, (i) => random.nextInt(256));
-    final hash = sha256.convert(values);
-    return 'RSA-2048-SEAL::${hash.toString().toUpperCase()}';
+  /// Generates a unique 2048-bit cryptographic challenge token using active PKI public key.
+  Future<String> _generateRsaChallengeFingerprint() async {
+    try {
+      final pki = PkiService();
+      final fingerprint = await pki.getPublicKeyFingerprint();
+      return 'RSA-2048-PKI::$fingerprint';
+    } catch (_) {
+      final random = Random.secure();
+      final values = List<int>.generate(32, (i) => random.nextInt(256));
+      final hash = sha256.convert(values);
+      return 'RSA-2048-FALLBACK::${hash.toString().toUpperCase()}';
+    }
   }
 
-  /// Calculates HMAC-SHA256 integrity digest for the challenge
-  String _generateHmacIntegritySeal(String challenge, int threatScore) {
-    final key = utf8.encode('PARIYOJANA_ANTI_FORENSICS_ROOT_SECRET_V2');
+  /// Calculates HMAC-SHA256 integrity digest using a device-bound key from secure storage.
+  Future<String> _generateHmacIntegritySeal(String challenge, int threatScore) async {
+    const storage = FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    );
+    // Re-use the db-key slot (already device-bound); fall back to a per-install random key.
+    String? rawKey = await storage.read(key: 'db_encryption_key');
+    if (rawKey == null || rawKey.isEmpty) {
+      rawKey = List.generate(32, (_) => Random.secure().nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+      await storage.write(key: 'af_hmac_key', value: rawKey);
+    }
+    final key = utf8.encode(rawKey);
     final bytes = utf8.encode('$challenge:$threatScore:${DateTime.now().millisecondsSinceEpoch}');
     final hmac = Hmac(sha256, key);
     return hmac.convert(bytes).toString().toUpperCase();

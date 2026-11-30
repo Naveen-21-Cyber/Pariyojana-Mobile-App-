@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'biometric_vault_screen.dart';
 import 'package:flutter/services.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
+import '../../../../shared_widgets/app_lottie.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velvet/features/presentation/navigation_shell.dart';
@@ -12,18 +12,30 @@ import 'package:drift/drift.dart' as drift;
 import '../../../../core/database/database.dart';
 import '../../../../core/theme/velvet_colors.dart';
 import '../../../../shared_widgets/clay_card.dart';
+import '../../../../shared_widgets/tab_tour.dart';
 import '../../presentation/providers/idea_provider.dart';
 import '../../../project_tracker/presentation/providers/project_provider.dart';
-import 'package:velvet/features/ai_agents/domain/agents.dart';
 import '../../../../core/i18n/app_translation.dart';
 import '../../../../core/security/auth_service.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/security/credential_scanner.dart';
+import '../../../../core/haptics/haptic_service.dart';
 import 'package:vibration/vibration.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../../../core/notifications/notification_service.dart';
-
+import '../../../../shared_widgets/ios_polish_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../sovereign_vault/presentation/sovereign_vault_providers.dart';
+import '../../../sovereign_vault/presentation/sovereign_vault_screen.dart';
+import '../../../streak/presentation/streak_provider.dart';
+import '../../../streak/presentation/streak_widgets.dart';
+import '../../../../shared_widgets/pariyojana_interactive_guide_modal.dart';
+import '../../../../core/review/review_service.dart';
+import '../../../engagement/presentation/weekly_digest_card.dart';
+import '../../../engagement/presentation/blinky_tamagotchi_provider.dart';
+import '../../../engagement/presentation/blinky_tamagotchi_widget.dart';
+import '../../../engagement/presentation/idea_slot_machine_modal.dart';
 
 class IdeaVaultScreen extends ConsumerStatefulWidget {
   const IdeaVaultScreen({super.key});
@@ -34,18 +46,39 @@ class IdeaVaultScreen extends ConsumerStatefulWidget {
 
 class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
   final TextEditingController _textController = TextEditingController();
+  final TextEditingController _searchCtrl = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   String _selectedCategory = 'General';
   final List<String> _categories = ['General', 'Project', 'Research', 'Job'];
-  bool _isTriaging = false;
   String? _attachedImagePath;
+  String _searchQuery = '';
 
   List<int> _secureIdeaIds = [];
+  bool _hasAiKey = true;
+  bool _bannerDismissed = false;
 
   @override
   void initState() {
     super.initState();
     _loadSecureIds();
+    _checkAiKey();
+  }
+
+  Future<void> _checkAiKey() async {
+    try {
+      final storage = ref.read(secureStorageProvider);
+      final gemini = await storage.getGeminiApiKey();
+      final openai = await storage.getOpenAiApiKey();
+      final openrouter = await storage.getOpenRouterApiKey();
+      final claude = await storage.getAnthropicApiKey();
+      final hasKey = (gemini != null && gemini.trim().isNotEmpty) ||
+          (openai != null && openai.trim().isNotEmpty) ||
+          (openrouter != null && openrouter.trim().isNotEmpty) ||
+          (claude != null && claude.trim().isNotEmpty);
+      if (mounted) {
+        setState(() => _hasAiKey = hasKey);
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadSecureIds() async {
@@ -57,17 +90,20 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
     }
   }
 
-  Future<void> _lockIdea(Idea idea) async {
-    await ref.read(secureStorageProvider).setIdeaSecure(idea.id, true);
-    await _loadSecureIds();
+
+  /// Promotes an idea to the Sovereign Vault (biometric-gated).
+  /// The idea is flagged [isSovereign=true] and disappears from this list.
+  Future<void> _promoteToSovereign(Idea idea) async {
+    await ref.read(promoteToSovereignProvider)(idea.id);
     if (mounted) {
-      GlassSnackBar.show(context, 'Idea locked in secure vault 🔒');
+      GlassSnackBar.show(context, 'Moved to Secure Vault');
     }
   }
 
   @override
   void dispose() {
     _textController.dispose();
+    _searchCtrl.dispose();
     _focusNode.dispose();
     super.dispose();
   }
@@ -93,11 +129,22 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
     );
 
     await ref.read(ideaRepositoryProvider).insertIdea(companion);
+    unawaited(ReviewService.recordAction()); // 5-star review counter
+    await ref.read(hapticServiceProvider).successPattern();
     _textController.clear();
     setState(() {
       _attachedImagePath = null;
       _selectedCategory = 'General';
     });
+
+    // ── Streak: record activity on each idea capture ──────────────────────────
+    // Fire-and-forget; errors are swallowed so they never block the main flow.
+    if (mounted) {
+      final milestone = await ref.read(streakProvider.notifier).recordActivity();
+      if (milestone != null && mounted) {
+        await StreakCelebrationDialog.show(context, milestone, ref);
+      }
+    }
   }
 
   Future<void> _pickImageAttachment(ImageSource source) async {
@@ -139,7 +186,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Attach Snapshot or Photo 📷',
+                'Attach Snapshot or Photo',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: VelvetColors.textPrimary(ctx)),
               ),
               const SizedBox(height: 8),
@@ -163,7 +210,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                   ),
                   icon: const Icon(Icons.camera_alt_rounded, size: 20, color: Colors.white),
                   label: const Text(
-                    'Take Snapshot with Camera 📸',
+                    'Take Snapshot with Camera',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -193,7 +240,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                   ),
                   icon: const Icon(Icons.photo_library_rounded, size: 20, color: Colors.white),
                   label: const Text(
-                    'Choose from Photo Gallery 🖼️',
+                    'Choose from Photo Gallery',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -214,54 +261,6 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
       );
   }
 
-  Future<void> _autoTriageIdea() async {
-    final text = _textController.text.trim();
-    if (text.isEmpty) {
-      if (context.mounted) {
-        GlassSnackBar.show(context, 'Please type a quick idea first to auto-triage! 💡');
-      }
-      return;
-    }
-
-    setState(() {
-      _isTriaging = true;
-    });
-
-    try {
-      final triageAgent = ref.read(triageAgentProvider);
-      final result = await triageAgent.triage(text);
-
-      if (mounted) {
-        setState(() {
-          _selectedCategory = result.category;
-          if (result.tags.isNotEmpty) {
-            // Append tags to prompt text field if not already present
-            final tagsStr = result.tags.map((t) => '#$t').join(' ');
-            if (!text.contains('#')) {
-              _textController.text = '$text $tagsStr';
-            }
-          }
-        });
-        if (context.mounted) {
-          GlassSnackBar.show(context, 'Auto-triaged to category: ${result.category} 🤖');
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        if (context.mounted) {
-          GlassSnackBar.show(context, 'Triage failed: $e ⚠️');
-        }
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isTriaging = false;
-        });
-      }
-    }
-  }
-
-
   Future<void> _showVoiceRecordingSheet() async {
     try {
       if (await Vibration.hasVibrator() == true) {
@@ -274,17 +273,17 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
     final status = await Permission.microphone.request();
     if (status.isDenied || status.isPermanentlyDenied) {
       if (mounted) {
-        GlassSnackBar.show(context, '⚠️ Microphone permission is required to record voice notes.');
+        GlassSnackBar.show(context, 'Microphone permission is required to record voice notes.');
       }
       return;
     }
 
     final stt.SpeechToText speech = stt.SpeechToText();
     bool available = await speech.initialize();
-    String liveText = 'Listening... Speak into your microphone 🎙️';
+    String liveText = 'Listening... Speak into your microphone';
 
     if (mounted) {
-      GlassSnackBar.show(context, '🎙️ System Microphone Active & Listening!');
+      GlassSnackBar.show(context, 'System Microphone Active & Listening!');
     }
 
     bool isListening = true;
@@ -350,14 +349,22 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(children: [
-                          const Icon(Icons.mic_rounded, size: 28, color: VelvetColors.coralPeach),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Live Voice Recognition 🎙️',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(ctx)),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              const Icon(Icons.mic_rounded, size: 28, color: VelvetColors.coralPeach),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Live Voice Recognition',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(ctx)),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
-                        ]),
+                        ),
                         IconButton(
                           icon: Icon(Icons.close, color: VelvetColors.iconColor(ctx)),
                           onPressed: () {
@@ -397,7 +404,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                isListening ? 'VOICE AI: ON 🟢' : 'VOICE AI: OFF 🔴',
+                                isListening ?'VOICE AI: ON' : 'VOICE AI: OFF',
                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(ctx)),
                               ),
                             ],
@@ -446,23 +453,31 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Pulsing Soundwave Icon Indicator
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isListening ? VelvetColors.coralPeach.withValues(alpha: 0.2) : Colors.grey.withValues(alpha: 0.1),
-                        border: Border.all(color: isListening ? VelvetColors.coralPeach : Colors.grey, width: 2),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          isListening ? Icons.graphic_eq_rounded : Icons.mic_off_rounded,
-                          size: 28,
-                          color: isListening ? VelvetColors.coralPeach : Colors.grey,
+                    // Pulsing Soundwave / Lottie Indicator
+                    if (isListening)
+                      SizedBox(
+                        height: 72,
+                        child: Center(
+                          child: AppLottie.voiceIdeaVault(size: 72, repeat: true),
+                        ),
+                      )
+                    else
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.grey.withValues(alpha: 0.1),
+                          border: Border.all(color: Colors.grey, width: 2),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.mic_off_rounded,
+                            size: 28,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(height: 12),
 
                     Container(
@@ -474,7 +489,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                         border: Border.all(color: VelvetColors.periwinkle.withValues(alpha: 0.3)),
                       ),
                       child: Text(
-                        liveText.isEmpty ? '🎙️ "Optimize zero-trust mobile key wrapping module with AES-256 GCM encryption..."' : liveText,
+                        liveText.isEmpty ?' "Build a faster offline search flow for saved research notes..."' : liveText,
                         style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: VelvetColors.cocoa),
                         textAlign: TextAlign.center,
                       ),
@@ -489,16 +504,15 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       icon: const Icon(Icons.check_circle_rounded),
-                      label: const Text('Save & AI Auto-Triage 🚀', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text('Insert Voice Note', style: TextStyle(fontWeight: FontWeight.bold)),
                       onPressed: () async {
                         unawaited(speech.stop());
                         Navigator.pop(ctx);
                         setState(() {
                           _textController.text = liveText.isEmpty || liveText.startsWith('Listening')
-                              ? '🎙️ [Voice Note]: Optimize zero-trust mobile key wrapping module with AES-256 GCM encryption'
-                              : '🎙️ [Voice Note]: $liveText';
+                              ?'[Voice Note]: Build a faster offline search flow for saved research notes'
+                              : '[Voice Note]: $liveText';
                         });
-                        await _autoTriageIdea();
                       },
                     ),
                   ],
@@ -517,13 +531,13 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: VelvetColors.surface(context),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
+      builder: (sheetCtx) => Material(
+        color: VelvetColors.surface(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -532,7 +546,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Send & Convert Idea 🚀',
+              'Send & Convert Idea',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
             ),
             const SizedBox(height: 4),
@@ -545,7 +559,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
             ListTile(
               dense: true,
               leading: const Icon(Icons.rocket_launch_rounded, color: VelvetColors.coralPeach, size: 22),
-              title: const Text('Promote to Project 🏗️', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              title: const Text('Promote to Project', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('Create a new project pipeline item from this idea', style: TextStyle(fontSize: 10)),
               onTap: () {
                 Navigator.pop(sheetCtx);
@@ -562,11 +576,11 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
             ListTile(
               dense: true,
               leading: const Icon(Icons.auto_stories_rounded, color: VelvetColors.periwinkle, size: 22),
-              title: const Text('Send to Research Tracker 📄', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              title: const Text('Send to Research Tracker', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               subtitle: const Text('Create a new Research Paper entry from this idea', style: TextStyle(fontSize: 10)),
               onTap: () async {
                 Navigator.pop(sheetCtx);
-                final db = ref.read(databaseProvider);
+                final db = ref.read(requiredDatabaseProvider);
                 await db.into(db.researchPapers).insert(ResearchPapersCompanion(
                   title: drift.Value(idea.content.split('\n').first),
                   abstractId: drift.Value(idea.content),
@@ -576,20 +590,21 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                 ));
                 await ref.read(ideaRepositoryProvider).updateIdea(idea.copyWith(isPromoted: true));
                 if (mounted) {
-                  GlassSnackBar.show(context, 'Idea sent to Research Tracker as Draft! 📄');
+                  GlassSnackBar.show(context, 'Idea sent to Research Tracker as Draft!');
                 }
               },
             ),
             const SizedBox(height: 12),
           ],
         ),
+        ),
       ),
     );
   }
 
-  void _showIdeaReminderSheet(Idea idea) {
+  Future<void> _showIdeaReminderSheet(Idea idea) async {
     final titleController = TextEditingController(
-      text: '💡 Idea Reminder: ${idea.content.split('\n').first.replaceAll(RegExp(r'^\[Attachment:.*?\]\s*'), '')}',
+      text: 'Idea Reminder: ${idea.content.split('\n').first.replaceAll(RegExp(r'^\[Attachment:.*?\]\s*'), '')}',
     );
     final bodyController = TextEditingController(
       text: 'Time to take action on your idea! Category: ${idea.category}',
@@ -598,9 +613,30 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
     int selectedPresetMinutes = 15;
     DateTime customDateTime = DateTime.now().add(const Duration(minutes: 15));
     bool isRecurringDaily = false;
+    bool isTtsEnabled = true;
     bool isCustomSelected = false;
+    TimeOfDay dailyReminderTime = const TimeOfDay(hour: 9, minute: 0);
 
-    showModalBottomSheet(
+    // Restore persisted reminder preferences for this idea
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedRecurring = prefs.getBool('pariyojana_reminder_recurring_${idea.id}') ?? false;
+      final savedHour = prefs.getInt('pariyojana_reminder_hour_${idea.id}');
+      final savedMinute = prefs.getInt('pariyojana_reminder_minute_${idea.id}');
+      isTtsEnabled = prefs.getBool('pariyojana_reminder_tts_${idea.id}') ?? true;
+
+      if (savedRecurring) {
+        isRecurringDaily = true;
+        if (savedHour != null && savedMinute != null) {
+          dailyReminderTime = TimeOfDay(hour: savedHour, minute: savedMinute);
+        }
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+
+    try {
+      await showModalBottomSheet(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -640,9 +676,13 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                     children: [
                       const Icon(Icons.alarm_add_rounded, color: VelvetColors.coralPeach, size: 24),
                       const SizedBox(width: 8),
-                      Text(
-                        'Set Custom Notification Reminder 🔔',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
+                      Expanded(
+                        child: Text(
+                          'Set Custom Notification Reminder',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -686,35 +726,35 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildPresetChip('⚡ 15 Mins', 15, selectedPresetMinutes, isCustomSelected, (mins) {
+                      _buildPresetChip('15 Mins', 15, selectedPresetMinutes, isCustomSelected, (mins) {
                         setModalState(() {
                           selectedPresetMinutes = mins;
                           isCustomSelected = false;
                           customDateTime = DateTime.now().add(Duration(minutes: mins));
                         });
                       }),
-                      _buildPresetChip('🕒 1 Hour', 60, selectedPresetMinutes, isCustomSelected, (mins) {
+                      _buildPresetChip('1 Hour', 60, selectedPresetMinutes, isCustomSelected, (mins) {
                         setModalState(() {
                           selectedPresetMinutes = mins;
                           isCustomSelected = false;
                           customDateTime = DateTime.now().add(Duration(minutes: mins));
                         });
                       }),
-                      _buildPresetChip('🌙 3 Hours', 180, selectedPresetMinutes, isCustomSelected, (mins) {
+                      _buildPresetChip('3 Hours', 180, selectedPresetMinutes, isCustomSelected, (mins) {
                         setModalState(() {
                           selectedPresetMinutes = mins;
                           isCustomSelected = false;
                           customDateTime = DateTime.now().add(Duration(minutes: mins));
                         });
                       }),
-                      _buildPresetChip('🌅 12 Hours', 720, selectedPresetMinutes, isCustomSelected, (mins) {
+                      _buildPresetChip('12 Hours', 720, selectedPresetMinutes, isCustomSelected, (mins) {
                         setModalState(() {
                           selectedPresetMinutes = mins;
                           isCustomSelected = false;
                           customDateTime = DateTime.now().add(Duration(minutes: mins));
                         });
                       }),
-                      _buildPresetChip('📅 24 Hours', 1440, selectedPresetMinutes, isCustomSelected, (mins) {
+                      _buildPresetChip('24 Hours', 1440, selectedPresetMinutes, isCustomSelected, (mins) {
                         setModalState(() {
                           selectedPresetMinutes = mins;
                           isCustomSelected = false;
@@ -736,7 +776,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                     label: Text(
                       isCustomSelected
                           ? 'Scheduled: ${DateFormat('EEE, MMM d • h:mm a').format(customDateTime)}'
-                          : 'Pick Custom Date & Exact Time 🕒',
+                          : 'Pick Custom Date & Exact Time',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                     ),
                     onPressed: () async {
@@ -778,13 +818,13 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.repeat_rounded, size: 18, color: VelvetColors.coralPeach),
-                            SizedBox(width: 8),
+                            const Icon(Icons.repeat_rounded, size: 18, color: VelvetColors.coralPeach),
+                            const SizedBox(width: 8),
                             Text(
-                              'Repeat Daily Reminder 🔁',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: VelvetColors.cocoa),
+                              'Repeat Daily Reminder',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context)),
                             ),
                           ],
                         ),
@@ -796,6 +836,135 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: VelvetColors.periwinkle.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.record_voice_over_rounded, size: 18, color: VelvetColors.periwinkle),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Speak Aloud (TTS Voice)',
+                                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context)),
+                              ),
+                              Text(
+                                'Reads reminder out loud when alarm fires',
+                                style: TextStyle(fontSize: 10.5, color: VelvetColors.textSecondary(context)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.volume_up_rounded, size: 19, color: VelvetColors.periwinkle),
+                          tooltip: 'Test Voice',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          onPressed: () {
+                            final title = titleController.text.trim();
+                            final body = bodyController.text.trim();
+                            final sample = [if (title.isNotEmpty) title, if (body.isNotEmpty) body].join('. ');
+                            ref.read(notificationServiceProvider).speakReminderPreview(
+                              sample.isEmpty ? idea.content : sample,
+                            );
+                          },
+                        ),
+                        Switch.adaptive(
+                          value: isTtsEnabled,
+                          activeTrackColor: VelvetColors.periwinkle,
+                          onChanged: (val) => setModalState(() => isTtsEnabled = val),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  if (isRecurringDaily) ...[
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: () async {
+                        final pickedTime = await _showCustomTimePicker(
+                          context,
+                          dailyReminderTime,
+                        );
+                        if (pickedTime != null) {
+                          setModalState(() {
+                            dailyReminderTime = pickedTime;
+                            final now = DateTime.now();
+                            var nextDaily = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+                            if (nextDaily.isBefore(now)) {
+                              nextDaily = nextDaily.add(const Duration(days: 1));
+                            }
+                            customDateTime = nextDaily;
+                          });
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: VelvetColors.coralPeach.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: VelvetColors.coralPeach.withValues(alpha: 0.45), width: 1.2),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.alarm_rounded, size: 20, color: VelvetColors.coralPeach),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Daily Alert Time (Tap to change)',
+                                          style: TextStyle(fontSize: 11, color: VelvetColors.textSecondary(context)),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          dailyReminderTime.format(context),
+                                          style: TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: VelvetColors.textPrimary(context),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: VelvetColors.coralPeach,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text(
+                                'Change Time',
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 18),
 
                   Row(
@@ -811,9 +980,16 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                           onPressed: () async {
                             final notifService = ref.read(notificationServiceProvider);
                             await notifService.cancelIdeaReminder(idea.id);
+                            try {
+                              final prefs = await SharedPreferences.getInstance();
+                              await prefs.remove('pariyojana_reminder_recurring_${idea.id}');
+                              await prefs.remove('pariyojana_reminder_hour_${idea.id}');
+                              await prefs.remove('pariyojana_reminder_minute_${idea.id}');
+                              await prefs.remove('pariyojana_reminder_tts_${idea.id}');
+                            } catch (_) {}
                             if (context.mounted) {
                               Navigator.pop(ctx);
-                              GlassSnackBar.show(context, 'Reminder canceled for this idea 🛑');
+                              GlassSnackBar.show(context, 'Reminder canceled for this idea');
                             }
                           },
                           child: const Text('Cancel Reminder', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
@@ -830,21 +1006,50 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           icon: const Icon(Icons.notifications_active_rounded, size: 18),
-                          label: const Text('Schedule Reminder 🔔', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          label: const Text('Schedule Reminder', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                           onPressed: () async {
                             final notifService = ref.read(notificationServiceProvider);
+                            DateTime targetTime = customDateTime;
+                            if (isRecurringDaily) {
+                              final now = DateTime.now();
+                              var nextDaily = DateTime(now.year, now.month, now.day, dailyReminderTime.hour, dailyReminderTime.minute);
+                              if (nextDaily.isBefore(now)) {
+                                nextDaily = nextDaily.add(const Duration(days: 1));
+                              }
+                              targetTime = nextDaily;
+                            }
+
                             await notifService.scheduleIdeaReminder(
                               ideaId: idea.id,
-                              title: titleController.text.trim().isEmpty ? '💡 Idea Reminder' : titleController.text.trim(),
+                              title: titleController.text.trim().isEmpty ?'Idea Reminder' : titleController.text.trim(),
                               body: bodyController.text.trim().isEmpty ? idea.content : bodyController.text.trim(),
-                              scheduledDateTime: customDateTime,
+                              scheduledDateTime: targetTime,
                               isRecurring: isRecurringDaily,
+                              speakWithTts: isTtsEnabled,
                             );
+
+                            // Save recurrence and daily time to SharedPreferences
+                            try {
+                              final prefs = await SharedPreferences.getInstance();
+                              await prefs.setBool('pariyojana_reminder_tts_${idea.id}', isTtsEnabled);
+                              if (isRecurringDaily) {
+                                await prefs.setBool('pariyojana_reminder_recurring_${idea.id}', true);
+                                await prefs.setInt('pariyojana_reminder_hour_${idea.id}', dailyReminderTime.hour);
+                                await prefs.setInt('pariyojana_reminder_minute_${idea.id}', dailyReminderTime.minute);
+                              } else {
+                                await prefs.remove('pariyojana_reminder_recurring_${idea.id}');
+                                await prefs.remove('pariyojana_reminder_hour_${idea.id}');
+                                await prefs.remove('pariyojana_reminder_minute_${idea.id}');
+                              }
+                            } catch (_) {}
+
                             if (context.mounted) {
                               Navigator.pop(ctx);
                               GlassSnackBar.show(
                                 context,
-                                '🔔 Reminder scheduled for ${DateFormat('MMM d, h:mm a').format(customDateTime)}!',
+                                isRecurringDaily
+                                    ?'Daily reminder scheduled for ${dailyReminderTime.format(context)}!'
+                                    : 'Reminder scheduled for ${DateFormat('MMM d, h:mm a').format(targetTime)}!',
                               );
                             }
                           },
@@ -859,6 +1064,10 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
         ),
       ),
     );
+    } finally {
+      titleController.dispose();
+      bodyController.dispose();
+    }
   }
 
   /// Custom time picker — shows hour & minute TextFields with AM/PM toggle.
@@ -871,14 +1080,15 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
     final minCtrl = TextEditingController(
         text: initial.minute.toString().padLeft(2, '0'));
 
-    return showDialog<TimeOfDay>(
+    try {
+      return await showDialog<TimeOfDay>(
       context: ctx,
       builder: (dlgCtx) {
         return StatefulBuilder(builder: (dlgCtx, setDlgState) {
           return AlertDialog(
             backgroundColor: VelvetColors.surface(context),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: Text('Set Time 🕒',
+            title: Text('Set Time',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
             content: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -971,6 +1181,10 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
         });
       },
     );
+    } finally {
+      hourCtrl.dispose();
+      minCtrl.dispose();
+    }
   }
 
   Widget _amPmBtn(String label, bool selected, VoidCallback onTap) {
@@ -986,7 +1200,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: selected ? Colors.white : VelvetColors.cocoa,
+              color: selected ? Colors.white : VelvetColors.textPrimary(context),
             )),
       ),
     );
@@ -1000,7 +1214,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.bold,
-          color: isSelected ? Colors.white : VelvetColors.cocoa,
+          color: isSelected ? Colors.white : VelvetColors.textPrimary(context),
         ),
       ),
       selected: isSelected,
@@ -1034,6 +1248,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
         padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 0),
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             SliverToBoxAdapter(
               child: Column(
@@ -1041,38 +1256,90 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                 children: [
                   const SizedBox(height: 8),
 
-                  // 1. Idea Vault Title & Action Row
+                  // 1. Idea Vault Title & Action Row (top of viewport; Digest & Blinky shifted to compact launcher & modals)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      TranslatedText(
-                        'Idea Vault',
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              fontSize: 30,
-                              fontWeight: FontWeight.bold,
-                              color: VelvetColors.textPrimary(context),
-                              letterSpacing: -0.5,
-                            ),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: TranslatedText(
+                            'Idea Vault',
+                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.bold,
+                                  color: VelvetColors.textPrimary(context),
+                                  letterSpacing: -0.5,
+                                ),
+                          ),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Container(
+                            margin: const EdgeInsets.only(left: 4),
+                            decoration: BoxDecoration(
+                              color: VelvetColors.periwinkle.withValues(alpha: 0.14),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: VelvetColors.periwinkle.withValues(alpha: 0.45), width: 1.2),
+                            ),
+                            child: IconButton(
+                              icon: const Icon(Icons.bubble_chart_outlined, color: VelvetColors.periwinkle, size: 19),
+                              tooltip: 'Graph Map',
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                              onPressed: () {
+                                HapticFeedback.lightImpact();
+                                context.push('/command_center');
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: VelvetColors.coralPeach.withValues(alpha: 0.14),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: VelvetColors.coralPeach.withValues(alpha: 0.45), width: 1.2),
+                            ),
+                            child: IconButton(
+                              icon: const Icon(Icons.lock_rounded, color: VelvetColors.coralPeach, size: 19),
+                              tooltip: 'My Secret Vault',
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                              onPressed: () async {
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const SovereignVaultScreen(),
+                                  ),
+                                );
+                                await _loadSecureIds();
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 2),
                           IconButton(
-                            icon: const Icon(Icons.lock_outline_rounded, color: VelvetColors.coralPeach, size: 20),
-                            tooltip: 'Secure Vault',
-                            onPressed: () async {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const BiometricVaultScreen(),
-                                ),
-                              );
-                              await _loadSecureIds();
+                            icon: const Icon(Icons.auto_awesome_rounded, color: VelvetColors.vedicGold, size: 20),
+                            tooltip: 'Vault Guide',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 36),
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              PariyojanaInteractiveGuideModal.show(context, initialStep: 0);
                             },
                           ),
                           IconButton(
-                            icon: Icon(Icons.newspaper_rounded, color: VelvetColors.iconColor(context), size: 22),
-                            tooltip: 'Hacker News Feed',
-                            onPressed: () => context.push('/hn'),
+                            icon: const Icon(Icons.help_outline_rounded, size: 20),
+                            tooltip: 'Tab Tour',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 36),
+                            color: VelvetColors.textSecondary(context),
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              TabTour.showManual(AppTab.vault, context);
+                            },
                           ),
                         ],
                       ),
@@ -1085,6 +1352,106 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                       color: VelvetColors.textSecondary(context),
                       fontSize: 13,
                     ),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildCompactEngageStrip(context),
+                  const SizedBox(height: 10),
+
+                  // AI BYOK Setup Banner (one-tap setup for Gemini / OpenAI)
+                  if (!_hasAiKey && !_bannerDismissed) ...[
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            VelvetColors.coralPeach.withValues(alpha: 0.16),
+                            VelvetColors.periwinkle.withValues(alpha: 0.12),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: VelvetColors.coralPeach.withValues(alpha: 0.4),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: VelvetColors.coralPeach.withValues(alpha: 0.25),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.auto_awesome, color: VelvetColors.coralPeach, size: 16),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Supercharge Idea Vault with AI',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: VelvetColors.textPrimary(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  'Add a free Gemini or OpenAI key in Settings to unlock auto-triage.',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: VelvetColors.textSecondary(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: VelvetColors.coralPeach,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              elevation: 0,
+                            ),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              context.push('/settings?section=accounts');
+                            },
+                            child: const Text('Setup', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          ),
+                          const SizedBox(width: 2),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 16),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                            color: VelvetColors.textSecondary(context),
+                            onPressed: () => setState(() => _bannerDismissed = true),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
+
+
+                  // iOS-style search bar with cycling dynamic hints
+                  VSearchBar(
+                    controller: _searchCtrl,
+                    hint: 'Search ideas...',
+                    cyclingHints: const [
+                      'Search ideas...',
+                      'Try searching #ai or #mobile...',
+                      'Search voice notes & transcripts...',
+                      'Filter by category...',
+                    ],
+                    onChanged: (q) => setState(() => _searchQuery = q.toLowerCase()),
                   ),
                   const SizedBox(height: 16),
 
@@ -1122,7 +1489,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '📷 Attached Photo Snapshot',
+                                        'Attached Photo Snapshot',
                                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: VelvetColors.textPrimary(context)),
                                       ),
                                       const SizedBox(height: 2),
@@ -1145,161 +1512,193 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                             ),
                           ),
                         ],
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
                           decoration: BoxDecoration(
-                            color: VelvetColors.inputFill(context),
-                            borderRadius: BorderRadius.circular(20),
+                            color: VelvetColors.cardSurface(context),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: VelvetColors.border(context),
-                              width: 1.0,
+                              color: _focusNode.hasFocus
+                                  ? VelvetColors.coralPeach
+                                  : VelvetColors.textSecondary(context).withValues(alpha: 0.35),
+                              width: _focusNode.hasFocus ? 1.8 : 1.4,
                             ),
                           ),
-                          child: Row(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Expanded(
-                                child: TextField(
-                                  controller: _textController,
-                                  focusNode: _focusNode,
-                                  style: TextStyle(
-                                    color: VelvetColors.textPrimary(context),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: _attachedImagePath != null
-                                        ? 'Add supporting notes for this photo...'
-                                        : 'Type a quick idea...',
-                                    hintStyle: TextStyle(
-                                      color: VelvetColors.textSecondary(context).withValues(alpha: 0.7),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                    filled: false,
-                                    fillColor: Colors.transparent,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                                  ),
-                                  onSubmitted: (_) => _captureIdea(),
+                              TextField(
+                                controller: _textController,
+                                focusNode: _focusNode,
+                                minLines: 2,
+                                maxLines: 4,
+                                textInputAction: TextInputAction.send,
+                                style: TextStyle(
+                                  color: VelvetColors.textPrimary(context),
+                                  fontSize: 14,
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w500,
                                 ),
+                                decoration: InputDecoration(
+                                  hintText: _attachedImagePath != null
+                                      ? 'Add supporting notes for this photo...'
+                                      : 'Capture an idea, hypothesis, or task...',
+                                  hintStyle: TextStyle(
+                                    color: VelvetColors.textSecondary(context).withValues(alpha: 0.65),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                  filled: false,
+                                  fillColor: Colors.transparent,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                                ),
+                                onSubmitted: (_) => _captureIdea(),
                               ),
+                              const SizedBox(height: 8),
                               Row(
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  _isTriaging
-                                      ? const Padding(
-                                          padding: EdgeInsets.symmetric(horizontal: 8),
-                                          child: SizedBox(
-                                            width: 18,
-                                            height: 18,
-                                            child: CircularProgressIndicator(strokeWidth: 2, color: VelvetColors.periwinkle),
+                                  PopupMenuButton<String>(
+                                    initialValue: _selectedCategory,
+                                    tooltip: 'Select category',
+                                    color: VelvetColors.surface(context),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: BorderSide(color: VelvetColors.border(context)),
+                                    ),
+                                    onSelected: (cat) => setState(() => _selectedCategory = cat),
+                                    itemBuilder: (_) => _categories
+                                        .map(
+                                          (cat) => PopupMenuItem<String>(
+                                            value: cat,
+                                            height: 36,
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  cat == _selectedCategory
+                                                      ? Icons.check_rounded
+                                                      : Icons.label_outline_rounded,
+                                                  size: 15,
+                                                  color: cat == _selectedCategory
+                                                      ? VelvetColors.coralPeach
+                                                      : VelvetColors.textSecondary(context),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  cat,
+                                                  style: TextStyle(
+                                                    fontSize: 12.5,
+                                                    fontWeight: cat == _selectedCategory
+                                                        ? FontWeight.w700
+                                                        : FontWeight.w500,
+                                                    color: VelvetColors.textPrimary(context),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         )
-                                      : IconButton(
-                                          padding: const EdgeInsets.all(4),
-                                          constraints: const BoxConstraints(),
-                                          icon: const Icon(Icons.auto_awesome, color: VelvetColors.periwinkle, size: 20),
-                                          tooltip: 'Auto-Triage with AI ✨',
-                                          onPressed: () async {
-                                            await HapticFeedback.selectionClick();
-                                            await _autoTriageIdea();
-                                          },
+                                        .toList(),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: VelvetColors.coralPeach.withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: VelvetColors.coralPeach.withValues(alpha: 0.35),
                                         ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.label_outline_rounded, size: 13, color: VelvetColors.coralPeach),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            _selectedCategory,
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: VelvetColors.coralPeach,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 2),
+                                          const Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: VelvetColors.coralPeach),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
                                   IconButton(
-                                    padding: const EdgeInsets.all(4),
-                                    constraints: const BoxConstraints(),
-                                    icon: const Icon(Icons.mic_none_rounded, color: VelvetColors.coralPeach, size: 20),
-                                    tooltip: 'Voice Note 🎙️',
+                                    padding: const EdgeInsets.all(6),
+                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                    icon: const Icon(Icons.mic_none_rounded, color: VelvetColors.coralPeach, size: 19),
+                                    tooltip: 'Voice Note',
                                     onPressed: _showVoiceRecordingSheet,
                                   ),
                                   IconButton(
-                                    padding: const EdgeInsets.all(4),
-                                    constraints: const BoxConstraints(),
+                                    padding: const EdgeInsets.all(6),
+                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                                     icon: Icon(
-                                      _attachedImagePath != null ? Icons.photo_size_select_actual_rounded : Icons.camera_alt_outlined,
+                                      _attachedImagePath != null ? Icons.photo_size_select_actual_rounded : Icons.photo_camera_outlined,
                                       color: _attachedImagePath != null ? VelvetColors.mint : VelvetColors.iconColor(context),
-                                      size: 20,
+                                      size: 18.5,
                                     ),
-                                    tooltip: 'Attach Photo 📷',
+                                    tooltip: 'Attach Photo',
                                     onPressed: _showImageSourceSheet,
                                   ),
-                                  const SizedBox(width: 2),
-                                  IconButton(
-                                    padding: const EdgeInsets.all(4),
-                                    constraints: const BoxConstraints(),
-                                    icon: const Icon(Icons.send_rounded, color: VelvetColors.coralPeach, size: 20),
-                                    tooltip: 'Record Idea',
+                                  const Spacer(),
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: VelvetColors.coralPeach,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                                    ),
                                     onPressed: () async {
                                       await HapticFeedback.heavyImpact();
                                       unawaited(_captureIdea());
                                     },
+                                    icon: const Icon(Icons.check_rounded, size: 15),
+                                    label: const Text(
+                                      'Save',
+                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                    ),
                                   ),
                                 ],
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            TranslatedText(
-                              'Category:',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: VelvetColors.textSecondary(context),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: _categories.map((cat) {
-                                    final isSelected = _selectedCategory == cat;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 6.0),
-                                      child: ChoiceChip(
-                                        label: TranslatedText(
-                                          cat,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: isSelected ? Colors.white : VelvetColors.textPrimary(context),
-                                          ),
-                                        ),
-                                        selected: isSelected,
-                                        selectedColor: VelvetColors.coralPeach,
-                                        backgroundColor: VelvetColors.chipBg(context),
-                                        side: BorderSide(
-                                          color: isSelected ? VelvetColors.coralPeach : VelvetColors.border(context),
-                                        ),
-                                        showCheckmark: false,
-                                        onSelected: (val) {
-                                          if (val) {
-                                            setState(() => _selectedCategory = cat);
-                                          }
-                                        },
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                 ],
               ),
             ),
               ideasAsync.when(
                 data: (ideas) {
-                  final activeIdeas = ideas.where((i) => !i.isPromoted && !_secureIdeaIds.contains(i.id)).toList();
+                  final activeIdeas = ideas
+                      .where((i) => !i.isPromoted && !_secureIdeaIds.contains(i.id))
+                      .where((i) => _searchQuery.isEmpty ||
+                          i.content.toLowerCase().contains(_searchQuery) ||
+                          i.category.toLowerCase().contains(_searchQuery))
+                      .toList();
+                  if (activeIdeas.isEmpty && _searchQuery.isNotEmpty) {
+                    return const SliverToBoxAdapter(
+                      child: VEmptyState(
+                        icon: Icons.search_off_rounded,
+                        headline: 'No matching ideas',
+                        subtext: 'Try a different search term.',
+                      ),
+                    );
+                  }
                   if (activeIdeas.isEmpty) {
                     return SliverToBoxAdapter(
                       child: Padding(
@@ -1344,7 +1743,7 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                                 ),
                                 const SizedBox(height: 14),
                                 TranslatedText(
-                                  'No Ideas Captured Yet 💡',
+                                  'No Ideas Captured Yet',
                                   style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: VelvetColors.textPrimary(context)),
                                 ),
                                 const SizedBox(height: 6),
@@ -1352,6 +1751,75 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                                   'Type an idea in the capture bar or use voice AI to record your first thought.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(fontSize: 11.5, color: VelvetColors.textSecondary(context)),
+                                ),
+                                const SizedBox(height: 16),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.amber.shade700,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                                        elevation: 2,
+                                      ),
+                                      icon: const Icon(Icons.flash_on_rounded, size: 15),
+                                      label: const Text('Quick Capture', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                      onPressed: () {
+                                        HapticFeedback.lightImpact();
+                                        _focusNode.requestFocus();
+                                      },
+                                    ),
+                                    OutlinedButton.icon(
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: VelvetColors.coralPeach,
+                                        side: BorderSide(color: VelvetColors.coralPeach.withValues(alpha: 0.5)),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                                      ),
+                                      icon: const Icon(Icons.mic_none_rounded, size: 15),
+                                      label: const Text('Voice Note', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                      onPressed: _showVoiceRecordingSheet,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  alignment: WrapAlignment.center,
+                                  children: [
+                                    'Side project idea',
+                                    'AI research thought',
+                                    'Micro-app architecture',
+                                  ].map((prompt) {
+                                    return GestureDetector(
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        _textController.text = prompt;
+                                        _focusNode.requestFocus();
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: VelvetColors.cardSurface(context),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: Colors.amber.shade600.withValues(alpha: 0.3)),
+                                        ),
+                                        child: Text(
+                                          prompt,
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: VelvetColors.textPrimary(context),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
                               ],
                             ),
@@ -1374,54 +1842,43 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                               background: _buildDismissBg(
                                 color: VelvetColors.mint,
                                 icon: Icons.rocket_launch_rounded,
-                                label: 'Promote 🚀',
+                                label: 'Promote',
                                 alignLeft: true,
                               ),
                               secondaryBackground: _buildDismissBg(
                                 color: Colors.redAccent,
                                 icon: Icons.delete_outline_rounded,
-                                label: 'Delete 🗑️',
+                                label: 'Delete',
                                 alignLeft: false,
                               ),
                               confirmDismiss: (direction) async {
                                 if (direction == DismissDirection.startToEnd) {
+                                  await HapticFeedback.mediumImpact();
                                   _showPromoteSheet(idea);
                                   return false;
                                 } else {
-                                  final confirm = await showDialog<bool>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      backgroundColor: VelvetColors.surface(context),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                      title: TranslatedText('Delete Idea?', style: TextStyle(color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold)),
-                                      content: TranslatedText('This action will permanently purge this thought from the vault.', style: TextStyle(color: VelvetColors.textPrimary(context))),
-                                      actions: [
-                                        OutlinedButton(
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor: VelvetColors.textPrimary(context),
-                                            side: BorderSide(color: VelvetColors.border(context)),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  await HapticFeedback.heavyImpact();
+                                  await ref.read(ideaRepositoryProvider).deleteIdea(idea.id);
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).clearSnackBars();
+                                    VelvetSnackBar.showInfo(
+                                      context,
+                                      'Idea removed from Vault',
+                                      duration: const Duration(seconds: 3),
+                                      actionLabel: 'UNDO',
+                                      onAction: () async {
+                                        await ref.read(ideaRepositoryProvider).insertIdea(
+                                          IdeasCompanion(
+                                            content: drift.Value(idea.content),
+                                            category: drift.Value(idea.category),
+                                            isPromoted: drift.Value(idea.isPromoted),
+                                            createdAt: drift.Value(idea.createdAt),
                                           ),
-                                          onPressed: () => Navigator.of(context).pop(false),
-                                          child: const TranslatedText('Cancel'),
-                                        ),
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.redAccent,
-                                            foregroundColor: Colors.white,
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                          ),
-                                          onPressed: () => Navigator.of(context).pop(true),
-                                          child: const TranslatedText('Yes, Delete'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                  if (confirm == true) {
-                                    await ref.read(ideaRepositoryProvider).deleteIdea(idea.id);
-                                    return true;
+                                        );
+                                      },
+                                    );
                                   }
-                                  return false;
+                                  return true;
                                 }
                               },
                               child: Builder(
@@ -1550,58 +2007,63 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                                                             );
                                                           },
                                                         ),
-                                                        const SizedBox(height: 6),
-                                                        Wrap(
-                                                          crossAxisAlignment: WrapCrossAlignment.center,
-                                                          spacing: 6,
-                                                          runSpacing: 4,
+                                                        const SizedBox(height: 8),
+                                                        Row(
                                                           children: [
-                                                            Container(
-                                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                              decoration: BoxDecoration(
-                                                                color: catColor.withValues(alpha: 0.15),
-                                                                borderRadius: BorderRadius.circular(12),
-                                                                border: Border.all(color: catColor.withValues(alpha: 0.3)),
-                                                              ),
-                                                              child: Text(
-                                                                idea.category,
-                                                                style: TextStyle(fontSize: 9.5, color: catColor, fontWeight: FontWeight.bold),
-                                                                overflow: TextOverflow.ellipsis,
+                                                            Expanded(
+                                                              child: Wrap(
+                                                                crossAxisAlignment: WrapCrossAlignment.center,
+                                                                spacing: 6,
+                                                                runSpacing: 4,
+                                                                children: [
+                                                                  Container(
+                                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                                    decoration: BoxDecoration(
+                                                                      color: catColor.withValues(alpha: 0.15),
+                                                                      borderRadius: BorderRadius.circular(12),
+                                                                      border: Border.all(color: catColor.withValues(alpha: 0.3)),
+                                                                    ),
+                                                                    child: Text(
+                                                                      idea.category,
+                                                                      style: TextStyle(fontSize: 9.5, color: catColor, fontWeight: FontWeight.bold),
+                                                                      overflow: TextOverflow.ellipsis,
+                                                                    ),
+                                                                  ),
+                                                                  Text(
+                                                                    DateFormat('yMMMd').format(idea.createdAt),
+                                                                    style: TextStyle(
+                                                                      fontSize: 10,
+                                                                      color: VelvetColors.textSecondary(context),
+                                                                    ),
+                                                                  ),
+                                                                ],
                                                               ),
                                                             ),
-                                                            Text(
-                                                              DateFormat('yMMMd').format(idea.createdAt),
-                                                              style: TextStyle(
-                                                                fontSize: 10,
-                                                                color: VelvetColors.textSecondary(context),
-                                                              ),
+                                                            IconButton(
+                                                              icon: const Icon(Icons.notifications_active_rounded, color: Colors.amber, size: 19),
+                                                              padding: EdgeInsets.zero,
+                                                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                                              onPressed: () => _showIdeaReminderSheet(idea),
+                                                              tooltip: 'Set Custom Idea Reminder',
+                                                            ),
+                                                            IconButton(
+                                                              icon: const Icon(Icons.lock_rounded, color: VelvetColors.coralPeach, size: 19),
+                                                              padding: EdgeInsets.zero,
+                                                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                                              onPressed: () => _promoteToSovereign(idea),
+                                                              tooltip: 'Lock in Secure Vault',
+                                                            ),
+                                                            IconButton(
+                                                              icon: const Icon(Icons.rocket_launch_rounded, color: VelvetColors.periwinkle, size: 19),
+                                                              padding: EdgeInsets.zero,
+                                                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                                              onPressed: () => _showPromoteSheet(idea),
+                                                              tooltip: 'Promote to Project',
                                                             ),
                                                           ],
                                                         ),
                                                       ],
                                                     ),
-                                                  ),
-                                                  const SizedBox(width: 4),
-                                                  IconButton(
-                                                    icon: const Icon(Icons.notifications_active_rounded, color: Colors.amber, size: 20),
-                                                    padding: EdgeInsets.zero,
-                                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                                    onPressed: () => _showIdeaReminderSheet(idea),
-                                                    tooltip: 'Set Custom Idea Reminder 🔔',
-                                                  ),
-                                                  IconButton(
-                                                    icon: const Icon(Icons.lock_outline_rounded, color: VelvetColors.coralPeach, size: 20),
-                                                    padding: EdgeInsets.zero,
-                                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                                    onPressed: () => _lockIdea(idea),
-                                                    tooltip: 'Lock in Secure Vault',
-                                                  ),
-                                                  IconButton(
-                                                    icon: const Icon(Icons.rocket_launch_rounded, color: VelvetColors.periwinkle, size: 20),
-                                                    padding: EdgeInsets.zero,
-                                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                                                    onPressed: () => _showPromoteSheet(idea),
-                                                    tooltip: 'Promote to Project 🚀',
                                                   ),
                                                 ],
                                               ),
@@ -1622,7 +2084,10 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
                   );
                 },
                 loading: () => const SliverToBoxAdapter(
-                  child: Center(child: CircularProgressIndicator(color: VelvetColors.coralPeach)),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.0),
+                    child: VSkeletonList(itemCount: 4, itemHeight: 96),
+                  ),
                 ),
                 error: (err, stack) => SliverToBoxAdapter(
                   child: Center(child: Text('Error loading ideas: $err')),
@@ -1667,6 +2132,103 @@ class _IdeaVaultScreenState extends ConsumerState<IdeaVaultScreen> {
       ),
     );
   }
+  Widget _buildCompactEngageStrip(BuildContext context) {
+    return Consumer(
+      builder: (context, stripRef, _) {
+        final digest = stripRef.watch(weeklyDigestProvider).valueOrNull;
+        final blinky = stripRef.watch(blinkyTamagotchiProvider);
+        final digestText = digest == null ? 'Week' : 'Week · ${digest.ideasThisWeek}';
+        final blinkyText = 'Blinky · L${blinky.currentStage.index + 1}';
+
+        return Row(
+          children: [
+            const TopNavbarDiyaPill(),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _buildEngagePill(
+                icon: Icons.bar_chart_rounded,
+                accent: const Color(0xFF10B981),
+                label: digestText,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  showWeeklyDigestModal(context);
+                },
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _buildEngagePill(
+                icon: Icons.smart_toy_rounded,
+                accent: const Color(0xFF8B5CF6),
+                label: blinkyText,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  showBlinkyCompanionModal(context);
+                },
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _buildEngagePill(
+                icon: Icons.casino_rounded,
+                accent: const Color(0xFFF59E0B),
+                label: 'Spin',
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  showIdeaSlotMachine(context);
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildEngagePill({
+    required IconData icon,
+    required Color accent,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: accent.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: accent.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 13.5, color: accent),
+              const SizedBox(width: 4),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: VelvetColors.textPrimary(context),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PromoteProjectSheet extends ConsumerStatefulWidget {
@@ -1685,7 +2247,7 @@ class _PromoteProjectSheetState extends ConsumerState<_PromoteProjectSheet> {
   late TextEditingController _driveController;
   late TextEditingController _pathController;
   
-  String _selectedStatus = 'Active Development 🏗️';
+  String _selectedStatus = 'Active Development';
   String _selectedPriority = 'Medium';
   String _selectedOs = 'Windows';
 
@@ -1723,6 +2285,7 @@ class _PromoteProjectSheetState extends ConsumerState<_PromoteProjectSheet> {
 
     // 1. Insert Project
     await ref.read(projectRepositoryProvider).insertProject(projectCompanion);
+    unawaited(ReviewService.recordAction()); // 5-star review counter
 
     // 2. Mark Idea as promoted
     final updatedIdea = widget.idea.copyWith(isPromoted: true);
@@ -1731,7 +2294,7 @@ class _PromoteProjectSheetState extends ConsumerState<_PromoteProjectSheet> {
     if (mounted) {
       Navigator.of(context).pop(); // Close bottom sheet
       if (context.mounted) {
-        GlassSnackBar.show(context, 'Idea promoted to Project: ${_nameController.text.trim()} 🚀');
+        GlassSnackBar.show(context, 'Idea promoted to Project: ${_nameController.text.trim()} ');
       }
     }
   }
@@ -1820,16 +2383,16 @@ class _PromoteProjectSheetState extends ConsumerState<_PromoteProjectSheet> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: 'Mobile App (Android & iOS) 📱',
+                  initialValue: 'Mobile App (Android & iOS)',
                   decoration: const InputDecoration(labelText: 'Application Platform Type'),
                   dropdownColor: VelvetColors.dropdownFill(context),
                   items: [
-                    'Web Application 🌐',
-                    'Mobile App (Android & iOS) 📱',
-                    'Mobile App (Android Only) 🤖',
-                    'Mobile App (iOS Only) 🍏',
-                    'Desktop App (Windows/Mac/Linux) 💻',
-                    'Other / API / Microservice ⚙️',
+                    'Web Application',
+                    'Mobile App (Android & iOS)',
+                    'Mobile App (Android Only)',
+                    'Mobile App (iOS Only)',
+                    'Desktop App (Windows/Mac/Linux)',
+                    'Other / API / Microservice',
                   ]
                       .map((plat) => DropdownMenuItem(
                             value: plat,
@@ -1859,11 +2422,11 @@ class _PromoteProjectSheetState extends ConsumerState<_PromoteProjectSheet> {
                         menuMaxHeight: 220,
                         isExpanded: true,
                         items: [
-                          'Concept & Spec 💡',
-                          'Active Development 🏗️',
-                          'QA & Security Audit 🧪',
-                          'Staging & Release 🚀',
-                          'Maintained & Live ✅',
+                          'Concept & Spec',
+                          'Active Development',
+                          'QA & Security Audit',
+                          'Staging & Release',
+                          'Maintained & Live',
                         ]
                             .map((status) => DropdownMenuItem(
                                   value: status,

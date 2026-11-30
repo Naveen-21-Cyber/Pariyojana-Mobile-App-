@@ -7,7 +7,7 @@ import '../../../../core/theme/velvet_colors.dart';
 import '../../../../shared_widgets/clay_card.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
 
-// ── Model catalogue (accurate IDs as of 2026-08) ──────────────────────────────
+// ── Model catalogue (updated Nov 2026 endpoints & model IDs) ──────────────────
 class _AiModel {
   final String id;
   final String label;
@@ -19,31 +19,24 @@ class _AiModel {
 // ─── OpenRouter — grouped by provider ─────────────────────────────────────────
 const _openRouterModels = [
   // ── 1. Google ──────────────────────────────────────────────────────────────
-  _AiModel('__header_google', '── 🌐 Google ──', isHeader: true),
-  _AiModel('google/gemini-3.6-flash',                'Gemini 3.6 Flash'),
-  _AiModel('google/gemini-3.5-flash',                'Gemini 3.5 Flash'),
-  _AiModel('google/gemini-3.1-flash',                'Gemini 3.1 Flash'),
-  _AiModel('google/gemini-2.5-flash:free',           'Gemini 2.5 Flash (Free)',           isFree: true),
-  _AiModel('google/gemini-2.5-flash-exp:free',       'Gemini 2.5 Flash Exp (Free)',       isFree: true),
-  _AiModel('google/gemini-2.0-flash-exp:free',       'Gemini 2.0 Flash Exp (Free)',       isFree: true),
-  _AiModel('google/gemini-flash-1.5:free',           'Gemini Flash 1.5 (Free)',           isFree: true),
-  _AiModel('google/gemma-3-27b-it:free',             'Gemma 3 27B IT (Free)',             isFree: true),
-  _AiModel('google/gemma-3-12b-it:free',             'Gemma 3 12B IT (Free)',             isFree: true),
-  _AiModel('google/gemma-3-4b-it:free',              'Gemma 3 4B IT (Free)',              isFree: true),
-  _AiModel('google/gemma-3n-e4b-it:free',            'Gemma 3n E4B IT (Free)',            isFree: true),
-  _AiModel('google/gemini-2.5-pro',                  'Gemini 2.5 Pro (Paid)'),
-  _AiModel('google/gemini-2.5-flash',                'Gemini 2.5 Flash (Paid)'),
-  _AiModel('google/gemini-2.0-flash',                'Gemini 2.0 Flash (Paid)'),
+  _AiModel('__header_google', '── Google ──', isHeader: true),
+  _AiModel('google/gemini-4-carbon',                 'Gemini 4 Carbon (Frontier Reasoning)'),
+  _AiModel('google/gemini-4-argon',                  'Gemini 4 Argon (Fast Frontier)'),
+  _AiModel('google/gemini-4-neon',                   'Gemini 4 Neon (Enterprise)'),
+  _AiModel('google/gemini-4-hydrogen',               'Gemini 4 Hydrogen (Workhorse)'),
+  _AiModel('google/gemini-3.8-pro',                  'Gemini 3.8 Pro'),
+  _AiModel('google/gemini-3.8-flash',                'Gemini 3.8 Flash'),
+  _AiModel('google/gemini-3.5-flash-lite',           'Gemini 3.5 Flash Lite'),
 
   // ── 2. Nvidia ──────────────────────────────────────────────────────────────
-  _AiModel('__header_nvidia', '── 🟢 Nvidia ──', isHeader: true),
+  _AiModel('__header_nvidia', '── Nvidia ──', isHeader: true),
   _AiModel('nvidia/nemotron-3-nano-30b-a3b:free',    'Nemotron Nano 30B (Free)',          isFree: true),
   _AiModel('nvidia/llama-3.1-nemotron-ultra-253b-v1:free', 'Nemotron Ultra 253B (Free)', isFree: true),
   _AiModel('nvidia/llama-3.3-nemotron-super-49b-v1:free', 'Nemotron Super 49B (Free)',   isFree: true),
   _AiModel('nvidia/llama-3.1-nemotron-70b-instruct', 'Nemotron 70B Instruct (Paid)'),
   _AiModel('nvidia/mistral-nemo-12b-instruct',       'Mistral Nemo 12B (Paid)'),
   // ── 3. DeepSeek ────────────────────────────────────────────────────────────
-  _AiModel('__header_deepseek', '── 🔵 DeepSeek ──', isHeader: true),
+  _AiModel('__header_deepseek', '── DeepSeek ──', isHeader: true),
   _AiModel('deepseek/deepseek-r1:free',              'DeepSeek R1 (Free)',                isFree: true),
   _AiModel('deepseek/deepseek-r1-0528:free',         'DeepSeek R1 0528 (Free)',           isFree: true),
   _AiModel('deepseek/deepseek-v3:free',              'DeepSeek V3 (Free)',                isFree: true),
@@ -51,8 +44,10 @@ const _openRouterModels = [
   _AiModel('deepseek/deepseek-chat',                 'DeepSeek Chat V3 (Paid)'),
   _AiModel('deepseek/deepseek-r1-0528',              'DeepSeek R1 0528 (Paid)'),
   _AiModel('deepseek/deepseek-r1-distill-qwen-32b', 'DeepSeek R1 Distill Qwen 32B'),
+  _AiModel('deepseek/deepseek-v4-pro',              'DeepSeek V4 Pro (Nov 2026)'),
+  _AiModel('deepseek/deepseek-v4-1-flash',          'DeepSeek V4.1 Flash (Nov 2026)'),
   // ── 4. Meta / Llama ────────────────────────────────────────────────────────
-  _AiModel('__header_llama', '── 🦙 Llama (Meta) ──', isHeader: true),
+  _AiModel('__header_llama', '── Llama (Meta) ──', isHeader: true),
   _AiModel('meta-llama/llama-3.1-8b-instruct:free',         'Llama 3.1 8B (Free)',          isFree: true),
   _AiModel('meta-llama/llama-3.2-11b-vision-instruct:free', 'Llama 3.2 11B Vision (Free)',  isFree: true),
   _AiModel('meta-llama/llama-3.3-70b-instruct:free',        'Llama 3.3 70B (Free)',         isFree: true),
@@ -61,7 +56,7 @@ const _openRouterModels = [
   _AiModel('meta-llama/llama-3.3-70b-instruct',             'Llama 3.3 70B (Paid)'),
   _AiModel('meta-llama/llama-4-maverick',                   'Llama 4 Maverick (Paid)'),
   // ── 5. Qwen ────────────────────────────────────────────────────────────────
-  _AiModel('__header_qwen', '── 🌊 Qwen ──', isHeader: true),
+  _AiModel('__header_qwen', '── Qwen ──', isHeader: true),
   _AiModel('qwen/qwen3-8b:free',                     'Qwen3 8B (Free)',                   isFree: true),
   _AiModel('qwen/qwen3-14b:free',                    'Qwen3 14B (Free)',                  isFree: true),
   _AiModel('qwen/qwen3-32b:free',                    'Qwen3 32B (Free)',                  isFree: true),
@@ -70,7 +65,7 @@ const _openRouterModels = [
   _AiModel('qwen/qwen-2.5-72b-instruct',             'Qwen2.5 72B (Paid)'),
   _AiModel('qwen/qwen3-235b-a22b',                   'Qwen3 235B A22B MoE (Paid)'),
   // ── 6. Mistral ─────────────────────────────────────────────────────────────
-  _AiModel('__header_mistral', '── ✨ Mistral ──', isHeader: true),
+  _AiModel('__header_mistral', '── Mistral ──', isHeader: true),
   _AiModel('mistralai/mistral-7b-instruct:free',     'Mistral 7B (Free)',                 isFree: true),
   _AiModel('mistralai/mistral-small:free',           'Mistral Small 3.2 (Free)',          isFree: true),
   _AiModel('mistralai/mistral-nemo:free',            'Mistral Nemo 12B (Free)',           isFree: true),
@@ -79,86 +74,104 @@ const _openRouterModels = [
   _AiModel('mistralai/mistral-small-3.2-24b-instruct', 'Mistral Small 3.2 24B (Paid)'),
   _AiModel('mistralai/magistral-medium',             'Magistral Medium (Reasoning, Paid)'),
   // ── 7. Kimi ────────────────────────────────────────────────────────────────
-  _AiModel('__header_kimi', '── 🌙 Kimi ──', isHeader: true),
+  _AiModel('__header_kimi', '── Kimi ──', isHeader: true),
   _AiModel('moonshotai/kimi-k2:free',                'Kimi K2 (Free)',                    isFree: true),
   _AiModel('moonshotai/kimi-vl-a3b-thinking:free',  'Kimi VL A3B Thinking (Free)',       isFree: true),
   _AiModel('moonshotai/kimi-k2',                     'Kimi K2 (Paid)'),
   // ── 8. GLM ─────────────────────────────────────────────────────────────────
-  _AiModel('__header_glm', '── 🔷 GLM ──', isHeader: true),
+  _AiModel('__header_glm', '── GLM ──', isHeader: true),
   _AiModel('thudm/glm-4-32b:free',                   'GLM-4 32B (Free)',                  isFree: true),
   _AiModel('thudm/glm-z1-32b:free',                  'GLM-Z1 32B Reasoning (Free)',       isFree: true),
   _AiModel('thudm/glm-4-9b:free',                    'GLM-4 9B (Free)',                   isFree: true),
   _AiModel('thudm/glm-z1-9b:free',                   'GLM-Z1 9B (Free)',                  isFree: true),
   // ── 9. OpenAI via OpenRouter ────────────────────────────────────────────────
-  _AiModel('__header_openai_or', '── 🔳 OpenAI via OpenRouter ──', isHeader: true),
+  _AiModel('__header_openai_or', '── OpenAI via OpenRouter ──', isHeader: true),
+  _AiModel('openai/gpt-6.2-astra',                   'GPT-6.2 Astra (Flagship)'),
+  _AiModel('openai/gpt-6.2-sol',                     'GPT-6.2 Sol (Workhorse)'),
+  _AiModel('openai/gpt-6.1-sol',                     'GPT-6.1 Sol'),
+  _AiModel('openai/gpt-6.1-terra',                   'GPT-6.1 Terra (Fast)'),
+  _AiModel('openai/gpt-6-luna',                      'GPT-6 Luna (High Volume)'),
   _AiModel('openai/gpt-4.1',                         'GPT-4.1'),
   _AiModel('openai/gpt-4.1-mini',                    'GPT-4.1 Mini'),
-  _AiModel('openai/gpt-4.1-nano',                    'GPT-4.1 Nano'),
-  _AiModel('openai/gpt-4o',                          'GPT-4o'),
   _AiModel('openai/gpt-4o-mini',                     'GPT-4o Mini'),
   _AiModel('openai/o4-mini',                         'o4 Mini (Reasoning)'),
-  _AiModel('openai/o3-mini',                         'o3 Mini (Reasoning)'),
-  _AiModel('openai/o3',                              'o3 (Deep Reasoning)'),
-  _AiModel('openai/o1',                              'o1 (Full Reasoning)'),
-  // ── 10. Others ─────────────────────────────────────────────────────────────
-  _AiModel('__header_others', '── 🔠 Others ──', isHeader: true),
+  // ── 10. xAI Grok ───────────────────────────────────────────────────────────
+  _AiModel('__header_xai', '── xAI Grok ──', isHeader: true),
+  _AiModel('x-ai/grok-4',                            'Grok 4 (Best)',                     ),
+  _AiModel('x-ai/grok-4-7',                          'Grok 4.7 (Nov 2026)'),
+  _AiModel('x-ai/grok-4-8',                          'Grok 4.8 (Nov 2026 Latest)'),
+  _AiModel('x-ai/grok-4-mini',                       'Grok 4 Mini (Fast)'),
+  _AiModel('x-ai/grok-3',                            'Grok 3'),
+  _AiModel('x-ai/grok-3-mini',                       'Grok 3 Mini'),
+  // ── 11. Perplexity ─────────────────────────────────────────────────────────
+  _AiModel('__header_perplexity', '── Perplexity ──', isHeader: true),
+  _AiModel('perplexity/sonar-pro',                   'Sonar Pro (Search)'),
+  _AiModel('perplexity/sonar',                       'Sonar (Search, Fast)'),
+  _AiModel('perplexity/sonar-reasoning-pro',         'Sonar Reasoning Pro'),
+  // ── 12. Amazon Nova ────────────────────────────────────────────────────────
+  _AiModel('__header_amazon', '── Amazon Nova ──', isHeader: true),
+  _AiModel('amazon/nova-pro-v1',                     'Nova Pro'),
+  _AiModel('amazon/nova-lite-v1',                    'Nova Lite (Fast)'),
+  _AiModel('amazon/nova-micro-v1',                   'Nova Micro (Fastest)'),
+  // ── 13. Cohere ─────────────────────────────────────────────────────────────
+  _AiModel('__header_cohere', '── Cohere ──', isHeader: true),
+  _AiModel('cohere/command-a-03-2025',               'Command A (Latest)'),
+  _AiModel('cohere/command-r-plus-08-2024',          'Command R+'),
+  _AiModel('cohere/aya-expanse-32b',                 'Aya Expanse 32B'),
+  // ── 14. Others ─────────────────────────────────────────────────────────────
+  _AiModel('__header_others', '── Others ──', isHeader: true),
+  _AiModel('anthropic/claude-fable-5-2',             'Claude Fable 5.2 via OR'),
+  _AiModel('anthropic/claude-mythos-5-2',            'Claude Mythos 5.2 via OR'),
+  _AiModel('anthropic/claude-opus-5-5',              'Claude Opus 5.5 via OR'),
+  _AiModel('anthropic/claude-sonnet-5-5',            'Claude Sonnet 5.5 via OR'),
+  _AiModel('anthropic/claude-haiku-5-5',             'Claude Haiku 5.5 via OR'),
+  _AiModel('anthropic/claude-sonnet-4-6',            'Claude Sonnet 4.6 via OR'),
+  _AiModel('anthropic/claude-sonnet-4-5',            'Claude Sonnet 4.5 via OR'),
   _AiModel('microsoft/phi-4-reasoning-plus:free',    'Phi-4 Reasoning Plus (Free)',       isFree: true),
   _AiModel('microsoft/phi-4-mini-reasoning:free',    'Phi-4 Mini Reasoning (Free)',       isFree: true),
   _AiModel('nousresearch/hermes-3-llama-3.1-405b:free', 'Hermes 3 Llama 405B (Free)',    isFree: true),
   _AiModel('openchat/openchat-7b:free',              'OpenChat 3.5 7B (Free)',            isFree: true),
   _AiModel('tiiuae/falcon3-7b-instruct:free',        'Falcon3 7B (Free)',                 isFree: true),
-  _AiModel('cohere/aya-expanse-32b',                 'Cohere Aya Expanse 32B'),
-  _AiModel('anthropic/claude-opus-4',                'Claude Opus 4 via OR'),
-  _AiModel('anthropic/claude-sonnet-4-5',            'Claude Sonnet 4.5 via OR'),
-  _AiModel('x-ai/grok-3-mini',                      'Grok 3 Mini'),
-  _AiModel('x-ai/grok-3',                           'Grok 3'),
-  _AiModel('cohere/command-r-plus-08-2024',          'Command R+ (Cohere)'),
+  _AiModel('ai21/jamba-1-5-large',                   'Jamba 1.5 Large (AI21)'),
+  _AiModel('ai21/jamba-1-5-mini',                    'Jamba 1.5 Mini (AI21, Fast)'),
+  _AiModel('inflection/inflection-3-pi',             'Inflection Pi 3'),
 ];
 
 // ─── Claude (Anthropic direct) ─────────────────────────────────────────────────
 const _claudeModels = [
-  _AiModel('claude-opus-4-5-20250514',   'Claude Opus 4.5 (Best)'),
-  _AiModel('claude-sonnet-4-5-20250514', 'Claude Sonnet 4.5 (Balanced)'),
-  _AiModel('claude-opus-4-20250514',     'Claude Opus 4'),
-  _AiModel('claude-sonnet-4-20250514',   'Claude Sonnet 4'),
-  _AiModel('claude-3-5-sonnet-20241022', 'Claude 3.5 Sonnet'),
-  _AiModel('claude-3-5-haiku-20241022',  'Claude 3.5 Haiku (Fast)'),
-  _AiModel('claude-3-opus-20240229',     'Claude 3 Opus'),
+  _AiModel('claude-sonnet-5-5',          'Claude Sonnet 5.5 (Recommended · 1M)'),
+  _AiModel('claude-opus-5-5',            'Claude Opus 5.5 (Agentic Coding · 1M)'),
+  _AiModel('claude-fable-5-2',           'Claude Fable 5.2 (Frontier · 1M)'),
+  _AiModel('claude-mythos-5-2',          'Claude Mythos 5.2 (Nov 2026 · 1M)'),
+  _AiModel('claude-haiku-5-5',           'Claude Haiku 5.5 (Ultra-Fast · 1M)'),
+  _AiModel('claude-sonnet-4-6',          'Claude Sonnet 4.6 (Extended Thinking)'),
+  _AiModel('claude-sonnet-4-5-20250514', 'Claude Sonnet 4.5 (Legacy)'),
+  _AiModel('claude-opus-4-20250514',     'Claude Opus 4 (Legacy)'),
 ];
 
 // ─── OpenAI direct ─────────────────────────────────────────────────────────────
 const _openAiModels = [
-  _AiModel('gpt-4.1',      'GPT-4.1 (Latest)'),
-  _AiModel('gpt-4.1-mini', 'GPT-4.1 Mini (Fast)'),
-  _AiModel('gpt-4.1-nano', 'GPT-4.1 Nano (Fastest)'),
-  _AiModel('o4-mini',      'o4 Mini (Reasoning)'),
-  _AiModel('o3-mini',      'o3 Mini (Reasoning)'),
-  _AiModel('o3',           'o3 (Deep Reasoning)'),
-  _AiModel('o1',           'o1 (Full Reasoning)'),
-  _AiModel('gpt-4o',       'GPT-4o'),
-  _AiModel('gpt-4o-mini',  'GPT-4o Mini'),
-  _AiModel('gpt-4o-2024-11-20', 'GPT-4o Nov 2024'),
+  _AiModel('gpt-6.1-sol',        'GPT-6.1 Sol (Recommended Workhorse)'),
+  _AiModel('gpt-6.2-sol',        'GPT-6.2 Sol (Latest General)'),
+  _AiModel('gpt-6.2-astra',      'GPT-6.2 Astra (Flagship Reasoning)'),
+  _AiModel('gpt-6.1-terra',      'GPT-6.1 Terra (High Throughput)'),
+  _AiModel('gpt-6-luna',         'GPT-6 Luna (Fast & Cost-Saving)'),
+  _AiModel('gpt-4.1',            'GPT-4.1'),
+  _AiModel('gpt-4.1-mini',       'GPT-4.1 Mini'),
+  _AiModel('o4-mini',            'o4 Mini (Reasoning)'),
+  _AiModel('gpt-4o-mini',        'GPT-4o Mini (Legacy)'),
 ];
 
 // ─── Google Gemini direct (AI Studio) ──────────────────────────────────────────
 const _geminiModels = [
-  // Gemini 3.x (2026 series)
-  _AiModel('gemini-3.6-flash',                    'Gemini 3.6 Flash (Latest)'),
-  _AiModel('gemini-3.5-flash',                    'Gemini 3.5 Flash'),
-  _AiModel('gemini-3.1-flash',                    'Gemini 3.1 Flash'),
-  _AiModel('gemini-3.6-flash-lite',               'Gemini 3.6 Flash Lite (Fast)'),
-  // Gemini 2.5 family
-  _AiModel('gemini-2.5-pro-preview-06-05',        'Gemini 2.5 Pro (Preview)'),
-  _AiModel('gemini-2.5-flash-preview-05-20',      'Gemini 2.5 Flash (Preview)'),
-  _AiModel('gemini-2.5-flash-lite-preview-06-17', 'Gemini 2.5 Flash Lite (Preview)'),
-  // Gemini 2.0
-  _AiModel('gemini-2.0-flash',                    'Gemini 2.0 Flash'),
-  _AiModel('gemini-2.0-flash-exp',                'Gemini 2.0 Flash Exp'),
-  _AiModel('gemini-2.0-flash-thinking-exp',       'Gemini 2.0 Flash Thinking'),
-  // Gemini 1.5 (stable)
-  _AiModel('gemini-1.5-pro',                      'Gemini 1.5 Pro'),
-  _AiModel('gemini-1.5-flash',                    'Gemini 1.5 Flash'),
-  _AiModel('gemini-1.5-flash-8b',                 'Gemini 1.5 Flash 8B (Fastest)'),
+  // Gemini 4 & 3.8 series
+  _AiModel('gemini-4-hydrogen',       'Gemini 4 Hydrogen (Free Tier · Daily Driver)'),
+  _AiModel('gemini-4-neon',           'Gemini 4 Neon (Balanced Enterprise)'),
+  _AiModel('gemini-4-argon',          'Gemini 4 Argon (Fast Frontier Reasoning)'),
+  _AiModel('gemini-4-carbon',         'Gemini 4 Carbon (Heavy Multi-Step Frontier)'),
+  _AiModel('gemini-3.8-pro',          'Gemini 3.8 Pro'),
+  _AiModel('gemini-3.8-flash',        'Gemini 3.8 Flash (Fast Multimodal)'),
+  _AiModel('gemini-3.5-flash-lite',   'Gemini 3.5 Flash Lite (High Volume)'),
 ];
 
 // ─── Groq (Ultra-fast LPU inference) ───────────────────────────────────────────
@@ -168,30 +181,30 @@ const _groqModels = [
   _AiModel('llama-3.1-70b-versatile',            'Llama 3.1 70B Versatile'),
   _AiModel('llama-4-scout-17b-16e-instruct',     'Llama 4 Scout 17B'),
   _AiModel('llama-4-maverick-17b-128e-instruct', 'Llama 4 Maverick 17B'),
+  _AiModel('moonshotai/kimi-k2',                 'Kimi K2 (Moonshot)'),
+  _AiModel('qwen/qwen3-32b',                     'Qwen3 32B'),
+  _AiModel('qwen-qwq-32b',                       'QwQ 32B (Reasoning)'),
+  _AiModel('deepseek-r1-distill-llama-70b',      'DeepSeek R1 Distill 70B'),
+  _AiModel('compound-beta',                      'Compound Beta (Search+LLM)'),
   _AiModel('mixtral-8x7b-32768',                 'Mixtral 8x7B MoE'),
   _AiModel('gemma2-9b-it',                       'Gemma 2 9B IT'),
-  _AiModel('deepseek-r1-distill-llama-70b',      'DeepSeek R1 Distill 70B'),
-  _AiModel('qwen-qwq-32b',                       'QwQ 32B (Reasoning)'),
-  _AiModel('compound-beta',                      'Compound Beta (Search+LLM)'),
   _AiModel('llama-3.3-70b-specdec',              'Llama 3.3 70B SpecDec'),
   _AiModel('llama-3.2-3b-preview',               'Llama 3.2 3B Preview'),
   _AiModel('llama-3.2-1b-preview',               'Llama 3.2 1B Preview (Fastest)'),
 ];
 
-// ─── Hugging Face Inference API (free & serverless) ────────────────────────────
+// ─── Hugging Face Unified Router (router.huggingface.co/v1) ──────────────────
 const _huggingFaceModels = [
-  _AiModel('meta-llama/Llama-3.3-70B-Instruct',          'Llama 3.3 70B (Free)',           isFree: true),
-  _AiModel('meta-llama/Llama-3.1-8B-Instruct',           'Llama 3.1 8B (Free)',            isFree: true),
-  _AiModel('meta-llama/Llama-4-Scout-17B-16E-Instruct',  'Llama 4 Scout 17B (Free)',       isFree: true),
-  _AiModel('mistralai/Mistral-7B-Instruct-v0.3',         'Mistral 7B v0.3 (Free)',         isFree: true),
-  _AiModel('mistralai/Mixtral-8x7B-Instruct-v0.1',       'Mixtral 8x7B (Free)',            isFree: true),
-  _AiModel('Qwen/Qwen2.5-72B-Instruct',                  'Qwen2.5 72B (Free)',             isFree: true),
-  _AiModel('Qwen/Qwen3-30B-A3B',                         'Qwen3 30B MoE (Free)',           isFree: true),
-  _AiModel('deepseek-ai/DeepSeek-R1',                    'DeepSeek R1 (Free)',             isFree: true),
-  _AiModel('google/gemma-3-27b-it',                      'Gemma 3 27B (Free)',             isFree: true),
-  _AiModel('nvidia/Llama-3.1-Nemotron-70B-Instruct-HF',  'Nemotron 70B (Free)',            isFree: true),
-  _AiModel('microsoft/Phi-4',                            'Phi-4 (Free)',                   isFree: true),
-  _AiModel('microsoft/phi-4-mini-instruct',              'Phi-4 Mini (Free)',              isFree: true),
+  _AiModel('deepseek-ai/DeepSeek-V4.1-Flash:fastest',    'DeepSeek V4.1 Flash (Fastest Router)', isFree: true),
+  _AiModel('deepseek-ai/DeepSeek-R1:fastest',            'DeepSeek R1 (Fastest Router)',         isFree: true),
+  _AiModel('meta-llama/Llama-3.3-70B-Instruct:groq',     'Llama 3.3 70B via Groq',               isFree: true),
+  _AiModel('meta-llama/Llama-3.3-70B-Instruct',          'Llama 3.3 70B (Smart Route)',          isFree: true),
+  _AiModel('meta-llama/Llama-3.1-8B-Instruct',           'Llama 3.1 8B (Free)',                  isFree: true),
+  _AiModel('meta-llama/Llama-4-Scout-17B-16E-Instruct',  'Llama 4 Scout 17B (Free)',             isFree: true),
+  _AiModel('Qwen/Qwen3-30B-A3B:fastest',                 'Qwen3 30B MoE (Fastest)',              isFree: true),
+  _AiModel('Qwen/Qwen3-14B',                             'Qwen3 14B (Free)',                     isFree: true),
+  _AiModel('google/gemma-3-27b-it',                      'Gemma 3 27B (Free)',                   isFree: true),
+  _AiModel('microsoft/Phi-4-reasoning',                  'Phi-4 Reasoning (Free)',               isFree: true),
 ];
 
 /// Community Edition BYOK Key Manager with per-provider model dropdown.
@@ -309,7 +322,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
 
     if (mounted) {
       setState(() => _isSaving = false);
-      GlassSnackBar.show(context, '🔑 Keys & Model Preferences Saved!');
+      GlassSnackBar.show(context, 'Keys & Model Preferences Saved!');
     }
   }
 
@@ -339,9 +352,9 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'AI Keys & Model Selection 🤖🔑',
+                      'AI Keys & Model Selection',
                       style: TextStyle(
-                        fontFamily: GoogleFonts.outfit().fontFamily,
+                        fontFamily: GoogleFonts.ubuntu().fontFamily,
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
                         color: VelvetColors.textPrimary(context),
@@ -380,12 +393,12 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             ),
             icon: const Icon(Icons.help_outline_rounded, size: 16),
-            label: const Text('Step-by-Step Guide: How to Get API Keys & GitHub PAT 📖',
+            label: const Text('Step-by-Step Guide: How to Get API Keys & GitHub PAT',
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
             onPressed: () => _showApiKeyGuideModal(context),
           ),
           const SizedBox(height: 18),
-          _buildSectionLabel(context, '🧠 AI Provider Keys & Models'),
+          _buildSectionLabel(context, 'AI Provider Keys & Models'),
           const SizedBox(height: 10),
 
           // 1. OpenRouter — RECOMMENDED (shown first)
@@ -510,7 +523,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 2),
             child: Text(
-              '⚡ Cold-start models may take up to 30s on first call.',
+              'Cold-start models may take up to 30s on first call.',
               style: TextStyle(fontSize: 10, color: VelvetColors.textSecondary(context)),
             ),
           ),
@@ -524,7 +537,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
           ),
 
           const SizedBox(height: 18),
-          _buildSectionLabel(context, '🔗 Integrations & Map'),
+          _buildSectionLabel(context, 'Integrations & Map'),
           const SizedBox(height: 10),
 
           // 5. GitHub PAT
@@ -602,7 +615,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
                           color: Colors.white, strokeWidth: 2))
                   : const Icon(Icons.save_rounded, size: 18),
               label: Text(
-                _isSaving ? 'Saving...' : 'Save All Keys & Models 🖐',
+                _isSaving ?'Saving...' : 'Save All Keys & Models',
                 style: const TextStyle(
                     fontWeight: FontWeight.bold, fontSize: 13),
               ),
@@ -617,7 +630,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
     return Text(
       label,
       style: TextStyle(
-        fontFamily: GoogleFonts.outfit().fontFamily,
+        fontFamily: GoogleFonts.ubuntu().fontFamily,
         fontWeight: FontWeight.w700,
         fontSize: 12.5,
         letterSpacing: 0.3,
@@ -661,7 +674,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
                 style: TextStyle(
                   fontSize: 12,
                   color: VelvetColors.textPrimary(context),
-                  fontFamily: GoogleFonts.outfit().fontFamily,
+                  fontFamily: GoogleFonts.ubuntu().fontFamily,
                 ),
                 hint: Text(label,
                     style: TextStyle(
@@ -853,7 +866,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
                       Text(
                         'API Key & GitHub PAT Setup Guide',
                         style: TextStyle(
-                          fontFamily: GoogleFonts.outfit().fontFamily,
+                          fontFamily: GoogleFonts.ubuntu().fontFamily,
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
                           color: VelvetColors.textPrimary(context),
@@ -920,7 +933,7 @@ class _AiKeysByokCardState extends ConsumerState<AiKeysByokCard> {
                       context,
                       stepNumber: '3',
                       title: 'Groq Cloud (Ultra-Fast)',
-                      badge: '⚡ 500 T/s SPEED',
+                      badge: '500 T/s SPEED',
                       portalUrl: 'https://console.groq.com/keys',
                       keyPrefix: 'gsk_...',
                       color: Colors.deepOrange,

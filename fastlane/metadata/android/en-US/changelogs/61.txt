@@ -1,0 +1,7 @@
+What's New in v1.3.0:
+🌑 Pure OLED Black Dark Mode & warm Cream-Peach Light Mode across Vault, PIN & Settings.
+📱 Redesigned 2×2 Android Home Screen Widget with instant + Capture & crisp stat tiles.
+🎛️ Fresh Settings UI/UX with Command ID workspace palettes & cleaner section layout.
+🔔 Reliable Alerts & TTS Idea Reminders with Exact-Alarm Permission prompt.
+🔐 Fixed RealmeOS / ColorOS PIN & Biometric gray flash with frame-synced FLAG_SECURE.
+✨ Refined Inspired Minds Orbit & Play Store privacy permission hardening.

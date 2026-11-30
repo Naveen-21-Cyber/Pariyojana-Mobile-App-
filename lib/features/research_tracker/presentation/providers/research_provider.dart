@@ -4,7 +4,7 @@ import '../../data/repositories/research_repository_impl.dart';
 import '../../domain/repositories/research_repository.dart';
 
 final researchRepositoryProvider = Provider<ResearchRepository>((ref) {
-  final db = ref.watch(databaseProvider);
+  final db = ref.watch(requiredDatabaseProvider);
   return ResearchRepositoryImpl(db);
 });
 

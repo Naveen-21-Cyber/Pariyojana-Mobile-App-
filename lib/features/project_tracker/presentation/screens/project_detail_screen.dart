@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/router/safe_navigation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
@@ -14,18 +14,20 @@ import '../../../../core/database/database.dart';
 import '../../../../core/theme/velvet_colors.dart';
 import '../../../../shared_widgets/clay_card.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
-import '../../../../shared_widgets/velvet_snack_bar.dart';
 import '../../../../shared_widgets/modular_tech_stack_picker.dart';
 import '../../../../shared_widgets/particle_explosion.dart';
+import '../../../../shared_widgets/app_lottie.dart';
 import '../../../../core/haptics/haptic_service.dart';
 import '../../../research_tracker/presentation/providers/research_provider.dart';
 import '../../../job_tracker/presentation/providers/job_provider.dart';
 import '../providers/project_provider.dart';
 import '../widgets/folder_tree_widget.dart';
 import '../widgets/security_hardening_scanner.dart';
+import '../widgets/ai_project_organizer_sheet.dart';
 import 'package:drift/drift.dart' as drift;
 import '../../../../core/security/auth_service.dart';
 import '../../../../core/profile/user_profile_provider.dart';
+import '../../../engagement/presentation/liquid_glass_container.dart';
 
 class ProjectDetailScreen extends ConsumerStatefulWidget {
   final int projectId;
@@ -41,6 +43,7 @@ class ProjectDetailScreen extends ConsumerStatefulWidget {
 
 class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   final TextEditingController _taskController = TextEditingController();
+  bool _isPopping = false;
 
   @override
   void dispose() {
@@ -53,7 +56,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     if (title.isEmpty) return;
 
     final companion = ProjectTasksCompanion.insert(
-      projectId: widget.projectId,
+      projectId: drift.Value(widget.projectId),
       title: title,
     );
 
@@ -71,6 +74,39 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         Offset(size.width / 2, size.height * 0.45),
         color: VelvetColors.coralPeach,
       );
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(milliseconds: 2200),
+          backgroundColor: const Color(0xFF0A0A0C),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          content: Row(
+            children: [
+              AppLottie.done(size: 38, repeat: false),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Subtask Completed!',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
+                    ),
+                    Text(
+                      '"${task.title}" marked done',
+                      style: const TextStyle(fontSize: 11, color: Colors.white70),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     }
   }
 
@@ -86,14 +122,60 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     await ref.read(hapticServiceProvider).mediumImpact();
 
     if (success && mounted) {
-      showGlassSnackBar(
-        context,
-        message: 'Project milestone updated to $newStatus',
-      );
+      final isDone = newStatus.toUpperCase() == 'DONE' ||
+          newStatus.toUpperCase() == 'RELEASE' ||
+          newStatus.toLowerCase().contains('deploy');
+
+      if (isDone) {
+        await showDialog(
+          context: context,
+          builder: (dialogCtx) => AlertDialog(
+            backgroundColor: VelvetColors.cardSurface(dialogCtx),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppLottie.success(size: 100, repeat: false),
+                const SizedBox(height: 10),
+                Text(
+                  'Milestone Shipped!',
+                  style: TextStyle(
+                    fontFamily: GoogleFonts.ubuntu().fontFamily,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: VelvetColors.textPrimary(dialogCtx),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '"${project.name}" marked as $newStatus.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: VelvetColors.textSecondary(dialogCtx)),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: VelvetColors.coralPeach,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: const Text('Continue', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          ),
+        );
+      } else {
+        showGlassSnackBar(
+          context,
+          message: 'Project milestone updated to $newStatus',
+        );
+      }
     }
   }
 
-  void _showEditPathDialog(Project project) {
+  Future<void> _showEditPathDialog(Project project) async {
     final osController = TextEditingController(text: project.storageOs);
     final driveController = TextEditingController(text: project.storageDrive);
     final pathController = TextEditingController(text: project.storagePath);
@@ -104,7 +186,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
           : '',
     );
 
-    showDialog(
+    try {
+      await showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: VelvetColors.surface(context),
@@ -204,6 +287,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         ],
       ),
     );
+    } finally {
+      osController.dispose();
+      driveController.dispose();
+      pathController.dispose();
+      backupController.dispose();
+      subfoldersController.dispose();
+    }
   }
 
   Future<bool> _showSecondConfirmationDialog(Project project) async {
@@ -294,7 +384,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               context,
               message: 'Project deleted successfully',
             );
-            context.pop(); // Go back to projects list
+            context.safePop(fallback: '/projects'); // Go back to projects list
           } else {
             if (mounted) {
               showGlassErrorSnackBar(
@@ -339,7 +429,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: VelvetColors.iconColor(context)),
-          onPressed: () => context.pop(),
+          onPressed: () => context.safePop(fallback: '/projects'),
         ),
         title: Text(
           'Project Details',
@@ -369,8 +459,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       ),
       body: GestureDetector(
         onVerticalDragUpdate: (details) {
-          if (details.primaryDelta! > 12) {
-            context.pop();
+          if (!_isPopping && (details.primaryDelta ?? 0) > 12) {
+            _isPopping = true;
+            context.safePop(fallback: '/projects');
           }
         },
         child: projectsAsync.when(
@@ -416,7 +507,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                                     'Created: ${DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(project.createdAt)}',
                                     style: TextStyle(
                                       fontSize: 10,
-                                      fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+                                      fontFamily: GoogleFonts.ubuntuMono().fontFamily,
                                       color: VelvetColors.textSecondary(context),
                                     ),
                                   ),
@@ -452,6 +543,15 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                         ],
                       ),
                     ),
+
+                    // ── Liquid Glass Task Completion ──────────────────────
+                    if (totalCount > 0) ...[
+                      const SizedBox(height: 12),
+                      ProjectCompletionLiquid(
+                        completedTasks: completedCount,
+                        totalTasks: totalCount,
+                      ),
+                    ],
 
                     if (project.description != null || project.techStack != null) ...[
                       const SizedBox(height: 16),
@@ -561,9 +661,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'MILESTONE PIPELINE & AUDIT STAGES',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.cocoa, letterSpacing: 1.1),
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: VelvetColors.textSecondary(context), letterSpacing: 1.1),
                           ),
                           const SizedBox(height: 16),
                           ...[
@@ -575,12 +675,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                             'DONE',
                           ].mapIndexed((idx, stageDb) {
                             final stageLabels = [
-                              '💡 Product Backlog',
-                              '📋 Sprint Planning',
-                              '🏃 In Progress',
-                              '🧪 In Review & QA',
-                              '🛡️ Security Audit',
-                              '✅ Done & Deployed',
+                              'Product Backlog',
+                              'Sprint Planning',
+                              'In Progress',
+                              'In Review & QA',
+                              'Security Audit',
+                              'Done & Deployed',
                             ];
                             final stageDescriptions = [
                               'Captured in Product Backlog',
@@ -614,13 +714,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                             final stageDesc = stageDescriptions[idx];
 
                             return InkWell(
-                              onTap: () async {
-                                await HapticFeedback.mediumImpact();
-                                await ref.read(projectRepositoryProvider).updateProject(project.copyWith(status: stageDb));
-                                if (context.mounted) {
-                                  GlassSnackBar.show(context, 'Project moved to $displayStageName! 🚀');
-                                }
-                              },
+                              onTap: () => _updateStatus(project, stageDb),
                               borderRadius: BorderRadius.circular(10),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -661,7 +755,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                                             ),
                                           ),
                                           Text(
-                                            isActive ? '▶ Active Sprint Phase (Tap to set)' : (isDone ? '✔ Completed (Tap to revert)' : '○ Tap to advance to this stage'),
+                                            isActive ?'▶ Active Sprint Phase (Tap to set)' : (isDone ?'Completed (Tap to revert)' : '○ Tap to advance to this stage'),
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: isDone
@@ -693,7 +787,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Set Scrum Stage:',
+                                'Set Project Stage:',
                                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                               ),
                               Container(
@@ -724,12 +818,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                                     dropdownColor: VelvetColors.dropdownFill(context),
                                     borderRadius: BorderRadius.circular(14),
                                     items: [
-                                      DropdownMenuItem(value: 'BACKLOG', child: Text('💡 Product Backlog', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                                      DropdownMenuItem(value: 'SPRINT', child: Text('📋 Sprint Planning', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                                      DropdownMenuItem(value: 'IN_PROGRESS', child: Text('🏃 In Progress', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                                      DropdownMenuItem(value: 'REVIEW', child: Text('🧪 In Review & QA', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                                      DropdownMenuItem(value: 'SECURITY_AUDIT', child: Text('🛡️ Security Audit', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
-                                      DropdownMenuItem(value: 'DONE', child: Text('✅ Done & Deployed', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                                      DropdownMenuItem(value: 'BACKLOG', child: Text('Product Backlog', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                                      DropdownMenuItem(value: 'SPRINT', child: Text('Sprint Planning', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                                      DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Progress', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                                      DropdownMenuItem(value: 'REVIEW', child: Text('In Review & QA', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                                      DropdownMenuItem(value: 'SECURITY_AUDIT', child: Text('Security Audit', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
+                                      DropdownMenuItem(value: 'DONE', child: Text('Done & Deployed', style: TextStyle(fontSize: 12, color: VelvetColors.textPrimary(context), fontWeight: FontWeight.bold))),
                                     ],
                                     onChanged: (newStage) {
                                       if (newStage != null) {
@@ -996,13 +1090,27 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Project Subtasks',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: VelvetColors.textPrimary(context),
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Project Tasks',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: VelvetColors.textPrimary(context),
+                                ),
+                              ),
+                              TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: VelvetColors.mint,
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                ),
+                                icon: const Icon(Icons.auto_awesome_rounded, size: 14),
+                                label: const Text('AI Organizer', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                onPressed: () => AiProjectOrganizerSheet.show(context, targetProject: project),
+                              ),
+                            ],
                           ),
                           const Divider(height: 20, color: VelvetColors.clayTan),
                           
@@ -1096,18 +1204,18 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
 
   Widget _buildBadge(String label, Color color) {
     Color bg = color.withValues(alpha: 0.18);
-    Color fg = VelvetColors.cocoa;
+    Color fg = VelvetColors.textPrimary(context);
 
     final lower = label.toLowerCase();
     if (lower.contains('high') || lower.contains('urgent') || lower.contains('critical')) {
-      bg = const Color(0xFFFFEBEE);
-      fg = const Color(0xFFC62828);
+      bg = const Color(0xFFFFEBEE).withValues(alpha: 0.25);
+      fg = const Color(0xFFEF4444);
     } else if (lower.contains('medium')) {
-      bg = const Color(0xFFFFF3E0);
-      fg = const Color(0xFFE65100);
+      bg = const Color(0xFFFFF3E0).withValues(alpha: 0.25);
+      fg = const Color(0xFFF59E0B);
     } else if (lower.contains('low')) {
-      bg = const Color(0xFFE8F5E9);
-      fg = const Color(0xFF2E7D32);
+      bg = const Color(0xFFE8F5E9).withValues(alpha: 0.25);
+      fg = const Color(0xFF10B981);
     }
 
     return Container(
@@ -1197,7 +1305,11 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
     _descriptionController = TextEditingController(text: widget.project.description ?? '');
     _repoUrlController = TextEditingController(text: widget.project.repoUrl ?? '');
     _notesController = TextEditingController(text: widget.project.notes ?? '');
-    _priority = widget.project.priority;
+    const validPriorities = ['Low', 'Medium', 'High', 'Critical'];
+    _priority = validPriorities.firstWhere(
+      (p) => p.toLowerCase() == widget.project.priority.toLowerCase(),
+      orElse: () => 'Medium',
+    );
     _selectedTechStack = widget.project.techStack != null && widget.project.techStack!.isNotEmpty
         ? widget.project.techStack!.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
         : [];
@@ -1245,7 +1357,7 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
       if (overlay != null && overlay.mounted) {
         VelvetSnackBar.showSuccess(
           overlay.context,
-          'Project updated successfully ✓',
+          'Project updated successfully',
         );
       }
     }
@@ -1383,7 +1495,7 @@ class _EditProjectSheetState extends ConsumerState<_EditProjectSheet> {
                   initialValue: _priority,
                   dropdownColor: isDark ? const Color(0xFF27221F) : VelvetColors.cream,
                   decoration: _buildInputDecoration(context, 'Priority'),
-                  items: ['Low', 'Medium', 'High'].map((p) {
+                  items: ['Low', 'Medium', 'High', 'Critical'].map((p) {
                     return DropdownMenuItem(
                       value: p,
                       child: Text(p, style: TextStyle(color: textColor)),
@@ -1717,7 +1829,7 @@ class _GitHubSyncCardState extends ConsumerState<_GitHubSyncCard> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Repository created successfully on GitHub! 🚀')),
+          const SnackBar(content: Text('Repository created successfully on GitHub!')),
         );
       }
 
@@ -1892,9 +2004,9 @@ class _GitHubSyncCardState extends ConsumerState<_GitHubSyncCard> {
             children: [
               _buildStatPill('STARS ⭐', '$_stars'),
               const SizedBox(width: 8),
-              _buildStatPill('ISSUES 🐛', '$_issues'),
+              _buildStatPill('ISSUES', '$_issues'),
               const SizedBox(width: 8),
-              _buildStatPill('BRANCHES 🌿', '${_branches.length}'),
+              _buildStatPill('BRANCHES', '${_branches.length}'),
             ],
           ),
           const SizedBox(height: 16),
@@ -1923,7 +2035,7 @@ class _GitHubSyncCardState extends ConsumerState<_GitHubSyncCard> {
                 const SizedBox(width: 8),
                 Text(
                   cleanDate,
-                  style: TextStyle(fontSize: 11, color: VelvetColors.textSecondary(context), fontFamily: GoogleFonts.jetBrainsMono().fontFamily),
+                  style: TextStyle(fontSize: 11, color: VelvetColors.textSecondary(context), fontFamily: GoogleFonts.ubuntuMono().fontFamily),
                 ),
               ],
             ),

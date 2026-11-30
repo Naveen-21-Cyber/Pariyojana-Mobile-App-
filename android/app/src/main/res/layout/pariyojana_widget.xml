@@ -1,109 +1,210 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  pariyojana_widget.xml — 2x2 home-screen widget (v4 — spacious 2x2 grid)
+  Header: PARIYOJANA + compact "+ Capture" pill
+  Body: 2x2 stat tiles with large 22sp counters & 11sp labels
+  RemoteViews-safe: LinearLayout + TextView only.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:padding="10dp"
     android:background="@drawable/widget_background"
     android:gravity="center_horizontal">
 
-    <!-- App Label -->
-    <TextView
-        android:id="@+id/widget_app_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="पariyojana"
-        android:textColor="#FFFFFFFF"
-        android:textSize="11sp"
-        android:fontFamily="sans-serif-medium"
-        android:letterSpacing="0.08"
-        android:alpha="0.7" />
-
-    <!-- Divider -->
-    <View
+    <!-- Header: brand label + compact + Capture pill -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
-        android:background="#33FFFFFF" />
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="2dp">
 
-    <!-- Row: Ideas + Projects -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="PARIYOJANA"
+            android:textColor="#CCFFFFFF"
+            android:textSize="9.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:letterSpacing="0.1"
+            android:includeFontPadding="false"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_quick_capture_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="+ Capture"
+            android:textColor="#FFFFB74D"
+            android:textSize="9.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            android:background="@drawable/widget_capture_btn_bg"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <!-- Top row: Ideas | Projects -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:layout_marginTop="7dp"
         android:orientation="horizontal"
         android:gravity="center">
 
-        <!-- Ideas block -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/widget_cell_bg"
             android:orientation="vertical"
             android:gravity="center"
-            android:padding="6dp">
+            android:padding="4dp">
 
             <TextView
                 android:id="@+id/widget_idea_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="—"
-                android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
+                android:text="0"
+                android:textColor="#FFFFB74D"
+                android:textSize="22sp"
                 android:fontFamily="sans-serif-medium"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="💡 Ideas"
+                android:layout_marginTop="2dp"
+                android:text="Ideas"
                 android:textColor="#CCFFFFFF"
-                android:textSize="10sp" />
+                android:textSize="10.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
         </LinearLayout>
 
-        <!-- Divider vertical -->
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="#33FFFFFF" />
-
-        <!-- Projects block -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_cell_bg"
             android:orientation="vertical"
             android:gravity="center"
-            android:padding="6dp">
+            android:padding="4dp">
 
             <TextView
                 android:id="@+id/widget_project_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="—"
-                android:textColor="#FFFFFFFF"
-                android:textSize="28sp"
+                android:text="0"
+                android:textColor="#FF4ADE80"
+                android:textSize="22sp"
                 android:fontFamily="sans-serif-medium"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📋 Projects"
+                android:layout_marginTop="2dp"
+                android:text="Projects"
                 android:textColor="#CCFFFFFF"
-                android:textSize="10sp" />
+                android:textSize="10.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Tap to open -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <!-- Bottom row: Papers | Jobs -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginTop="6dp"
-        android:text="Tap to open Pariyojana →"
-        android:textColor="#88FFFFFF"
-        android:textSize="9sp" />
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/widget_cell_bg"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/widget_paper_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFA5B4FC"
+                android:textSize="22sp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Papers"
+                android:textColor="#CCFFFFFF"
+                android:textSize="10.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_cell_bg"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/widget_job_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#FFFF8F59"
+                android:textSize="22sp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Jobs"
+                android:textColor="#CCFFFFFF"
+                android:textSize="10.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
 
 </LinearLayout>

@@ -112,7 +112,7 @@ const Map<String, Map<String, String>> _offlineDictionary = {
     'About Developer': 'डेवलपर के बारे में',
     'User Profile': 'यूज़र प्रोफाइल',
   },
-  'zh-tw': {
+  'zh-cn': {
     'Settings': '設定',
     'Projects': '專案項目',
     'Idea Vault': '靈感寶庫',

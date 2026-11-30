@@ -67,6 +67,7 @@ class SecureStorageService {
   static const _pinSaltName = 'velvet_pin_salt';
   static const _pinLengthName = 'velvet_pin_length';
   static const _biometricsEnabledName = 'velvet_biometrics_enabled';
+  static const _settingsBiometricsEnabledName = 'velvet_settings_biometric_gate_enabled';
   static const _notifyIdeaVaultName = 'velvet_notify_idea_vault';
   static const _notifyProjectStaleName = 'velvet_notify_project_stale';
   static const _notifyResearchPaperName = 'velvet_notify_research_paper';
@@ -98,27 +99,23 @@ class SecureStorageService {
   static const _profileGithubUrlKey = 'pariyojana_profile_github_url';
   static const _profileAvatarUrlKey = 'pariyojana_profile_avatar_url';
   static const _profileBannerIndexKey = 'pariyojana_profile_banner_index';
+  static const _profilePaletteIndexKey = 'pariyojana_profile_palette_index';
+  static const _profileTag1Key = 'pariyojana_profile_tag1';
+  static const _profileTag2Key = 'pariyojana_profile_tag2';
+  static const _profileTwitterUrlKey = 'pariyojana_profile_twitter_url';
+  static const _profileLinkedinUrlKey = 'pariyojana_profile_linkedin_url';
+  static const _profileDiscordUrlKey = 'pariyojana_profile_discord_url';
+  static const _pkiPublicKeyPemKey = 'pariyojana_pki_public_key_pem';
+  static const _pkiPrivateKeyPemKey = 'pariyojana_pki_private_key_pem';
+  static const _pinFailedAttemptsKey = 'velvet_pin_failed_attempts';
+  static const _pinLockoutUntilMsKey = 'velvet_pin_lockout_until_ms';
 
   Future<String?> _safeRead(String key) async {
     try {
       return await _storage.read(key: key);
-    } on PlatformException catch (e) {
-      // Only wipe on confirmed Keystore decryption failure (hardware corruption).
-      // Transient errors (lock, timeout) must NOT destroy the user's DB key.
-      final code = e.code.toLowerCase();
-      final isHardwareFailure = code.contains('badpadding') ||
-          code.contains('keystore') ||
-          code.contains('keymasterexception') ||
-          code.contains('invalidkeyexception') ||
-          code.contains('storageexception');
-      if (isHardwareFailure) {
-        try {
-          await _storage.deleteAll();
-        } catch (_) {}
-      }
-      return null;
     } catch (_) {
-      // For all other non-platform errors, just return null — do NOT wipe.
+      // Never call deleteAll() on a transient read error — wiping the Keystore
+      // destroys the SQLCipher DB encryption key permanently.
       return null;
     }
   }
@@ -127,14 +124,11 @@ class SecureStorageService {
     try {
       await _storage.write(key: key, value: value);
     } on PlatformException catch (e) {
-      // Only retry-with-wipe on confirmed hardware Keystore corruption.
       final code = e.code.toLowerCase();
-      final isHardwareFailure = code.contains('keystore') ||
-          code.contains('keymasterexception') ||
-          code.contains('storageexception');
-      if (isHardwareFailure) {
+      if (code.contains('badpadding') || code.contains('invalidkeyexception')) {
         try {
-          await _storage.deleteAll();
+          // Delete ONLY the single corrupted entry and retry write; preserve DB key.
+          await _storage.delete(key: key);
           await _storage.write(key: key, value: value);
         } catch (_) {}
       }
@@ -189,6 +183,28 @@ class SecureStorageService {
     return int.tryParse(val ?? '') ?? 6;
   }
 
+  Future<int> getPinFailedAttempts() async {
+    final val = await _safeRead(_pinFailedAttemptsKey);
+    return int.tryParse(val ?? '') ?? 0;
+  }
+
+  Future<void> savePinFailedAttempts(int count) async {
+    await _safeWrite(_pinFailedAttemptsKey, count.toString());
+  }
+
+  Future<int?> getPinLockoutUntilMs() async {
+    final val = await _safeRead(_pinLockoutUntilMsKey);
+    return val != null ? int.tryParse(val) : null;
+  }
+
+  Future<void> savePinLockoutUntilMs(int? epochMs) async {
+    if (epochMs == null) {
+      await _safeDelete(_pinLockoutUntilMsKey);
+    } else {
+      await _safeWrite(_pinLockoutUntilMsKey, epochMs.toString());
+    }
+  }
+
   Future<bool> hasPin() async {
     final hash = await getPinHash();
     if (hash != null) return true;
@@ -234,6 +250,15 @@ class SecureStorageService {
 
   Future<bool> isBiometricsEnabled() async {
     final val = await _safeRead(_biometricsEnabledName);
+    return val == 'true';
+  }
+
+  Future<void> setSettingsBiometricsEnabled(bool enabled) async {
+    await _safeWrite(_settingsBiometricsEnabledName, enabled.toString());
+  }
+
+  Future<bool> isSettingsBiometricsEnabled() async {
+    final val = await _safeRead(_settingsBiometricsEnabledName);
     return val == 'true';
   }
 
@@ -373,6 +398,30 @@ class SecureStorageService {
 
   // ── User Profile ────────────────────────────────────────────────────────────
 
+  Future<void> saveSecret(String key, String value) async {
+    await _safeWrite(key, value);
+  }
+
+  Future<String?> getSecret(String key) async {
+    return _safeRead(key);
+  }
+
+  Future<void> savePkiPublicKeyPem(String pem) async {
+    await _safeWrite(_pkiPublicKeyPemKey, pem);
+  }
+
+  Future<String?> getPkiPublicKeyPem() async {
+    return _safeRead(_pkiPublicKeyPemKey);
+  }
+
+  Future<void> savePkiPrivateKeyPem(String pem) async {
+    await _safeWrite(_pkiPrivateKeyPemKey, pem);
+  }
+
+  Future<String?> getPkiPrivateKeyPem() async {
+    return _safeRead(_pkiPrivateKeyPemKey);
+  }
+
   Future<void> saveUserProfile({
     required String fullName,
     required String title,
@@ -380,6 +429,12 @@ class SecureStorageService {
     required String githubUrl,
     String? avatarUrl,
     int? bannerIndex,
+    int? paletteIndex,
+    String? tag1,
+    String? tag2,
+    String? twitterUrl,
+    String? linkedinUrl,
+    String? discordUrl,
   }) async {
     await _safeWrite(_profileFullNameKey, fullName);
     await _safeWrite(_profileTitleKey, title);
@@ -390,6 +445,24 @@ class SecureStorageService {
     }
     if (bannerIndex != null) {
       await _safeWrite(_profileBannerIndexKey, bannerIndex.toString());
+    }
+    if (paletteIndex != null) {
+      await _safeWrite(_profilePaletteIndexKey, paletteIndex.toString());
+    }
+    if (tag1 != null) {
+      await _safeWrite(_profileTag1Key, tag1);
+    }
+    if (tag2 != null) {
+      await _safeWrite(_profileTag2Key, tag2);
+    }
+    if (twitterUrl != null) {
+      await _safeWrite(_profileTwitterUrlKey, twitterUrl);
+    }
+    if (linkedinUrl != null) {
+      await _safeWrite(_profileLinkedinUrlKey, linkedinUrl);
+    }
+    if (discordUrl != null) {
+      await _safeWrite(_profileDiscordUrlKey, discordUrl);
     }
   }
 
@@ -413,6 +486,12 @@ class SecureStorageService {
       'githubUrl': await _safeRead(_profileGithubUrlKey) ?? '',
       'avatarUrl': await _safeRead(_profileAvatarUrlKey) ?? '',
       'bannerIndex': await _safeRead(_profileBannerIndexKey) ?? '0',
+      'paletteIndex': await _safeRead(_profilePaletteIndexKey) ?? '0',
+      'tag1': await _safeRead(_profileTag1Key) ?? '',
+      'tag2': await _safeRead(_profileTag2Key) ?? '',
+      'twitterUrl': await _safeRead(_profileTwitterUrlKey) ?? '',
+      'linkedinUrl': await _safeRead(_profileLinkedinUrlKey) ?? '',
+      'discordUrl': await _safeRead(_profileDiscordUrlKey) ?? '',
     };
   }
 
@@ -423,6 +502,12 @@ class SecureStorageService {
     await _safeDelete(_profileGithubUrlKey);
     await _safeDelete(_profileAvatarUrlKey);
     await _safeDelete(_profileBannerIndexKey);
+    await _safeDelete(_profilePaletteIndexKey);
+    await _safeDelete(_profileTag1Key);
+    await _safeDelete(_profileTag2Key);
+    await _safeDelete(_profileTwitterUrlKey);
+    await _safeDelete(_profileLinkedinUrlKey);
+    await _safeDelete(_profileDiscordUrlKey);
   }
 
   // ── Per-Provider AI Keys ────────────────────────────────────────────────────

@@ -1,21 +1,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk tools:overrideLibrary="com.nothing.thirdparty"/>
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <!-- Nothing Phone Glyph Interface SDK permission -->
+    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Required for in-app OTA APK installation on Android 8+ (API 26+) -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <!-- Required for exact alarm scheduling on Android 12+ (API 31+) -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- USE_EXACT_ALARM intentionally omitted: restricted by Google Play to alarm-clock/calendar apps -->
 
-    <!-- Explicitly declare all hardware features as OPTIONAL so Fire Tablets are 100% supported -->
+    <!-- Declare all hardware features as OPTIONAL for broad Android device compatibility -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
@@ -27,7 +28,7 @@
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false"/>
     <uses-feature android:name="android.hardware.screen.landscape" android:required="false"/>
 
-    <!-- Explicitly declare support for all screen sizes (phones, small tablets, large Fire tablets) -->
+    <!-- Declare support for all screen sizes for broad device compatibility -->
     <supports-screens
         android:smallScreens="true"
         android:normalScreens="true"
@@ -36,20 +37,28 @@
         android:anyDensity="true"
         android:resizeable="true"/>
 
-    <!-- Explicitly remove Google Advertising ID and legacy external storage permissions for privacy compliance -->
+    <!-- Explicitly remove Google Advertising ID, legacy external storage, and transitive location permissions for privacy compliance & device compatibility -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.network" android:required="false"/>
+    <!-- Block REQUEST_INSTALL_PACKAGES from any transitive dependency AARs — not needed for Play Store distribution -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove"/>
 
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
         </intent>
+        <!-- Required for Nothing Glyph SDK to bind to Nothing OS Glyph Service on Android 11+ -->
+        <package android:name="com.nothing.thirdparty" />
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="http" />
+            <action android:name="com.nothing.thirdparty.bind_glyphservice" />
         </intent>
     </queries>
 
@@ -60,7 +69,17 @@
         android:largeHeap="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:networkSecurityConfig="@xml/network_security_config">
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:enableOnBackInvokedCallback="true">
+
+        <!-- High Refresh Rate & High Aspect Ratio Declarations for OEM Compositors (MIUI, ASUS ROG, OnePlus) -->
+        <meta-data android:name="android.max_aspect" android:value="2.5" />
+
+        <!-- Nothing Phone Glyph SDK key.
+             "test" is the correct permanent value for all community/third-party apps.
+             Nothing does not require registration or a production key for Glyph integration. -->
+        <meta-data android:name="NothingKey" android:value="test" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -69,7 +88,8 @@
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:filterTouchesWhenObscured="true">
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user
                  while the Flutter UI initializes. After that, this theme continues
@@ -82,8 +102,148 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="FLUTTER_NOTIFICATION_CLICK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- Deep-link action: pariyojana:// (quickcapture, streak, projects) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pariyojana" android:host="quickcapture" />
+                <data android:scheme="pariyojana" android:host="streak" />
+                <data android:scheme="pariyojana" android:host="projects" />
+            </intent-filter>
+            <!-- NOTE: pariyojana://oauth is handled exclusively by CallbackActivity below.
+                 Do NOT add it here — dual registration causes Android to prompt an
+                 activity chooser and breaks the flutter_web_auth_2 OAuth redirect. -->
         </activity>
+
+        <!-- flutter_web_auth_2: intercepts pariyojana://oauth/callback from Chrome Custom Tabs -->
+        <activity
+            android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+            android:exported="true">
+            <intent-filter android:label="flutter_web_auth_2">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pariyojana" android:host="oauth" />
+            </intent-filter>
+        </activity>
+
+        <!-- Dynamic Launcher App Icon Aliases (Signal-like icon switcher) -->
+        <activity-alias
+            android:name=".MainActivityPen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_pen"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityJournal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_journal"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityCurl"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_curl"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityCat"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_cat"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_notes"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityCosmic"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_cosmic"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityTwilight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_twilight"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- GTA Vibe (9th icon) — hot-pink neon 'P' on dark background -->
+        <activity-alias
+            android:name=".MainActivityGta"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_gta"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Blinky Companion (10th icon) -->
+        <activity-alias
+            android:name=".MainActivityBlinky"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_logo_blinky"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- Local Notifications Receivers -->
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" android:exported="false" />
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false" />
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="false">
             <intent-filter>
@@ -93,6 +253,7 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <receiver android:name=".IdeaTtsReminderReceiver" android:exported="false" />
 
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -100,7 +261,7 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- Pariyojana Home Screen Widget -->
+        <!-- Pariyojana Home Screen Widget (2x2 — Ideas / Projects / Papers / Jobs) -->
         <receiver
             android:name=".PariyojanaWidget"
             android:exported="true">
@@ -111,6 +272,30 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pariyojana_widget_info" />
         </receiver>
+
+        <!-- Pariyojana Command Strip Widget (4x1 — compact horizontal view) -->
+        <receiver
+            android:name=".PariyojanaWidgetStrip"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pariyojana_widget_strip_info" />
+        </receiver>
+
+        <!-- Quick Settings Tile: "Quick Capture" (Android 7+ / API 24+) -->
+        <service
+            android:name=".PariyojanaQuickCaptureTile"
+            android:label="Quick Capture"
+            android:icon="@mipmap/ic_launcher"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
     </application>
     <!-- Required to query activities that can process text, see:

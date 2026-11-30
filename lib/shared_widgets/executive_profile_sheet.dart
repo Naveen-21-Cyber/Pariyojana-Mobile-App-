@@ -10,8 +10,8 @@ import '../features/settings/presentation/pdf_report_exporter.dart';
 import '../shared_widgets/executive_user_avatar.dart';
 import '../shared_widgets/clay_card.dart';
 import '../shared_widgets/glass_snackbar.dart';
-import '../core/sounds/sound_service.dart';
-import '../features/focus_shield/presentation/focus_shield_overlay.dart';
+import '../shared_widgets/app_lottie.dart';
+
 
 /// Ultra-Luxurious Executive Profile Cockpit Sheet Modal
 class ExecutiveProfileSheet {
@@ -25,6 +25,8 @@ class ExecutiveProfileSheet {
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final statsAsync = ref.watch(dbStatsProvider);
         final profile = ref.watch(userProfileProvider);
+        final paletteIdx = profile.paletteIndex.clamp(0, kProfilePaletteGradients.length - 1);
+        final cardGradient = kProfilePaletteGradients[paletteIdx];
 
         return DraggableScrollableSheet(
           initialChildSize: 0.78,
@@ -78,9 +80,9 @@ class ExecutiveProfileSheet {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'EXECUTIVE PROFILE & COCKPIT',
+                            'PROFILE & PERSONAL HUB',
                             style: TextStyle(
-                              fontFamily: GoogleFonts.outfit().fontFamily,
+                              fontFamily: GoogleFonts.ubuntu().fontFamily,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.6,
@@ -99,7 +101,7 @@ class ExecutiveProfileSheet {
                   ),
                   const SizedBox(height: 14),
 
-                  // Hero Profile Card
+                  // Hero Profile Card - Themed with User Palette
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -108,20 +110,22 @@ class ExecutiveProfileSheet {
                         end: Alignment.bottomRight,
                         colors: isDark
                             ? [
-                                const Color(0xFF221A1A),
-                                const Color(0xFF181313),
+                                cardGradient.first.withValues(alpha: 0.22),
+                                const Color(0xFF131823),
+                                const Color(0xFF0F172A),
                               ]
                             : [
+                                cardGradient.first.withValues(alpha: 0.15),
                                 const Color(0xFFFFF7F2),
                                 const Color(0xFFFFEDE4),
                               ],
                       ),
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: VelvetColors.coralPeach.withValues(alpha: 0.35), width: 1.2),
+                      border: Border.all(color: cardGradient.first.withValues(alpha: isDark ? 0.65 : 0.45), width: 1.5),
                       boxShadow: [
                         BoxShadow(
-                          color: VelvetColors.coralPeach.withValues(alpha: 0.15),
-                          blurRadius: 16,
+                          color: cardGradient.first.withValues(alpha: isDark ? 0.35 : 0.20),
+                          blurRadius: 20,
                           spreadRadius: 2,
                         ),
                       ],
@@ -161,7 +165,7 @@ class ExecutiveProfileSheet {
                                   Text(
                                     profile.displayName,
                                     style: TextStyle(
-                                      fontFamily: GoogleFonts.outfit().fontFamily,
+                                      fontFamily: GoogleFonts.ubuntu().fontFamily,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w900,
                                       color: VelvetColors.textPrimary(context),
@@ -170,7 +174,7 @@ class ExecutiveProfileSheet {
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    profile.title.isNotEmpty ? profile.title : 'Tech Innovator & Project Builder',
+                                    profile.title.isNotEmpty ? profile.title : 'Tech Creator & Project Builder',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -180,24 +184,63 @@ class ExecutiveProfileSheet {
                                     maxLines: 2,
                                   ),
                                   const SizedBox(height: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                                    decoration: BoxDecoration(
-                                      color: VelvetColors.mint.withValues(alpha: 0.20),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: VelvetColors.mint.withValues(alpha: 0.5)),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.verified_user_rounded, color: VelvetColors.mint, size: 11),
-                                        SizedBox(width: 4),
-                                        Text(
-                                          'ZERO-TRUST ENCLAVE VERIFIED',
-                                          style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: VelvetColors.mint, letterSpacing: 0.5),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                        decoration: BoxDecoration(
+                                          color: VelvetColors.mint.withValues(alpha: 0.20),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: VelvetColors.mint.withValues(alpha: 0.5)),
                                         ),
-                                      ],
-                                    ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.verified_user_rounded, color: VelvetColors.mint, size: 11),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'ENCRYPTED ON-DEVICE',
+                                              style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: VelvetColors.mint, letterSpacing: 0.5),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                                        decoration: BoxDecoration(
+                                          gradient: const LinearGradient(
+                                             colors: [Color(0xFF854D0E), Color(0xFFB45309), Color(0xFF78350F)],
+                                           ),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: const Color(0xFFFDE047), width: 1.2),
+                                           boxShadow: [
+                                             BoxShadow(
+                                               color: const Color(0xFFEAB308).withValues(alpha: 0.35),
+                                               blurRadius: 6,
+                                               spreadRadius: 1,
+                                             ),
+                                           ],
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            AppLottie.medalBadge(size: 18, repeat: true),
+                                            const SizedBox(width: 4),
+                                            const Text(
+                                              'FOUNDING PIONEER',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w900,
+                                                color: Color(0xFFFFFBEB),
+                                                letterSpacing: 0.6,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -224,16 +267,19 @@ class ExecutiveProfileSheet {
                                 onPressed: () async {
                                   await HapticFeedback.mediumImpact();
                                   if (context.mounted) {
-                                    GlassSnackBar.show(context, 'Syncing Google Account Photo... 🌐');
+                                    GlassSnackBar.show(context, 'Syncing Google Account Photo...');
                                   }
-                                  final photo = await ref.read(userProfileProvider.notifier).syncGooglePhoto();
-                                  if (photo != null && context.mounted) {
-                                    GlassSnackBar.show(context, 'Google Photo linked successfully! 📷✨');
+                                  final result = await ref.read(userProfileProvider.notifier).syncGooglePhotoDetailed();
+                                  if (!context.mounted) return;
+                                  if (result.success && result.photoUrl != null) {
+                                    GlassSnackBar.show(context, 'Google Photo linked successfully!');
+                                  } else if (result.errorMessage != null) {
+                                    GlassSnackBar.show(context, result.errorMessage!);
                                   }
                                 },
                                 icon: const Icon(Icons.account_circle_outlined, size: 15, color: VelvetColors.coralPeach),
                                 label: const Text(
-                                  'Sync Google Photo 🌐',
+                                  'Sync Google Photo',
                                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -257,7 +303,7 @@ class ExecutiveProfileSheet {
                                 },
                                 icon: const Icon(Icons.edit_outlined, size: 15, color: VelvetColors.periwinkle),
                                 label: const Text(
-                                  'Edit Profile ⚙️',
+                                  'Edit Profile',
                                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -270,6 +316,24 @@ class ExecutiveProfileSheet {
                   const SizedBox(height: 16),
 
                   // Real-Time Workspace Metric Counters
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.insights_rounded, size: 13, color: VelvetColors.periwinkle),
+                        const SizedBox(width: 6),
+                        Text(
+                          'WORKSPACE METRICS',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.0,
+                            color: VelvetColors.textSecondary(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   statsAsync.when(
                     data: (stats) => Row(
                       children: [
@@ -307,7 +371,7 @@ class ExecutiveProfileSheet {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Executive Launchers & Diagnostics 🚀',
+                          'Quick Launch',
                           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, color: VelvetColors.textPrimary(context)),
                         ),
                         const SizedBox(height: 8),
@@ -317,33 +381,13 @@ class ExecutiveProfileSheet {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: VelvetColors.periwinkle.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(Icons.hub_outlined, color: VelvetColors.periwinkle, size: 20),
-                          ),
-                          title: const Text('AI Command Center 🛰️', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                          subtitle: const Text('Graph relationship visualizer & DB vacuum optimizer', style: TextStyle(fontSize: 10)),
-                          trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-                          onTap: () {
-                            Navigator.pop(sheetCtx);
-                            context.push('/command_center');
-                          },
-                        ),
-                        const Divider(height: 1),
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
                               color: VelvetColors.coralPeach.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.bolt_rounded, color: VelvetColors.coralPeach, size: 20),
+                            child: const Icon(Icons.smart_toy_rounded, color: VelvetColors.coralPeach, size: 20),
                           ),
-                          title: const Text('Mitnick AI Cybersecurity Terminal ⚡', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                          subtitle: const Text('Multi-persona auditor (Mitnick, Newton, Jobs)', style: TextStyle(fontSize: 10)),
+                          title: const Text('Mitnick AI', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                          subtitle: const Text('Multi-persona AI (Mitnick, Newton, Jobs)', style: TextStyle(fontSize: 10)),
                           trailing: const Icon(Icons.chevron_right_rounded, size: 20),
                           onTap: () {
                             Navigator.pop(sheetCtx);
@@ -357,37 +401,17 @@ class ExecutiveProfileSheet {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: VelvetColors.mint.withValues(alpha: 0.15),
+                              color: VelvetColors.periwinkle.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.analytics_outlined, color: VelvetColors.mint, size: 20),
+                            child: const Icon(Icons.bubble_chart_outlined, color: VelvetColors.periwinkle, size: 20),
                           ),
-                          title: const Text('Analytics & Heatmap 📊', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                          subtitle: const Text('Velocity metrics & 360° radar competency', style: TextStyle(fontSize: 10)),
+                          title: const Text('Graph Map', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+                          subtitle: const Text('Visual workspace node relationship map', style: TextStyle(fontSize: 10)),
                           trailing: const Icon(Icons.chevron_right_rounded, size: 20),
                           onTap: () {
                             Navigator.pop(sheetCtx);
-                            context.push('/analytics');
-                          },
-                        ),
-                        const Divider(height: 1),
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: VelvetColors.coralPeach.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(Icons.shield_rounded, color: VelvetColors.coralPeach, size: 20),
-                          ),
-                          title: const Text('Focus Shield 🛡️', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                          subtitle: const Text('Distraction-free Gita screensaver mode', style: TextStyle(fontSize: 10)),
-                          trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-                          onTap: () {
-                            Navigator.pop(sheetCtx);
-                            FocusShieldLauncher.show(context);
+                            context.push('/command_center');
                           },
                         ),
                       ],
@@ -406,7 +430,7 @@ class ExecutiveProfileSheet {
                     ),
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
                     label: const Text(
-                      'Export Executive Portfolio PDF 📄',
+                      'Export Portfolio Summary PDF',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                     ),
                     onPressed: () {
@@ -414,35 +438,7 @@ class ExecutiveProfileSheet {
                       PdfReportExporter.exportExecutiveReport(context, ref);
                     },
                   ),
-                  const SizedBox(height: 10),
 
-                  // Signature Audio Voice Boot Sound Button
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: VelvetColors.cardSurface(context),
-                      foregroundColor: VelvetColors.textPrimary(context),
-                      minimumSize: const Size.fromHeight(42),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: VelvetColors.border(context)),
-                      ),
-                      elevation: 0,
-                    ),
-                    icon: const Icon(Icons.volume_up_rounded, size: 18, color: VelvetColors.coralPeach),
-                    label: const Text(
-                      'Play Pariyojana Voice Sound 🎙️',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                    ),
-                    onPressed: () {
-                      final soundEnabled = ref.read(masterSoundEnabledProvider);
-                      if (!soundEnabled) {
-                        GlassSnackBar.show(context, '🔊 App Audio is MUTED in Settings!');
-                        return;
-                      }
-                      ref.read(soundServiceProvider).playPariyojanaBootSound();
-                      GlassSnackBar.show(context, '🔊 Playing Pariyojana Voice Sound...');
-                    },
-                  ),
                 ],
               ),
             );
@@ -480,7 +476,7 @@ class ExecutiveProfileSheet {
               Text(
                 count.toString(),
                 style: TextStyle(
-                  fontFamily: GoogleFonts.outfit().fontFamily,
+                  fontFamily: GoogleFonts.ubuntu().fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                   color: VelvetColors.textPrimary(context),

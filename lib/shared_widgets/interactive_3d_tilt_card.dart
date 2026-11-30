@@ -3,6 +3,8 @@ import 'package:vector_math/vector_math_64.dart' as vmath;
 import 'package:vibration/vibration.dart';
 import '../core/theme/velvet_colors.dart';
 
+/// 3D perspective tilt card with bounded layout constraints and TalkBack/Semantics
+/// safety guards to prevent non-finite bounding rect assertions on Android 13/Realme devices.
 class Interactive3DTiltCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -24,18 +26,26 @@ class _Interactive3DTiltCardState extends State<Interactive3DTiltCard> {
   bool _isHovered = false;
 
   void _onPointerMove(PointerMoveEvent event, Size size) {
-    final dx = (event.localPosition.dx - size.width / 2) / (size.width / 2);
-    final dy = (event.localPosition.dy - size.height / 2) / (size.height / 2);
+    if (!size.width.isFinite || size.width <= 0 || !size.height.isFinite || size.height <= 0) {
+      return;
+    }
+    final halfW = size.width / 2;
+    final halfH = size.height / 2;
+    final dx = ((event.localPosition.dx - halfW) / halfW).clamp(-1.0, 1.0);
+    final dy = ((event.localPosition.dy - halfH) / halfH).clamp(-1.0, 1.0);
+
+    if (!dx.isFinite || !dy.isFinite) return;
 
     setState(() {
-      _rotateX = -dy * 0.28; // Increased tilt to 0.28 radians for maximum visibility
-      _rotateY = dx * 0.28;
-      _scale = 0.96;
+      _rotateX = -dy * 0.18; // Subdued, finite tilt to avoid non-finite projective bounds
+      _rotateY = dx * 0.18;
+      _scale = 0.98;
       _isHovered = true;
     });
   }
 
   void _onPointerReset() {
+    if (!_isHovered && _rotateX == 0.0 && _rotateY == 0.0 && _scale == 1.0) return;
     setState(() {
       _rotateX = 0.0;
       _rotateY = 0.0;
@@ -48,12 +58,29 @@ class _Interactive3DTiltCardState extends State<Interactive3DTiltCard> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, constraints.maxHeight);
+        final safeWidth = constraints.maxWidth.isFinite && constraints.maxWidth > 0
+            ? constraints.maxWidth
+            : 300.0;
+        final safeHeight = constraints.maxHeight.isFinite && constraints.maxHeight > 0
+            ? constraints.maxHeight
+            : 220.0;
+        final size = Size(safeWidth, safeHeight);
+
+        Matrix4 transformMatrix;
+        if (_isHovered && (_rotateX != 0.0 || _rotateY != 0.0 || _scale != 1.0)) {
+          transformMatrix = Matrix4.identity()
+            ..setEntry(3, 2, 0.0008) // Subtle perspective depth
+            ..rotateX(_rotateX)
+            ..rotateY(_rotateY)
+            ..scaleByVector3(vmath.Vector3(_scale, _scale, 1.0));
+        } else {
+          transformMatrix = Matrix4.identity();
+        }
 
         return Listener(
           onPointerDown: (e) {
             setState(() {
-              _scale = 0.96;
+              _scale = 0.98;
               _isHovered = true;
             });
           },
@@ -70,40 +97,39 @@ class _Interactive3DTiltCardState extends State<Interactive3DTiltCard> {
               } catch (_) {}
               widget.onTap?.call();
             },
-            child: RepaintBoundary(
-              child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              curve: Curves.easeOutCubic,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0025) // High perspective 3D depth
-                ..rotateX(_rotateX)
-                ..rotateY(_rotateY)
-                ..scaleByVector3(vmath.Vector3(_scale, _scale, 1.0)),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: _isHovered
-                    ? [
-                        BoxShadow(
-                          color: VelvetColors.coralPeach.withValues(alpha: 0.4),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                          offset: Offset(-_rotateY * 30, _rotateX * 30),
-                        ),
-                        BoxShadow(
-                          color: VelvetColors.periwinkle.withValues(alpha: 0.3),
-                          blurRadius: 30,
-                          spreadRadius: 4,
-                        ),
-                      ]
-                    : [],
+            child: Semantics(
+              container: true,
+              child: RepaintBoundary(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  curve: Curves.easeOutCubic,
+                  transform: transformMatrix,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: _isHovered
+                        ? [
+                            BoxShadow(
+                              color: VelvetColors.coralPeach.withValues(alpha: 0.4),
+                              blurRadius: 20,
+                              spreadRadius: 2,
+                              offset: Offset(-_rotateY * 30, _rotateX * 30),
+                            ),
+                            BoxShadow(
+                              color: VelvetColors.periwinkle.withValues(alpha: 0.3),
+                              blurRadius: 30,
+                              spreadRadius: 4,
+                            ),
+                          ]
+                        : [],
+                  ),
+                  child: widget.child,
+                ),
               ),
-              child: widget.child,
             ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
   }
 }

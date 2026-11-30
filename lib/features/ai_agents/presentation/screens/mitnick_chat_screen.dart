@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import '../../../../core/router/safe_navigation.dart';
 import '../../../../core/theme/velvet_colors.dart';
 import '../../../../shared_widgets/clay_card.dart';
 import '../../../../shared_widgets/glass_container.dart';
 import '../../../../shared_widgets/glass_snackbar.dart';
+import '../../../../shared_widgets/app_lottie.dart';
 import '../../domain/agent_gateway.dart';
 
 class ChatMessage {
@@ -44,13 +45,13 @@ class MitnickChatNotifier extends StateNotifier<List<ChatMessage>> {
     String welcomeText;
     switch (_currentPersona) {
       case AgentPersona.mitnick:
-        welcomeText = 'System initialized. Zero-Trust Security Enclave online. I\'m Kevin Mitnick. If you need me to audit your project vault, test encryption resilience, or analyze security vectors, throw a packet my way. Just don\'t ask me to clone your proximity badge... unless you really want to. 🕵️‍♂️⚡';
+        welcomeText = 'System initialized. Zero-Trust Security Enclave online. I\'m Kevin Mitnick. If you need me to audit your project vault, test encryption resilience, or analyze security vectors, throw a packet my way. Just don\'t ask me to clone your proximity badge... unless you really want to.';
         break;
       case AgentPersona.newton:
-        welcomeText = 'Greetings, scholar. I am Sir Isaac Newton. Let us explore the fundamental hypotheses, mathematical proofs, and scientific literature of your research papers. What shall we scrutinize today? 🔬📜';
+        welcomeText = 'Greetings, scholar. I am Sir Isaac Newton. Let us explore the fundamental hypotheses, mathematical proofs, and scientific literature of your research papers. What shall we scrutinize today?';
         break;
       case AgentPersona.jobs:
-        welcomeText = 'Hey. I\'m Steve. We are here to make a dent in the universe. Let\'s make your job search, pitch, or product architecture insanely great. What role or product are we crafting today? 💼✨';
+        welcomeText = 'Hey. I\'m Steve. We are here to make a dent in the universe. Let\'s make your job search, pitch, or product architecture insanely great. What role or product are we crafting today?';
         break;
     }
     state = [
@@ -91,7 +92,7 @@ class MitnickChatNotifier extends StateNotifier<List<ChatMessage>> {
       state = [...state, responseMessage];
     } catch (e) {
       final errorMessage = ChatMessage(
-        text: '⚠️ Could not reach AI: $e. Check your internet connection or API key in Settings.',
+        text: 'Could not reach AI: $e. Check your internet connection or API key in Settings.',
         isUser: false,
         timestamp: DateTime.now(),
       );
@@ -204,7 +205,7 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: VelvetColors.textPrimary(context), size: 19),
-          onPressed: () => context.pop(),
+          onPressed: () => context.safePop(fallback: '/ideas'),
         ),
         title: FittedBox(
           fit: BoxFit.scaleDown,
@@ -244,7 +245,7 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
             onPressed: () {
               HapticFeedback.lightImpact();
               notifier.setPersona(notifier.currentPersona);
-              GlassSnackBar.show(context, 'Chat session reset to initial state 🔄');
+              GlassSnackBar.show(context, 'Chat session reset to initial state');
             },
           ),
           const SizedBox(width: 4),
@@ -277,11 +278,11 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: Row(
                   children: [
-                    _buildPersonaChip(ref, notifier, AgentPersona.mitnick, '🕵️‍♂️ Kevin Mitnick', VelvetColors.coralPeach),
+                    _buildPersonaChip(ref, notifier, AgentPersona.mitnick, 'Kevin Mitnick', VelvetColors.coralPeach),
                     const SizedBox(width: 8),
-                    _buildPersonaChip(ref, notifier, AgentPersona.newton, '🔬 Isaac Newton', VelvetColors.periwinkle),
+                    _buildPersonaChip(ref, notifier, AgentPersona.newton, 'Isaac Newton', VelvetColors.periwinkle),
                     const SizedBox(width: 8),
-                    _buildPersonaChip(ref, notifier, AgentPersona.jobs, '💼 Steve Jobs', VelvetColors.mint),
+                    _buildPersonaChip(ref, notifier, AgentPersona.jobs, 'Steve Jobs', VelvetColors.mint),
                   ],
                 ),
               ),
@@ -308,25 +309,35 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const SizedBox(
-                                  width: 12,
-                                  height: 12,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(VelvetColors.coralPeach),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  notifier.currentPersona == AgentPersona.mitnick
-                                      ? 'Mitnick is auditing firewall bypasses...'
-                                      : notifier.currentPersona == AgentPersona.newton
-                                          ? 'Newton is evaluating hypothesis...'
-                                          : 'Steve is refining the architecture...',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    color: VelvetColors.textSecondary(context),
-                                    fontStyle: FontStyle.italic,
+                                AppLottie.loading(size: 110),
+                                const SizedBox(width: 12),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        notifier.currentPersona == AgentPersona.mitnick
+                                            ? 'Mitnick is synthesizing intelligence...'
+                                            : notifier.currentPersona == AgentPersona.newton
+                                                ? 'Newton is evaluating hypothesis...'
+                                                : 'Steve is refining the architecture...',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: VelvetColors.textPrimary(context),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Waiting for AI endpoint • Any delay is from external service',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: VelvetColors.textSecondary(context),
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -406,7 +417,7 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
                                                         ? 'NEWTON // SCHOLAR'
                                                         : 'STEVE // VISIONARY',
                                                 style: TextStyle(
-                                                  fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+                                                  fontFamily: GoogleFonts.ubuntuMono().fontFamily,
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
                                                   letterSpacing: 1.0,
@@ -426,7 +437,7 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
                                             padding: EdgeInsets.zero,
                                             onPressed: () {
                                               Clipboard.setData(ClipboardData(text: message.text));
-                                              GlassSnackBar.show(context, 'Copied AI response to clipboard! 📋');
+                                              GlassSnackBar.show(context, 'Copied AI response to clipboard!');
                                             },
                                           ),
                                         ],
@@ -436,8 +447,8 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
                                         message.text,
                                         style: TextStyle(
                                           fontFamily: notifier.currentPersona == AgentPersona.mitnick
-                                              ? GoogleFonts.jetBrainsMono().fontFamily
-                                              : GoogleFonts.inter().fontFamily,
+                                              ? GoogleFonts.ubuntuMono().fontFamily
+                                              : GoogleFonts.ubuntu().fontFamily,
                                           fontSize: notifier.currentPersona == AgentPersona.mitnick ? 12.5 : 13.5,
                                           color: notifier.currentPersona == AgentPersona.mitnick
                                               ? const Color(0xFF7FE7C4)
@@ -512,23 +523,23 @@ class _MitnickChatScreenState extends ConsumerState<MitnickChatScreen> {
     switch (notifier.currentPersona) {
       case AgentPersona.mitnick:
         templates = [
-          '🔒 Run Security Audit',
-          '👾 Analyze Zero-Day Vector',
-          '🔑 Review AES-256 Vault',
+          'Run Security Audit',
+          'Analyze Zero-Day Vector',
+          'Review AES-256 Vault',
         ];
         break;
       case AgentPersona.newton:
         templates = [
-          '🔬 Formulate Hypothesis',
-          '📚 Review Research Abstract',
-          '📐 Scrutinize Math Equations',
+          'Formulate Hypothesis',
+          'Review Research Abstract',
+          'Scrutinize Math Equations',
         ];
         break;
       case AgentPersona.jobs:
         templates = [
-          '💼 Refine Job Pitch',
-          '✉️ Outreach Message Review',
-          '📱 Product Design Critique',
+          'Refine Job Pitch',
+          'Outreach Message Review',
+          'Product Design Critique',
         ];
         break;
     }

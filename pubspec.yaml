@@ -2,108 +2,118 @@ name: velvet
 description: "PARIYOJANA — Sovereign Focus & Productivity Vault"
 publish_to: 'none'
 
-version: 1.2.2+14
+version: 1.3.0+61
 
 environment:
-  sdk: '>=3.5.0 <4.0.0'
+  sdk: '>=3.6.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
-  collection: ^1.18.0
+  collection: ^1.19.1
 
   # State management & architecture
   flutter_riverpod: ^2.6.1
-  go_router: ^17.0.0
+  go_router: ^14.8.1
 
   # Local storage (encrypted, offline-first)
-  drift: ^2.22.1
-  sqlcipher_flutter_libs: ^0.6.4
-  sqlite3: ^2.4.4
+  drift: ^2.23.1
+  sqlcipher_flutter_libs: ^0.6.8
+  sqlite3: ^2.9.4  # sqlite3 ^3.x is a major API break — deferred to v1.3.0
   path_provider: ^2.1.5
-  flutter_secure_storage: ^9.2.2
-  shared_preferences: ^2.3.2
-  pdf: ^3.11.1
-  printing: ^5.13.3
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.6
+  in_app_review: ^2.0.9
+  pdf: ^3.13.1
+  printing: ^5.14.2
 
   # Auth & Firebase (Crashlytics + Core, Zero Ad-Network SDKs)
   local_auth: ^2.3.0
-  google_sign_in: ^6.2.2
-  firebase_core: ^3.12.1
-  firebase_crashlytics: ^4.3.3
-  vector_math: ^2.1.4
+  google_sign_in: ^6.3.0
+  firebase_core: ^3.15.2
+  firebase_crashlytics: ^4.3.10
+  vector_math: ^2.2.0
 
-  # Crypto
-  pointycastle: ^3.9.1
+  # Cryptography & Encryption (AES-256, RSA Key Wrapping, SHA-256, HMAC)
   cryptography: ^2.7.0
+  crypto: ^3.0.6
+  pointycastle: ^3.9.1
   encrypt: ^5.0.3
 
   # Networking
-  dio: ^5.7.0
-  http: ^1.2.2
+  dio: ^5.8.0+1
+  http: ^1.4.0
   url_launcher: ^6.3.1
-  connectivity_plus: ^6.1.1
+  webview_flutter: ^4.10.0
+  app_links: ^6.4.0
+  flutter_web_auth_2: ^4.1.0
+  connectivity_plus: ^6.1.4
+  flutter_displaymode: ^0.6.0
 
-  # In-app OTA update
-  open_file: ^3.3.2
-  package_info_plus: ^8.0.0
+  # Version info (Google Play handles in-app updates)
+  package_info_plus: ^8.3.0
 
   # UI / motion / glass-clay-skeuomorphic system
   flutter_animate: ^4.5.2
-  rive: ^0.13.20
   glassmorphism: ^3.0.0
   google_fonts: ^6.2.1
   lottie: ^3.3.1
   flutter_svg: ^2.0.16
   shimmer: ^3.0.0
-  fl_chart: ^0.70.0
+  fl_chart: ^0.70.2
   qr_flutter: ^4.1.0
   percent_indicator: ^4.2.4
-  camera: ^0.10.5+9
+  camera: ^0.10.6
   image_picker: ^1.1.2
-  file_picker: ^8.1.7
+  file_picker: ^8.3.7
   speech_to_text: ^7.0.0
-  permission_handler: ^11.3.1
+  permission_handler: ^11.4.0
 
   # Notifications & background work
   flutter_local_notifications: ^18.0.1
   home_widget: ^0.6.0
   workmanager: ^0.6.0
 
-
   # Utilities
-  intl: ^0.19.0
+  intl: ^0.20.2
   uuid: ^4.5.1
   logger: ^2.5.0
-  device_info_plus: ^11.2.0
+  device_info_plus: ^11.4.0
   flutter_dotenv: ^5.2.1
   local_auth_android: ^1.0.56
   local_auth_darwin: ^1.6.1
-  timezone: ^0.10.1
+  timezone: ^0.10.1  
   translator: ^1.0.4+1
-  flutter_timezone: ^5.1.0
+  flutter_timezone: ^5.1.1
   vibration: ^2.0.0
   audioplayers: ^6.1.0
-  share_plus: ^10.1.3
+  share_plus: ^10.1.4
 
-  crypto: ^3.0.3
+  # Device Security & Anti-Tamper (RASP)
+  safe_device: ^1.4.1
+  freerasp: ^8.2.4
+
+  # Billing & PDF Viewers
+  in_app_purchase: ^3.3.0
+  pdfrx: ^2.4.8
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  build_runner: ^2.4.13
-  drift_dev: ^2.22.1
+  build_runner: ^2.4.15
+  drift_dev: ^2.23.1
   flutter_lints: ^5.0.0
   mocktail: ^1.0.4
-  integration_test:
-    sdk: flutter
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.3
+
+dependency_overrides:
+  # Pin to stable non-JNI implementation (v2.5.x introduced experimental JNI coroutine bridges that hang in R8 release builds)
+  shared_preferences_android: 2.4.27
 
 flutter:
   uses-material-design: true
   assets:
-    # NOTE: .env is intentionally NOT listed here — it must never be bundled
-    # inside the APK (C1 security fix). All runtime keys use flutter_secure_storage.
     - assets/branding/
     - assets/animations/
     - assets/sounds/
@@ -113,5 +123,5 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/branding/app_icon.png"
-  adaptive_icon_background: "#FFF8F2"
+  adaptive_icon_background: "#D03501"
   adaptive_icon_foreground: "assets/branding/app_icon.png"

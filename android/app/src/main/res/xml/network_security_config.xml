@@ -1,20 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ╔══════════════════════════════════════════════════════════════════════════════╗
+  ║  PARIYOJANA — Network Security Configuration                                ║
+  ╠══════════════════════════════════════════════════════════════════════════════╣
+  ║  Security model                                                              ║
+  ║  • clear-text (HTTP) blocked on ALL domains                                  ║
+  ║  • User-installed CAs NOT trusted (Burp Suite / mitmproxy blocked)           ║
+  ║  • Base trust anchors: system CAs + two bundled hybrid certs                 ║
+  ║                                                                              ║
+  ║  Bundled trust anchors (res/raw):                                            ║
+  ║    hybrid_classical_cert.der  — Classical hybrid cert                        ║
+  ║      SPKI SHA-256: luGNNUGx1bagWszV1VD/wtGdWnAvu0sx1ik5a3iVFzE=            ║
+  ║    hybrid_pqc_cert.der        — Quantum-ready (beta) hybrid PQC cert         ║
+  ║      SPKI SHA-256: YfaClAPzfgRtCu3M9v3uMNt5GkEAD7o+zMYWUd3v070=            ║
+  ║                                                                              ║
+  ║  Domain-specific configs apply system-CAs-only for all external APIs.        ║
+  ║  HybridCertPinner.kt enforces SPKI pins at runtime (startup validation).     ║
+  ╚══════════════════════════════════════════════════════════════════════════════╝
+-->
 <network-security-config>
+
+    <!-- ── Global base: no cleartext, system CAs + bundled hybrid certs ─────── -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
-            <!-- Trust only system CAs — user-installed CAs are NOT trusted (C2 security fix).
-                 This prevents MITM attacks using tools like Burp Suite or mitmproxy. -->
+            <!-- System CAs only — user-installed CAs are NOT trusted.
+                 This blocks MITM attacks via Burp Suite, mitmproxy, Charles, etc. -->
             <certificates src="system"/>
+
+            <!-- Classical hybrid signing cert — SPKI: luGNNUGx1bagWszV1VD/wtGdWnAvu0sx1ik5a3iVFzE= -->
+            <certificates src="@raw/hybrid_classical_cert"/>
+
+            <!-- Quantum-ready PQC hybrid cert (beta) — SPKI: YfaClAPzfgRtCu3M9v3uMNt5GkEAD7o+zMYWUd3v070= -->
+            <certificates src="@raw/hybrid_pqc_cert"/>
         </trust-anchors>
     </base-config>
-    <!-- Explicitly allow OpenRouter, Jina Reader, and Nvidia APIs with system certificates only -->
+
+    <!-- ── AI Gateway APIs ──────────────────────────────────────────────────── -->
+    <!-- OpenRouter (multi-model proxy used as primary AI gateway) -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">openrouter.ai</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- OpenAI (GPT-4o, o1, text-embedding, DALL-E) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.openai.com</domain>
+        <domain includeSubdomains="true">platform.openai.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- Anthropic (Claude 3.5 / Claude Opus) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.anthropic.com</domain>
+        <domain includeSubdomains="true">console.anthropic.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- Google Gemini / Generative Language API -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">generativelanguage.googleapis.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- Groq (ultra-fast inference — Llama 3, Mixtral, Gemma) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.groq.com</domain>
+        <domain includeSubdomains="true">console.groq.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- Hugging Face Unified Router & Inference API (open-source models) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">router.huggingface.co</domain>
+        <domain includeSubdomains="true">api-inference.huggingface.co</domain>
+        <domain includeSubdomains="true">huggingface.co</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- Nvidia NIM / Nemotron API (LLaMA Nemotron, Mistral NIM, etc.) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">integrate.api.nvidia.com</domain>
+        <domain includeSubdomains="true">api.nvidia.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- ── Web Research & Scraping APIs ─────────────────────────────────────── -->
+    <!-- Jina AI Reader (r.jina.ai reader, s.jina.ai search) -->
+    <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">r.jina.ai</domain>
         <domain includeSubdomains="true">s.jina.ai</domain>
-        <domain includeSubdomains="true">integrate.api.nvidia.com</domain>
-        <trust-anchors>
-            <certificates src="system"/>
-        </trust-anchors>
+        <domain includeSubdomains="true">jina.ai</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
     </domain-config>
+
+    <!-- ── GitHub (API, repo operations, OAuth, portfolio export) ────────────── -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.github.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">raw.githubusercontent.com</domain>
+        <domain includeSubdomains="true">objects.githubusercontent.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- ── Google Account / Drive / Cloud Sync ───────────────────────────────── -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">accounts.google.com</domain>
+        <domain includeSubdomains="true">www.googleapis.com</domain>
+        <domain includeSubdomains="true">oauth2.googleapis.com</domain>
+        <domain includeSubdomains="true">drive.googleapis.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
+    <!-- ── Play Store in-app updates ─────────────────────────────────────────── -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">play.googleapis.com</domain>
+        <domain includeSubdomains="true">android.googleapis.com</domain>
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
+
 </network-security-config>

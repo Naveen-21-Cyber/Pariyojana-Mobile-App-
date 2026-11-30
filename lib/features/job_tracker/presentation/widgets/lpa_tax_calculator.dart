@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/velvet_colors.dart';
 import '../../../../shared_widgets/clay_card.dart';
+import '../../../../shared_widgets/app_lottie.dart';
 
 // ────────────────────────────────────────────────────────────────────────────
 // Country tax calculation engine — Real-World Financial Rules & Slabs
@@ -695,9 +696,9 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Salary & Tax Calculator 🧮',
+                        'Salary & Tax Calculator',
                         style: TextStyle(
-                          fontFamily: GoogleFonts.outfit().fontFamily,
+                          fontFamily: GoogleFonts.ubuntu().fontFamily,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           color: VelvetColors.textPrimary(context),
@@ -790,7 +791,7 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                     const SizedBox(width: 8),
                     if (_country == CountryCode.india) ...[
                       IconButton(
-                        tooltip: 'Reset to Defaults 🔄',
+                        tooltip: 'Reset to Defaults',
                         icon: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -804,7 +805,7 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                       ),
                     ],
                     IconButton(
-                      tooltip: 'Salary & Tax Modifiers ⚙️',
+                      tooltip: 'Salary & Tax Modifiers',
                       icon: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
@@ -831,6 +832,114 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                   ],
                 ),
               ),
+
+              // ── Quick Presets Row ──
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: (_country == CountryCode.india
+                            ? [3.0, 6.0, 12.0, 18.5, 25.0, 50.0]
+                            : [40.0, 80.0, 120.0, 180.0, 250.0, 350.0])
+                        .map((preset) {
+                      final label = _country == CountryCode.india
+                          ? '₹${preset.toString().replaceAll('.0', '')} LPA'
+                          : '${meta.$2}${preset.toInt()}k';
+                      final currentVal = double.tryParse(_ctrl.text.trim()) ?? 0.0;
+                      final isSelected = (currentVal - preset).abs() < 0.1;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ActionChip(
+                          label: Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              color: isSelected ? Colors.white : VelvetColors.textPrimary(context),
+                            ),
+                          ),
+                          backgroundColor: isSelected
+                              ? VelvetColors.coralPeach
+                              : VelvetColors.cardSurface(context),
+                          side: BorderSide(
+                            color: isSelected
+                                ? VelvetColors.coralPeach
+                                : VelvetColors.border(context),
+                          ),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _ctrl.text = preset.toString().replaceAll('.0', '');
+                            });
+                            _calculate();
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+
+              // ── Interactive Visual Salary Slider ──
+              Builder(builder: (context) {
+                final isIndia = _country == CountryCode.india;
+                final minVal = isIndia ? 1.0 : 10.0;
+                final maxVal = isIndia ? 100.0 : 500.0;
+                final currentVal = (double.tryParse(_ctrl.text.trim()) ?? minVal).clamp(minVal, maxVal);
+
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Salary Slider: ${meta.$2}${currentVal.toStringAsFixed(1)} ${isIndia ? "LPA" : "k"}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: VelvetColors.coralPeach,
+                            ),
+                          ),
+                          Text(
+                            'Max: ${meta.$2}${maxVal.toInt()} ${isIndia ? "LPA" : "k"}',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: VelvetColors.textSecondary(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          trackHeight: 3,
+                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                          activeTrackColor: VelvetColors.coralPeach,
+                          inactiveTrackColor: VelvetColors.border(context),
+                          thumbColor: VelvetColors.coralPeach,
+                        ),
+                        child: Slider(
+                          value: currentVal,
+                          min: minVal,
+                          max: maxVal,
+                          divisions: isIndia ? 198 : 98,
+                          onChanged: (v) {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _ctrl.text = v.toStringAsFixed(1).replaceAll('.0', '');
+                            });
+                            _calculate();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
               if (_showCustomEdit)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -848,7 +957,7 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '⚙️ Salary Modifiers & Allowances',
+                              'Salary Modifiers & Allowances',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -921,8 +1030,9 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                   ),
                 ),
               if (_result != null) ...[
+                // ── Upgraded Hero In-Hand Cash Card & Segmented Breakdown ──
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
@@ -935,8 +1045,15 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(color: VelvetColors.coralPeach.withValues(alpha: 0.5), width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: VelvetColors.coralPeach.withValues(alpha: 0.10),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -944,15 +1061,20 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'ESTIMATED MONTHLY IN-HAND',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.8,
-                                color: VelvetColors.textSecondary(context),
+                            Flexible(
+                              child: Text(
+                                'ESTIMATED MONTHLY TAKE-HOME',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.8,
+                                  color: VelvetColors.textSecondary(context),
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
@@ -971,21 +1093,122 @@ class _LpaTaxCalculatorSheetState extends State<LpaTaxCalculatorSheet> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          fmt_(_result!.netMonthly),
-                          style: TextStyle(
-                            fontFamily: GoogleFonts.outfit().fontFamily,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            color: VelvetColors.coralPeach,
-                          ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  fmt_(_result!.netMonthly),
+                                  style: TextStyle(
+                                    fontFamily: GoogleFonts.ubuntu().fontFamily,
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w900,
+                                    color: VelvetColors.coralPeach,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            AppLottie.moneyAchievement(size: 48, repeat: false),
+                          ],
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          'Annual Take-Home: ${fmt_(_result!.netAnnual)} / year',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context)),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Annual: ${fmt_(_result!.netAnnual)} / yr',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context)),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                '~${fmt_(_result!.netAnnual / 250)} / working day',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: TextStyle(fontSize: 11, color: VelvetColors.textSecondary(context)),
+                              ),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 14),
+
+                        // ── Segmented Donut / Proportion Bar ──
+                        Builder(builder: (context) {
+                          final gross = _result!.grossAnnual > 0 ? _result!.grossAnnual : 1.0;
+                          final netPct = (_result!.netAnnual / gross).clamp(0.0, 1.0);
+                          final taxPct = (_result!.totalTax / gross).clamp(0.0, 1.0);
+                          final pfPct = (_result!.totalPf / gross).clamp(0.0, 1.0);
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: SizedBox(
+                                  height: 10,
+                                  child: Row(
+                                    children: [
+                                      if (netPct > 0)
+                                        Expanded(
+                                          flex: (netPct * 1000).toInt().clamp(1, 1000),
+                                          child: Container(color: const Color(0xFF10B981)),
+                                        ),
+                                      if (taxPct > 0)
+                                        Expanded(
+                                          flex: (taxPct * 1000).toInt().clamp(1, 1000),
+                                          child: Container(color: const Color(0xFFEF4444)),
+                                        ),
+                                      if (pfPct > 0)
+                                        Expanded(
+                                          flex: (pfPct * 1000).toInt().clamp(1, 1000),
+                                          child: Container(color: const Color(0xFF3B82F6)),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle)),
+                                      const SizedBox(width: 4),
+                                      Text('In-Hand ${(netPct * 100).toStringAsFixed(0)}%', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context))),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle)),
+                                      const SizedBox(width: 4),
+                                      Text('Tax ${(taxPct * 100).toStringAsFixed(0)}%', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context))),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF3B82F6), shape: BoxShape.circle)),
+                                      const SizedBox(width: 4),
+                                      Text('PF/Social ${(pfPct * 100).toStringAsFixed(0)}%', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: VelvetColors.textPrimary(context))),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        }),
                       ],
                     ),
                   ),

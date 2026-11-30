@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/velvet_colors.dart';
 import 'clay_card.dart';
+import 'professional_icon.dart';
 
 class AiSparkleGuideModal extends StatelessWidget {
   final String featureName;
@@ -80,43 +81,49 @@ class AiSparkleGuideModal extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: VelvetColors.coralPeach.withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome,
-                            color: VelvetColors.coralPeach,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              featureName,
-                              style: GoogleFonts.outfit(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: VelvetColors.textPrimary(context),
-                              ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: VelvetColors.coralPeach.withValues(alpha: 0.18),
+                              shape: BoxShape.circle,
                             ),
-                            const Text(
-                              'AI Sparkle Feature Guide ✨',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: VelvetColors.coralPeach,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            child: const Icon(
+                              Icons.auto_awesome,
+                              color: VelvetColors.coralPeach,
+                              size: 20,
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  featureName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.ubuntu(
+                                    fontSize: 16.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: VelvetColors.textPrimary(context),
+                                  ),
+                                ),
+                                const Text(
+                                  'AI Sparkle Feature Guide',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: VelvetColors.coralPeach,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
 
                     IconButton(
@@ -151,7 +158,7 @@ class AiSparkleGuideModal extends StatelessWidget {
 
                 Text(
                   'What this AI Sparkle does:',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.ubuntu(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: VelvetColors.textPrimary(context),
@@ -170,9 +177,10 @@ class AiSparkleGuideModal extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            cap['icon'] ?? '⚡',
-                            style: const TextStyle(fontSize: 18),
+                          ProfessionalIcon(
+                            cap['icon'] ?? 'FAST',
+                            size: 18,
+                            color: VelvetColors.vedicGold,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -181,10 +189,10 @@ class AiSparkleGuideModal extends StatelessWidget {
                               children: [
                                 Text(
                                   cap['title'] ?? '',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.bold,
-                                    color: VelvetColors.cocoa,
+                                    color: VelvetColors.textPrimary(context),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -223,7 +231,7 @@ class AiSparkleGuideModal extends StatelessWidget {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '⚡ 70%+ Token Efficiency Active: All prompts are compressed, deduplicated, and cached locally to maximize your AI quota.',
+                          '70%+ Token Efficiency Active: All prompts are compressed, deduplicated, and cached locally to maximize your AI quota.',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,
@@ -249,7 +257,7 @@ class AiSparkleGuideModal extends StatelessWidget {
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text(
-                    'Got It! Let\'s Build 🚀',
+                    'Got It! Let\'s Build',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                 ),

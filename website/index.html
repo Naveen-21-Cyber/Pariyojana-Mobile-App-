@@ -3,34 +3,38 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 
   <!-- ══════════ SECURITY HEADERS ══════════ -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com https://formsubmit.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://formsubmit.co; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com https://formsubmit.co https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://formsubmit.co; frame-src https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests;">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
-  <title>Pariyojana — Made in India | Encrypted Android Productivity &amp; Focus Vault</title>
+  <title>Pariyojana — Made in India | Encrypted Android Productivity &amp; Sovereign Vault</title>
   <meta name="description"
-    content="Pariyojana (परियोजना) is 100% Free, Encrypted, Android-exclusive. Combines Idea Vault, Scrum Kanban, OpenRouter BYOK Free AI, Google Auth, Bhagavad Gita Focus Timer &amp; Job Tracker. Made in India.">
+    content="Pariyojana (परियोजना) is 100% Free, Encrypted, Android-exclusive. Combines Idea Vault, 6-Stage Projects Pipeline, OpenRouter BYOK Free AI, Google Auth, Academic Research Tracker &amp; Job Tracker. Made in India.">
   <meta name="keywords"
-    content="Pariyojana, Made in India, BYOK AI, OpenRouter free models, Google Auth, Biometrics, GitHub PAT, Android exclusive, SQLCipher encryption, Bhagavad Gita focus timer, Naveen Telasang">
+    content="Pariyojana, Made in India, BYOK AI, OpenRouter free models, Google Auth, Biometrics, Encrypted KeyStore, Android exclusive, SQLCipher encryption, Academic Tracker, Naveen Telasang">
   <meta name="author" content="Naveen Telasang">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#FF522B">
-  <meta property="og:title" content="Pariyojana — Made in India | Encrypted Android Productivity &amp; Focus Vault">
+  <meta property="og:title" content="Pariyojana — Made in India | Encrypted Android Productivity &amp; Sovereign Vault">
   <meta property="og:description"
-    content="100% Free, Encrypted, Android-Exclusive App. OpenRouter BYOK (Free Models), Google Auth, Biometrics, Bhagavad Gita Focus Timer, Scrum Kanban &amp; Job Tracker. Zero Ads. Zero Subscriptions.">
+    content="100% Free, Encrypted, Android-Exclusive App. OpenRouter BYOK (Free Models), Google Auth, Biometrics, Academic Revisions Hub, 6-Stage Projects Pipeline &amp; Job Tracker. Zero Ads. Zero Subscriptions.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="http://pariyojana.gt.tc/">
-  <meta property="og:image" content="http://pariyojana.gt.tc/app_logo.png">
+  <meta property="og:url" content="https://pariyojana.gt.tc/">
+  <meta property="og:image" content="https://pariyojana.gt.tc/thumbnails/viral_website_live.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
   <meta property="og:site_name" content="Pariyojana">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="http://pariyojana.gt.tc/">
-  <link rel="icon" type="image/png" href="app_logo.png">
-  <link rel="apple-touch-icon" href="app_logo.png">
+  <meta name="twitter:image" content="https://pariyojana.gt.tc/thumbnails/viral_website_live.jpg">
+  <link rel="canonical" href="https://pariyojana.gt.tc/">
+  <link rel="icon" type="image/webp" href="logo.webp">
+  <link rel="alternate icon" type="image/png" href="app_logo.png">
+  <link rel="apple-touch-icon" href="logo.webp">
 
   <!-- Fonts Preconnect & Preload -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -45,51 +49,198 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=1.0.3">
+  <link rel="stylesheet" href="style.css?v=1.2.3">
 </head>
 
-<body>
+<body class="intro-locked">
 
+  <!-- ══════════ APPLE CINEMATIC INTRO PRELOADER ══════════ -->
+  <div id="appleIntro" class="apple-intro-overlay" role="dialog" aria-modal="true"
+    aria-label="Pariyojana Apple Teaser Intro">
+    <!-- Quick Controls: Enter Vault (Apple Capsule button) -->
+    <div class="intro-controls">
+      <button id="introSkipBtn" class="intro-ctrl-btn intro-skip-btn" type="button" aria-label="Skip to Website">
+        <span>Enter Vault</span>
+        <span>→</span>
+      </button>
+    </div>
 
+    <!-- Scalable 1920x1080 Viewport (Maintains pixel-perfect originality on all screens) -->
+    <div class="intro-viewport" id="introViewport">
+      <div class="stage-glow"></div>
 
-  <!-- ══════════ NAVIGATION BAR ══════════ -->
+      <div class="scenes">
+        <!-- ══════════ SCENE 1: THE APPLE MONOLITH (0.0s – 2.8s) ══════════ -->
+        <section class="scene scene-1 clip" data-start="0.0" data-duration="2.8">
+          <div class="s1-container">
+            <div class="chrome-word-wrap">
+              <div class="chrome-sculpture">VAULT</div>
+              <div class="chrome-flare"></div>
+
+              <!-- Sleek 3D Encrypted Monolith / KeySafe Hardware Slab -->
+              <div class="hardware-monolith">
+                <div class="monolith-biometric">
+                  <div class="sensor-ring">
+                    <div class="sensor-dot"></div>
+                  </div>
+                  <div class="monolith-label">
+                    <span class="mono-title">Pariyojana KeySafe</span>
+                    <span class="mono-sub">HARDWARE ENCLAVE · TEE</span>
+                  </div>
+                </div>
+
+                <div class="monolith-enclave">
+                  <div class="enclave-laser-line"></div>
+                  <div class="enclave-chip">AES-256 · SQLCIPHER</div>
+                  <div class="enclave-laser-line"></div>
+                </div>
+
+                <div class="monolith-glare"></div>
+              </div>
+            </div>
+
+            <div class="s1-bottom-row">
+              <div class="s1-brand-meta">
+                <span class="s1-brand-name">PARIYOJANA</span>
+                <h1 class="s1-punchline">Sovereignty, engineered.</h1>
+              </div>
+
+              <div class="s1-capsule-badge">
+                <span class="s1-dot-orange"></span>
+                <span>100% OFFLINE · $0 FOREVER</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SCENE 2: KINETIC POWER CUTS (2.8s – 5.4s) ══════════ -->
+        <section class="scene scene-2 clip" data-start="2.8" data-duration="2.6">
+          <div class="s2-grid">
+            <!-- Card 1 -->
+            <div class="s2-card s2-card-1">
+              <div>
+                <div class="s2-tag">
+                  <span>01 // INTELLIGENCE</span>
+                </div>
+                <h2 class="s2-heading">BYOK AI.</h2>
+                <p class="s2-desc">Free OpenRouter models. Your API keys never leave your device.</p>
+              </div>
+              <div class="s2-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path
+                    d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="s2-card s2-card-2">
+              <div>
+                <div class="s2-tag">
+                  <span>02 // SOVEREIGNTY</span>
+                </div>
+                <h2 class="s2-heading">AES-256.</h2>
+                <p class="s2-desc">Android Hardware TEE Enclave. Zero cloud servers. Zero telemetry.</p>
+              </div>
+              <div class="s2-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="11" width="18" height="11" rx="3" ry="3" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="s2-card s2-card-3">
+              <div>
+                <div class="s2-tag">
+                  <span>03 // EXECUTION</span>
+                </div>
+                <h2 class="s2-heading">IDEA → SPRINT.</h2>
+                <p class="s2-desc">Raw thought to shipped project. 6-stage offline Kanban workflow.</p>
+              </div>
+              <div class="s2-icon-wrap">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ SCENE 3: APPLE HERO FINALE (5.4s – 8.0s) ══════════ -->
+        <section class="scene scene-3 clip" data-start="5.4" data-duration="2.6">
+          <div class="s3-container">
+            <div class="s3-logo-wrap">
+              <div class="s3-logo-aura"></div>
+              <img src="logo.webp" alt="Pariyojana Logo" class="s3-logo-img" onerror="this.src='app_logo.png'">
+            </div>
+
+            <div class="s3-title-wrap">
+              <h2 class="s3-title">PARIYOJANA</h2>
+              <div class="s3-title-flare"></div>
+            </div>
+            <p class="s3-motto">"Master Your Execution. Guard Your Sovereignty."</p>
+
+            <div class="s3-badge-pill">
+              <span class="s3-badge-dot"></span>
+              <span>MADE IN INDIA · SOVEREIGN VAULT · FREE FOREVER</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
   <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-scroll-progress" id="navScrollProgress" aria-hidden="true"></div>
     <div class="nav-inner">
       <a href="#hero" class="nav-brand" aria-label="Pariyojana Home">
         <div class="nav-logo-wrap">
-          <img src="app_logo.png" alt="Pariyojana" class="nav-logo-img"
-            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <img src="logo.webp" alt="Pariyojana" class="nav-logo-img" width="34" height="34" fetchpriority="high"
+            decoding="async"
+            onerror="this.src='app_logo.png';this.onerror=function(){this.style.display='none';this.nextElementSibling.style.display='flex'}">
           <div class="nav-logo-fallback">P</div>
         </div>
         <div class="nav-brand-group">
           <span class="nav-brand-text"><span class="brand-orange">Pariyojana</span></span>
-          <span class="nav-version-tag">v1.2.1</span>
+          <span class="nav-version-tag" id="navVersionTag">v1.3.0</span>
         </div>
       </a>
       <div class="nav-links" id="navLinks">
         <a href="#what-is-it">Overview</a>
         <a href="#only-app">Why Unique</a>
-        <a href="#ai-security">BYOK AI &amp; Security</a>
-        <a href="#sanskrit-story">Made In India</a>
+        <a href="#ai-security">Security</a>
         <a href="#features">Features</a>
+        <a href="#videos">Videos</a>
+        <a href="#social">Socials</a>
         <a href="#demo">Live Demo</a>
+        <a href="#data-safety">Data Safety</a>
         <a href="#developer">Developer</a>
       </div>
       <div class="nav-actions-group">
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-" class="nav-gh-star" target="_blank" rel="noopener noreferrer"
-          title="Star on GitHub">
+        <a href="https://www.youtube.com/channel/UCxFSJ3pjda4GJjdfEvcJwNg" class="nav-yt-star" target="_blank"
+          rel="noopener noreferrer" title="Subscribe to Pariyojana on YouTube">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
             <path
-              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.8 8.205 11.385.6.11.82-.26.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.63-5.37-12-12-12z" />
+              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
           </svg>
-          <span>Star on GitHub</span>
+          <span class="nav-btn-label">YouTube</span>
         </a>
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk" class="nav-cta" id="navCta">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M12 2v13M5 9l7 7 7-7" />
-            <rect x="2" y="19" width="20" height="3" rx="1.5" />
+        <a href="https://www.instagram.com/pariyojanaofficial?xtok=ZjB2YzR0eTV1aGJ2" class="nav-gh-star" target="_blank"
+          rel="noopener noreferrer" title="Follow Pariyojana on Instagram">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
           </svg>
-          Download <span style="color:#fff;font-weight:900;">Free</span> APK
+          <span class="nav-btn-label">Instagram</span>
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+          rel="noopener noreferrer" class="nav-cta" id="navCta">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 22V2l18 10L3 22z" />
+          </svg>
+          <span>Get App</span>
         </a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
@@ -106,14 +257,18 @@
     <div class="hero-content">
       <div class="hero-status-pill">
         <span class="status-dot"></span>
-        <span><span class="brand-orange">Made in India 🇮🇳</span> · Android Exclusive · <span class="brand-orange">100% Free
-            ($0)</span> · <span class="brand-orange">Open Source</span></span>
+        <span><span class="brand-orange">Made in India 🇮🇳</span> · 🟢 <strong>OFFICIALLY LIVE ON GOOGLE PLAY</strong>
+          · <span class="hero-live-ver" id="heroLiveVer">v1.3.0</span> · <span class="brand-orange">100% Free
+            ($0)</span></span>
       </div>
 
 
-      <!-- CINEMATIC ZOOM-OUT TEXT ENTRY TARGET -->
+      <!-- CINEMATIC ZOOM-OUT TEXT ENTRY TARGET (Keynote Flare & Specular Chrome) -->
       <h1 id="heroHeading" class="hero-title">
-        <span class="hero-zoom-target"><span class="hero-title-gradient">PARIYOJANA</span></span>
+        <div class="hero-title-wrap">
+          <span class="hero-zoom-target"><span class="hero-title-gradient">PARIYOJANA</span></span>
+          <div class="hero-title-flare" aria-hidden="true"></div>
+        </div>
         <span class="hero-title-sub">Your Sovereign Productivity &amp; Focus Vault</span>
       </h1>
 
@@ -127,28 +282,30 @@
         </blockquote>
       </div>
 
-      <p class="hero-sub">
+      <p class="hero-sub apple-scrub-text">
         Proudly <span class="brand-orange">Made in India</span> — An Android-exclusive workspace combining your Idea
-        Vault, Scrum Projects, <span class="brand-orange">BYOK OpenRouter Free AI</span>, World of Science Academic Tracker, Bhagavad Gita
-        Focus Shield, and Biometric KeySafe into ONE encrypted app.
+        Vault, 6-Stage Projects Pipeline, <span class="brand-orange">BYOK OpenRouter Free AI</span>, World of Science
+        Academic
+        Tracker, Career Job Tracker, and Biometric KeySafe into ONE encrypted app.
       </p>
 
       <div class="hero-actions">
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk" class="btn btn-primary" id="heroPrimaryBtn" target="_blank"
-          rel="noopener noreferrer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M12 2v13M5 9l7 7 7-7" />
-            <rect x="2" y="19" width="20" height="3" rx="1.5" />
-          </svg>
-          Download Free Android APK ($0)
-        </a>
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
+        <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" class="btn btn-primary"
+          id="heroPrimaryBtn" target="_blank" rel="noopener noreferrer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.8 8.205 11.385.6.11.82-.26.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.63-5.37-12-12-12z" />
+            <path d="M3 22V2l18 10L3 22z" />
           </svg>
-          View Source Code (<span class="brand-orange">Open Source</span>)
+          Install on Google Play
         </a>
+        <button onclick="togglePreRegisterModal()" class="btn btn-ghost" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+          </svg>
+          Scan QR to Install
+        </button>
       </div>
 
       <!-- Hero Metrics Bar -->
@@ -177,90 +334,77 @@
           <path
             d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
         </svg>
-        <span><strong>100% Offline-First Architecture:</strong> All your notes, projects, timers, and job records live
+        <span><strong>100% Offline-First Architecture:</strong> All your notes, projects, research papers, and job
+          records live
           <strong>100% offline on your device</strong>. Internet is ONLY used when you choose to execute AI model
           prompts.</span>
       </div>
 
-      <!-- Mockup Phone -->
-      <div class="hero-mockup" id="heroMockup">
-        <div class="mockup-phone">
-          <div class="mockup-notch"></div>
-          <div class="mockup-screen">
-            <div class="mockup-header-row">
-              <div class="mockup-logo-inline">
-                <img src="app_logo.png" alt="" class="mockup-logo-img" onerror="this.style.display='none'">
-                <span class="mockup-app-name"><span class="brand-orange">Pariyojana</span></span>
-              </div>
-              <span class="mockup-enc-badge">🔒 Android HSM</span>
-            </div>
-            <div class="mockup-stats-row">
-              <div class="mockup-stat"><span class="ms-val">10</span><span class="ms-lbl">Ideas</span></div>
-              <div class="mockup-stat"><span class="ms-val">10</span><span class="ms-lbl">Projects</span></div>
-              <div class="mockup-stat"><span class="ms-val">10</span><span class="ms-lbl">Jobs</span></div>
-            </div>
-            <div class="mockup-pipeline-row">
-              <span class="pp-step pp-done">💡</span><span class="pp-line"></span>
-              <span class="pp-step pp-done">📋</span><span class="pp-line"></span>
-              <span class="pp-step pp-active">🏃</span><span class="pp-line"></span>
-              <span class="pp-step">🧪</span><span class="pp-line"></span>
-              <span class="pp-step">🛡️</span><span class="pp-line"></span>
-              <span class="pp-step">✅</span>
-            </div>
-            <div class="mockup-gita-pill">
-              <span class="gita-devanagari">योगः कर्मसु कौशलम्</span>
-            </div>
+      <!-- Apple-Style Precision Titanium Mobile Showcase -->
+      <div class="hero-mockup-wrapper" id="heroMockup">
+        <div class="hero-mockup-glow" aria-hidden="true"></div>
+        <div class="apple-device-frame">
+          <div class="apple-device-speaker"></div>
+          <div class="apple-device-camera"></div>
+
+          <div class="apple-device-screen">
+            <img id="heroPhoneImg" src="screenshots/WELCOME.png" alt="Pariyojana App Screen - Welcome &amp; Onboarding"
+              class="apple-screen-img" loading="eager" />
           </div>
+
+          <div class="apple-device-glare" aria-hidden="true"></div>
+        </div>
+
+        <!-- Interactive Screen Switcher Pills -->
+        <div class="hero-screen-tabs" role="tablist" aria-label="Explore real app screens">
+          <button class="screen-tab active" data-img="screenshots/WELCOME.png" data-alt="Welcome Screen">
+            <span class="tab-dot"></span> Welcome
+          </button>
+          <button class="screen-tab" data-img="screenshots/PIN.png" data-alt="Command Centre Dashboard">
+            <span class="tab-dot"></span> PIN
+          </button>
+          <button class="screen-tab" data-img="screenshots/IDEA VAULT.png" data-alt="Encrypted Idea Vault">
+            <span class="tab-dot"></span> Idea Vault
+          </button>
+          <button class="screen-tab" data-img="screenshots/PROJECTS.png" data-alt="6-Stage Projects Pipeline">
+            <span class="tab-dot"></span> Projects
+          </button>
+          <button class="screen-tab" data-img="screenshots/RESEARCH.png" data-alt="World of Science & Academic Hub">
+            <span class="tab-dot"></span> Academic Hub
+          </button>
+          <button class="screen-tab" data-img="screenshots/JOB APP.png" data-alt="Career & Job Application Tracker">
+            <span class="tab-dot"></span> Career Hub
+          </button>
+          <button class="screen-tab" data-img="screenshots/BYOK.png" data-alt="BYOK OpenRouter AI Workspace">
+            <span class="tab-dot"></span> BYOK AI
+          </button>
+          <button class="screen-tab" data-img="screenshots/SETTINGS 2.png" data-alt="Settings & Customization">
+            <span class="tab-dot"></span> SETTINGS
+          </button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ══════════ GITHUB STAR BANNER ══════════ -->
-  <div class="star-banner" aria-label="GitHub Star Banner">
+  <!-- ══════════ GOOGLE PLAY LIVE ANNOUNCEMENT BANNER ══════════ -->
+  <div class="gplay-banner" id="gplayBanner" aria-label="Google Play Store Official Release Announcement">
     <div class="star-banner-inner">
-      <span class="star-label"><span class="brand-orange">Proudly Made in India</span> · 100% Open Source Community
-        Software</span>
-      <a href="https://github.com/Naveen-21-Cyber" class="star-btn" id="starBtn" target="_blank"
-        rel="noopener noreferrer" aria-label="Star on GitHub">
+      <span class="star-label">
+        <span class="live-pulse-dot" style="display:inline-block;margin-right:6px;"></span>
+        <span class="brand-orange">Google Play Store</span> · Official Release: <strong id="bannerCountdownText">NOW
+          LIVE WORLDWIDE</strong>
+      </span>
+      <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" class="gplay-banner-btn"
+        id="gplayBannerBtn" target="_blank" rel="noopener noreferrer" aria-label="Install on Google Play">
         <span class="star-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 22V2l18 10L3 22z" />
           </svg>
         </span>
-        <span>Star Repository on GitHub</span>
-        <span class="star-count" id="starCount">⭐</span>
+        <span id="gplayBannerBtnText">Install on Google Play</span>
       </a>
     </div>
   </div>
-
-  <!-- ══════════ DYNAMIC LIVE GITHUB RELEASE & CHANGELOG SECTION (AFTER STAR BANNER, BEFORE WHAT IS PARIYOJANA) ══════════ -->
-  <section class="release-showcase-section" id="live-release-section" aria-label="Latest Release and Updates">
-    <div class="live-release-card reveal-up" id="liveReleaseCard">
-      <div class="release-header-row">
-        <div class="release-tag-badge">
-          <span class="live-pulse-dot"></span>
-          <span id="releaseVersion">v1.2.1 Live</span>
-        </div>
-        <span class="release-date-badge" id="releaseDate">Latest Stable Release</span>
-        <span class="release-status-chip">🟢 Production Ready</span>
-      </div>
-      <div class="release-body-preview" id="releaseBodyPreview">
-        <div class="release-bullet">⚡ Feature Compass 2.0 with 1-tap interactive goal recipes &amp; guidance</div>
-        <div class="release-bullet">⚡ Cyber Command Terminal Guard accessible directly in Dynamic Island Cockpit</div>
-        <div class="release-bullet">⚡ Direct in-app OTA APK streaming updates &amp; zero-data-loss SQLite engine</div>
-      </div>
-      <div class="release-actions-row">
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk" id="releaseDownloadBtn" class="release-dl-btn" target="_blank" rel="noopener noreferrer">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v13M5 9l7 7 7-7"/><rect x="2" y="19" width="20" height="3" rx="1.5"/></svg>
-          <span>Direct APK Download (v1.2.1)</span>
-        </a>
-        <button class="release-notes-toggle-btn" id="releaseNotesToggleBtn" onclick="toggleChangelogModal()" type="button">
-          <span>📋 View Full Release Changelog</span>
-        </button>
-      </div>
-    </div>
-  </section>
 
   <!-- ══════════ SECTION 1: WHAT IS PARIYOJANA & HOW IT HELPS ══════════ -->
   <section class="explain-sec" id="what-is-it" aria-labelledby="whatHeading">
@@ -269,57 +413,63 @@
       <h2 id="whatHeading" class="reveal-up">What Is <span class="brand-orange">Pariyojana</span> &amp; How Does It Help
         You?</h2>
       <p class="section-sub reveal-up">Think of <span class="brand-orange">Pariyojana</span> as your personal notebook,
-        project manager, study vault, and focus timer — all combined into ONE easy Android app.</p>
+        6-stage project pipeline, study vault, and career tracker — all combined into ONE easy Android app.</p>
     </div>
 
     <div class="explain-grid">
       <div class="explain-card reveal-up">
+        <div class="keynote-card-tag"><span>01 // IDEA VAULT</span></div>
         <div class="ex-icon-svg">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path
               d="M9.663 17h4.673M12 3a7 7 0 00-7 7c0 2.38 1.162 4.49 2.95 5.8 1.05.77 1.7 1.95 1.7 3.2v.5h4.7v-.5c0-1.25.65-2.43 1.7-3.2A7.003 7.003 0 0012 3z" />
           </svg>
         </div>
-        <h3>1. Stop Losing Your Ideas</h3>
-        <p>Ever have a great idea, write it down somewhere, and forget where it went? <span
+        <h3>Stop Losing Your Ideas</h3>
+        <p class="apple-scrub-text">Ever have a great idea, write it down somewhere, and forget where it went? <span
             class="brand-orange">Pariyojana's</span> <strong>Idea Vault</strong> saves thoughts instantly and lets you
           turn them into real projects with 1 tap.</p>
       </div>
 
       <div class="explain-card reveal-up">
+        <div class="keynote-card-tag"><span>02 // 6-STAGE PROJECTS</span></div>
         <div class="ex-icon-svg">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="2" />
             <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
           </svg>
         </div>
-        <h3>2. Organize Your Projects Easily</h3>
-        <p>Use a simple 6-stage visual Kanban board (Backlog → Sprint → In Progress → QA → Security Audit → Shipped) to
-          manage coding projects, assignments, or personal goals.</p>
+        <h3>Organize Your Projects Easily</h3>
+        <p class="apple-scrub-text">Use a simple 6-stage visual Kanban board (Backlog → Sprint → In Progress → QA →
+          Security Audit → Shipped) to
+          manage coding projects, assignments, or personal goals with zero friction.</p>
       </div>
 
       <div class="explain-card reveal-up">
+        <div class="keynote-card-tag"><span>03 // RESEARCH &amp; ACADEMICS</span></div>
         <div class="ex-icon-svg">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 6v6l4 2" />
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v10H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           </svg>
         </div>
-        <h3>3. Focus Better Without Distractions</h3>
-        <p>The built-in Pomodoro timer plays peaceful Bhagavad Gita wisdom shlokas with Vadya ambient soundscapes, while
-          <strong>Focus Shield</strong> locks out distracting phone notifications.
+        <h3>Organize Studies &amp; Research</h3>
+        <p class="apple-scrub-text">Store research paper PDFs, track SSRN submission workflows, manage peer-review
+          revision tasks, and auto-generate scientific AI rebuttal letters with zero friction.
         </p>
       </div>
 
       <div class="explain-card reveal-up">
+        <div class="keynote-card-tag"><span>04 // CAREER TRACKER</span></div>
         <div class="ex-icon-svg">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="7" width="20" height="14" rx="2" />
             <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
           </svg>
         </div>
-        <h3>4. Track Your Job &amp; Career Search</h3>
-        <p>Keep track of every job you apply for — from Applied to Interview and Offer — with salary trackers and
+        <h3>Track Your Job &amp; Career Search</h3>
+        <p class="apple-scrub-text">Keep track of every job you apply for — from Applied to Interview and Offer — with
+          salary trackers and
           AI-generated cover letters that save you hours of typing.</p>
       </div>
     </div>
@@ -327,8 +477,9 @@
     <div class="simple-banner reveal-up">
       <div class="sb-title">Summary: What Does It Do For You?</div>
       <p class="sb-desc"><span class="brand-orange">Pariyojana</span> replaces 5 separate apps (notes, project board,
-        PDF reader, timer, job spreadsheet) with <strong>1 single app</strong> that lives on your phone, costs <span
-          class="brand-orange">$0 Free</span>, has <span class="brand-orange">zero ads</span>, and never steals your
+        PDF reader, research tracker, job spreadsheet) with <strong>1 single app</strong> that lives on your phone,
+        costs <span class="brand-orange">$0 Free</span>, has <span class="brand-orange">zero ads</span>, and never
+        steals your
         private data.</p>
     </div>
   </section>
@@ -391,14 +542,14 @@
         <div class="only-num">04</div>
         <div class="only-icon-svg">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 6v6l4 2" />
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
           </svg>
         </div>
-        <h3>Bhagavad Gita Focus Timer + Vadya Soundscapes</h3>
-        <p>The <strong>ONLY app globally</strong> that pairs Pomodoro focus cycles with 15 shuffled Bhagavad Gita
-          shlokas, ancient wisdom translations, and an independent Vadya ambient soundscape player.</p>
-        <span class="only-tag">Sanskrit Focus · <span class="brand-orange">100% Free</span></span>
+        <h3>World of Science &amp; SSRN Revision Pipeline</h3>
+        <p>The <strong>ONLY app globally</strong> that tracks scientific paper submissions, detects SSRN stalls, and
+          generates AI reviewer rebuttal responses completely offline with BYOK AI.</p>
+        <span class="only-tag">Academic Engine · <span class="brand-orange">100% Offline</span></span>
       </div>
 
       <div class="only-card reveal-up">
@@ -438,8 +589,43 @@
     <div class="section-header">
       <span class="section-badge">BYOK AI &amp; MULTI-SECURE AUTHENTICATION</span>
       <h2 id="aiHeading" class="reveal-up">Bring Your Own Key (BYOK) &amp; Multi-Secure Auth</h2>
-      <p class="section-sub reveal-up">We do NOT provide or sell API keys — you bring your own keys securely. Enjoy
+      <p class="section-sub reveal-up apple-scrub-text">We do NOT provide or sell API keys — you bring your own keys
+        securely. Enjoy
         manual model switching and multi-level authentication at zero cost.</p>
+    </div>
+
+    <!-- ══════════ APPLE KEYNOTE SILICON HARDWARE MONOLITH ══════════ -->
+    <div class="enclave-keynote-showcase reveal-up">
+      <div class="enclave-monolith-interactive" id="enclaveMonolithInteractive">
+        <div class="monolith-biometric">
+          <div class="sensor-ring" id="monolithSensorRing">
+            <div class="sensor-dot"></div>
+          </div>
+          <div class="monolith-label">
+            <span class="mono-title">Pariyojana KeySafe</span>
+            <span class="mono-sub">HARDWARE ENCLAVE · TEE LEVEL 3</span>
+          </div>
+        </div>
+
+        <div class="monolith-enclave">
+          <div class="enclave-laser-line"></div>
+          <div class="enclave-chip">AES-256 · SQLCIPHER · ANDROID KEYSTORE</div>
+          <div class="enclave-laser-line"></div>
+        </div>
+
+        <div class="enclave-action-wrap">
+          <button class="enclave-test-btn" id="enclaveTestBtn" type="button" aria-label="Test Local Hardware Enclave">
+            <span class="enclave-btn-icon">⚡</span>
+            <span class="enclave-btn-text">Test Hardware Enclave (0ms)</span>
+          </button>
+        </div>
+
+        <div class="monolith-glare"></div>
+      </div>
+      <div class="enclave-status-feedback" id="enclaveFeedback" aria-live="polite">
+        <span class="ef-dot"></span>
+        <span class="ef-text">Hardware TEE Standby · 100% Cryptographic Isolation Active</span>
+      </div>
     </div>
 
     <div class="ai-models-grid">
@@ -467,12 +653,13 @@
 
       <div class="ai-card reveal-up">
         <div class="ai-card-badge">HARDWARE SECURED · ZERO EXPOSURE</div>
-        <h3>🔑 GitHub PAT &amp; Key Hardware Enclave</h3>
-        <p>Your <strong>GitHub Personal Access Token (PAT)</strong> &amp; all AI keys are AES-256 encrypted inside the
+        <h3>🔑 Developer API &amp; Key Hardware Enclave</h3>
+        <p>Your <strong>Developer API Tokens &amp; Private Keys</strong> along with all AI keys are AES-256 encrypted
+          inside the
           <strong>Android KeyStore TEE Hardware Enclave</strong>. Keys never leave your device. <span
             class="brand-orange">Even the developer cannot see your keys.</span>
         </p>
-        <div class="ai-pills"><span>Android TEE</span><span>GitHub PAT</span><span>AES-256</span><span>Developer
+        <div class="ai-pills"><span>Android TEE</span><span>Encrypted Keystore</span><span>AES-256</span><span>Developer
             Zero-Access</span></div>
       </div>
     </div>
@@ -517,8 +704,8 @@
             analytics SDKs.</li>
           <li><strong><span class="brand-orange">100% Offline-First:</span></strong> Access all notes, timers, and
             boards on airplane mode.</li>
-          <li><strong><span class="brand-orange">Focus Shield Protection:</span></strong> Helps you disconnect and
-            achieve real deep work.</li>
+          <li><strong><span class="brand-orange">Complete Sovereignty:</span></strong> 100% offline encryption with
+            Android hardware TEE enclave.</li>
         </ul>
       </div>
     </div>
@@ -544,8 +731,9 @@
           </svg>
         </div>
         <h3>Software Developers &amp; Solo Builders</h3>
-        <p>Organize repositories, manage feature sprints using the 6-stage Scrum pipeline, and cut AI API costs using
-          <span class="brand-orange">BYOK OpenRouter</span> &amp; <span class="brand-orange">GitHub PAT</span> tokens.
+        <p>Organize repositories, manage feature sprints using the 6-stage Projects pipeline, and cut AI API costs using
+          <span class="brand-orange">BYOK OpenRouter</span> &amp; <span class="brand-orange">Encrypted API</span>
+          tokens.
         </p>
       </article>
 
@@ -558,8 +746,8 @@
           </svg>
         </div>
         <h3>Students, Scholars &amp; Researchers</h3>
-        <p>Store research papers offline, organize bibliography citations, and use Bhagavad Gita focus timers to study
-          without social media interruptions.</p>
+        <p>Store research papers offline, organize bibliography citations, manage peer-review checklists, and prepare
+          study goals without social media interruptions.</p>
       </article>
 
       <article class="who-card reveal-up">
@@ -597,12 +785,12 @@
       </div>
       <div class="de-info">
         <h3>Who Can Download It Right Now?</h3>
-        <p>Anyone with an <strong>Android smartphone (Android 10+)</strong> can download <span
+        <p>Anyone with an <strong>Android smartphone (Android 10+)</strong> can get <span
             class="brand-orange">Pariyojana</span> for <span class="brand-orange">100% FREE ($0)</span>. Zero
           registration, zero accounts, zero internet for core tasks.</p>
       </div>
-      <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-" class="btn btn-primary de-btn" target="_blank"
-        rel="noopener noreferrer">Get App APK ($0)</a>
+      <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+        rel="noopener noreferrer" class="btn btn-primary de-btn">Install on Google Play</a>
     </div>
   </section>
 
@@ -636,10 +824,9 @@
 
       <div class="sanskrit-card reveal-up">
         <div class="sk-symbol">योगः कर्मसु</div>
-        <h3>Sanskrit Wisdom &amp; Deep Focus</h3>
-        <p>Incorporates ancient Indian focus philosophy (<em>"Yoga is excellence in action" — BG 2.50</em>). The
-          integrated Pomodoro timer displays 15 curated Sanskrit shlokas to calm your mind and help you maintain deep
-          focus during work sprints.</p>
+        <h3>Sanskrit Wisdom &amp; Disciplined Action</h3>
+        <p>Rooted in ancient Indian philosophy (<em>"Yoga is excellence in action" — BG 2.50</em>). Pariyojana champions
+          purposeful focus, craft mastery, and noble action to turn raw ideas into shipped achievements.</p>
       </div>
 
       <div class="sanskrit-card reveal-up">
@@ -652,12 +839,157 @@
     </div>
   </section>
 
+  <!-- ══════════ SPECIAL GOOGLE PLAY STORE CARD (Apple-Style Bento) ══════════ -->
+  <section class="gplay-section" id="google-play" aria-labelledby="gplayHeading">
+    <div class="gplay-container">
+      <div class="gplay-hero-card reveal-up" id="gplayCard">
+        <div class="gplay-ambient-glow" aria-hidden="true"></div>
+
+        <!-- Header row with radar pulse & badges -->
+        <div class="gplay-top-header">
+          <div class="gplay-radar-wrap">
+            <span class="radar-ping"></span>
+            <span class="radar-core"></span>
+            <span class="radar-label">OFFICIAL GOOGLE PLAY STORE RELEASE · LIVE WORLDWIDE</span>
+          </div>
+          <div class="gplay-security-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>Play Protect Certified Target · Zero Trackers</span>
+          </div>
+        </div>
+
+        <div class="gplay-content-grid">
+          <!-- Left Column: App Icon & Official Metadata -->
+          <div class="gplay-meta-col">
+            <div class="gplay-icon-box">
+              <img src="logo.webp" alt="Pariyojana Logo" class="gplay-app-icon" loading="lazy" decoding="async"
+                onerror="this.src='app_logo.png'">
+              <div class="gplay-verified-check" title="Verified App">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#10B981">
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="gplay-info-text">
+              <h2 id="gplayHeading" class="gplay-title">
+                Pariyojana on <span class="brand-orange">Google Play</span>
+              </h2>
+              <div class="gplay-dev-line">
+                <span>By <strong>Naveen Telasang</strong></span>
+                <span class="gplay-dot">·</span>
+                <span class="india-badge">Made in India 🇮🇳</span>
+              </div>
+              <p class="gplay-desc-text">
+                The full sovereign Pariyojana experience is officially live on the Google Play Store.
+                100% Free ($0), zero advertising SDKs, zero user analytics, and complete local hardware-level SQLCipher
+                encryption.
+              </p>
+              <div class="gplay-highlights-strip">
+                <span class="gh-pill" id="gplayRatingPill">★ 5.0 Rated</span>
+                <span class="gh-pill" id="gplayDownloadsPill">10+ Installs</span>
+                <span class="gh-pill" id="gplayVersionPill">v1.3.0 Live</span>
+                <span class="gh-pill" id="gplayUpdatedPill">Updated Nov 30, 2026</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Production Release & Direct Action -->
+          <div class="gplay-action-col">
+            <!-- Dynamic Google Play Production Release Card -->
+            <div class="gplay-countdown-card" id="gplayCountdownCard"
+              style="border-color:rgba(16,185,129,0.3);background:linear-gradient(135deg,rgba(16,185,129,0.06),rgba(0,0,0,0.5));">
+              <div class="cd-header">
+                <span class="radar-ping" style="width:8px;height:8px;background:#10B981;"></span>
+                <span class="cd-title" style="color:#10B981;" id="cdTitle">OFFICIAL PRODUCTION RELEASE IS LIVE
+                  NOW</span>
+              </div>
+
+              <!-- Dynamic Live Google Play Store Sync Badge & Refresh Control -->
+              <div class="gplay-live-sync-banner" id="gplaySyncStatusBanner">
+                <div class="gplay-sync-indicator">
+                  <span class="live-pulse-dot" style="width:7px;height:7px;"></span>
+                  <span class="gplay-sync-label">GOOGLE PLAY SYNCED: <strong id="gplaySyncVersion">v1.3.0</strong>
+                    (<span id="gplaySyncDate">Nov 30, 2026</span>)</span>
+                </div>
+                <button class="btn-check-updates" id="btnCheckUpdates" onclick="forceRefreshPlayStoreData()"
+                  type="button" title="Fetch newest update from Google Play Store" aria-label="Check store updates">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M23 4v6h-6"></path>
+                    <path d="M1 20v-6h6"></path>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+                  <span>Sync Store</span>
+                </button>
+              </div>
+
+              <p class="cd-subtext" id="cdSubtext" style="font-size:1.02rem;line-height:1.6;margin:12px 0 6px;">
+                🎉 <strong>PARIYOJANA has officially launched on the Google Play Store!</strong> Download today on any
+                Android device (Android 10+) to experience complete offline-first privacy, local AES-256 database
+                protection, zero telemetry, and zero subscriptions ($0).
+              </p>
+            </div>
+
+            <!-- Dual Action CTAs -->
+            <div class="gplay-buttons-row">
+              <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+                rel="noopener noreferrer" class="btn btn-preregister" id="preRegisterBtn" style="text-decoration:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 22V2l18 10L3 22z" />
+                </svg>
+                <span>Install on Google Play</span>
+              </a>
+
+              <button onclick="toggleChangelogModal()" class="btn btn-secondary gplay-changelog-btn" type="button"
+                id="gplayChangelogBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span id="gplayChangelogBtnText">What's New in v1.3.0</span>
+              </button>
+
+              <button onclick="togglePreRegisterModal()" class="btn btn-ghost gplay-apk-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Store QR Code</span>
+              </button>
+            </div>
+
+            <!-- Jump to Verified Data Safety -->
+            <div class="gplay-safety-link-wrap">
+              <a href="#data-safety" class="gplay-safety-jump-btn">
+                <span class="gsjb-icon">🛡️</span>
+                <span class="gsjb-text">Google Play Verified Data Safety Audit (0% Shared · Encrypted)</span>
+                <span class="gsjb-arrow">Inspect Standard ↓</span>
+              </a>
+            </div>
+
+            <p class="gplay-reassurance">
+              🔒 100% Free ($0), zero advertising trackers, and zero telemetry. Hardware-level SQLCipher encryption on
+              Android.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ══════════ SECTION 7: FEATURES — MAGAZINE GRID LAYOUT ══════════ -->
   <section class="features" id="features" aria-labelledby="featuresHeading">
     <div class="section-header">
-      <span class="section-badge">8 CORE SYSTEM MODULES</span>
+      <span class="section-badge">7 CORE SYSTEM MODULES</span>
       <h2 id="featuresHeading" class="reveal-up">State-of-the-Art Core System Modules</h2>
-      <p class="section-sub reveal-up">8 native engines built into <span class="brand-orange">Pariyojana</span> — all
+      <p class="section-sub reveal-up">7 native engines built into <span class="brand-orange">Pariyojana</span> — all
         offline-first, all encrypted, all <span class="brand-orange">100% free</span>.</p>
     </div>
 
@@ -673,12 +1005,12 @@
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 01 / 08</span>
+          <span class="feat-module-tag">MODULE 01 / 07</span>
           <span class="feat-badge">🔒 Encrypted Vault</span>
         </div>
         <h3 class="feat-title">Idea Vault &amp; Promotion</h3>
         <p class="feat-desc">Cherish and capture raw thoughts instantly. With 1 tap, promote any note into a full
-          6-stage Scrum project, study paper, or career job application.</p>
+          6-stage Project, study paper, or career job application.</p>
         <div class="feat-metrics">
           <div class="feat-metric"><span>1-Tap</span>Promotion</div>
           <div class="feat-metric"><span>0%</span>Data Loss</div>
@@ -696,7 +1028,7 @@
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 02 / 08</span>
+          <span class="feat-module-tag">MODULE 02 / 07</span>
           <span class="feat-badge">⭐ Recommended</span>
         </div>
         <h3 class="feat-title">BYOK AI Manual Switcher</h3>
@@ -707,7 +1039,7 @@
           <div class="feat-metric"><span>Free</span>Models Available</div>
           <div class="feat-metric"><span>Manual</span>Model Switch</div>
         </div>
-        <div class="feat-tags"><span>OpenRouter</span><span>GitHub PAT</span><span>Manual Switcher</span></div>
+        <div class="feat-tags"><span>OpenRouter</span><span>Encrypted Keystore</span><span>Manual Switcher</span></div>
       </article>
 
       <!-- MODULE 03 -->
@@ -720,17 +1052,18 @@
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 03 / 08</span>
-          <span class="feat-badge">📋 Agile Pipeline</span>
+          <span class="feat-module-tag">MODULE 03 / 07</span>
+          <span class="feat-badge">📋 Projects Pipeline</span>
         </div>
-        <h3 class="feat-title">6-Stage Scrum Board</h3>
-        <p class="feat-desc">Drag and drop project tasks through 6 visual pipeline stages: Backlog → Sprint → In Progress → QA → Security Audit → Shipped.</p>
+        <h3 class="feat-title">6-Stage Projects Pipeline</h3>
+        <p class="feat-desc">Drag and drop project tasks through 6 visual pipeline stages: Backlog → Sprint → In
+          Progress → QA → Security Audit → Shipped.</p>
         <div class="feat-metrics">
           <div class="feat-metric"><span>6</span>Pipeline Stages</div>
-          <div class="feat-metric"><span>Visual</span>Sprint Drag</div>
+          <div class="feat-metric"><span>Visual</span>Progress Drag</div>
           <div class="feat-metric"><span>Offline</span>No Sync Needed</div>
         </div>
-        <div class="feat-tags"><span>Visual Kanban</span><span>6 Stages</span><span>Progress Tracker</span></div>
+        <div class="feat-tags"><span>Visual Pipeline</span><span>6 Stages</span><span>Progress Tracker</span></div>
       </article>
 
       <!-- MODULE 04 -->
@@ -743,56 +1076,36 @@
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 04 / 08</span>
+          <span class="feat-module-tag">MODULE 04 / 07</span>
           <span class="feat-badge">🌐 World of Science</span>
         </div>
         <h3 class="feat-title">World of Science Revisions Hub</h3>
-        <p class="feat-desc">Store study PDFs, detect SSRN submission stalls, manage peer-review action item checklists, and auto-generate scientific AI rebuttal letters to journal reviewers.</p>
+        <p class="feat-desc">Store study PDFs, detect SSRN submission stalls, manage peer-review action item checklists,
+          and auto-generate scientific AI rebuttal letters to journal reviewers.</p>
         <div class="feat-metrics">
           <div class="feat-metric"><span>SSRN</span>Stall Alert</div>
           <div class="feat-metric"><span>AI</span>Rebuttal Letter</div>
           <div class="feat-metric"><span>Peer</span>Review Tasks</div>
         </div>
-        <div class="feat-tags"><span>World of Science</span><span>Reviewer Tasks</span><span>AI Rebuttal Generator</span></div>
+        <div class="feat-tags"><span>World of Science</span><span>Reviewer Tasks</span><span>AI Rebuttal
+            Generator</span></div>
       </article>
 
       <!-- MODULE 05 -->
-      <article class="feat-card feat-card--gold reveal-up">
-        <div class="feat-num">05</div>
-        <div class="feat-icon-wrap feat-icon--gold">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 6v6l4 2" />
-          </svg>
-        </div>
-        <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 05 / 08</span>
-          <span class="feat-badge">📜 Sanskrit Wisdom</span>
-        </div>
-        <h3 class="feat-title">Pomodoro + Gita Focus Shield</h3>
-        <p class="feat-desc">Deep work sprints with 15 Bhagavad Gita stoic wisdom verses to maintain unwavering mental clarity, plus offline Vadya ambient soundscapes for flow state.</p>
-        <div class="feat-metrics">
-          <div class="feat-metric"><span>15</span>Sanskrit Verses</div>
-          <div class="feat-metric"><span>Vadya</span>Soundscapes</div>
-          <div class="feat-metric"><span>Custom</span>Sprint Length</div>
-        </div>
-        <div class="feat-tags"><span>15 Shlokas</span><span>Sanskrit Wisdom</span><span>Vadya Audio</span></div>
-      </article>
-
-      <!-- MODULE 06 -->
       <article class="feat-card feat-card--coral reveal-up">
-        <div class="feat-num">06</div>
+        <div class="feat-num">05</div>
         <div class="feat-icon-wrap feat-icon--coral">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 06 / 08</span>
+          <span class="feat-module-tag">MODULE 05 / 07</span>
           <span class="feat-badge">🛡️ KeySafe &amp; RAM Zeroing</span>
         </div>
         <h3 class="feat-title">Biometric KeySafe &amp; Anti-Forensics</h3>
-        <p class="feat-desc">Biometric fingerprint authenticated vault partition with Master API KeySafe and Anti-Forensic RAM Zeroing that instantly wipes decrypted keys from memory on lock.</p>
+        <p class="feat-desc">Biometric fingerprint authenticated vault partition with Master API KeySafe and
+          Anti-Forensic RAM Zeroing that instantly wipes decrypted keys from memory on lock.</p>
         <div class="feat-metrics">
           <div class="feat-metric"><span>RAM</span>Zero-Memory Wipe</div>
           <div class="feat-metric"><span>AES-256</span>SQLCipher</div>
@@ -801,9 +1114,9 @@
         <div class="feat-tags"><span>RAM Zeroing</span><span>Biometric Vault</span><span>DRM Shield</span></div>
       </article>
 
-      <!-- MODULE 07 -->
+      <!-- MODULE 06 -->
       <article class="feat-card feat-card--mint reveal-up">
-        <div class="feat-num">07</div>
+        <div class="feat-num">06</div>
         <div class="feat-icon-wrap feat-icon--mint">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -811,11 +1124,12 @@
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 07 / 08</span>
+          <span class="feat-module-tag">MODULE 06 / 07</span>
           <span class="feat-badge">💼 Career Analytics</span>
         </div>
         <h3 class="feat-title">Job Application Tracker</h3>
-        <p class="feat-desc">Track every job application from Applied to Interview and Offer, with built-in salary analytics and AI-powered cover letter generation using your BYOK key.</p>
+        <p class="feat-desc">Track every job application from Applied to Interview and Offer, with built-in salary
+          analytics and AI-powered cover letter generation using your BYOK key.</p>
         <div class="feat-metrics">
           <div class="feat-metric"><span>Full</span>Pipeline Track</div>
           <div class="feat-metric"><span>AI</span>Cover Letter</div>
@@ -824,20 +1138,21 @@
         <div class="feat-tags"><span>Job Pipeline</span><span>Salary Tracker</span><span>AI Cover Letters</span></div>
       </article>
 
-      <!-- MODULE 08 -->
+      <!-- MODULE 07 -->
       <article class="feat-card feat-card--amber reveal-up">
-        <div class="feat-num">08</div>
+        <div class="feat-num">07</div>
         <div class="feat-icon-wrap feat-icon--amber">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
         </div>
         <div class="feat-meta">
-          <span class="feat-module-tag">MODULE 08 / 08</span>
+          <span class="feat-module-tag">MODULE 07 / 07</span>
           <span class="feat-badge">⚡ 120 FPS Engine</span>
         </div>
         <h3 class="feat-title">120 FPS High-Refresh Engine &amp; Heatmap</h3>
-        <p class="feat-desc">Hardware-accelerated rendering pipeline with isolated repaint boundaries and a 30-day activity heatmap tracking continuous development streaks.</p>
+        <p class="feat-desc">Hardware-accelerated rendering pipeline with isolated repaint boundaries and a 30-day
+          activity heatmap tracking continuous development streaks.</p>
         <div class="feat-metrics">
           <div class="feat-metric"><span>120+</span>FPS Butter Smooth</div>
           <div class="feat-metric"><span>30-Day</span>Habit Heatmap</div>
@@ -846,6 +1161,334 @@
         <div class="feat-tags"><span>120 FPS</span><span>Zero Lag</span><span>Habit Heatmap</span></div>
       </article>
 
+    </div>
+  </section>
+
+  <!-- ══════════ APPLE-STYLE CINEMA VIDEO THEATER ══════════ -->
+  <section class="apple-cinema-section" id="videos" aria-labelledby="cinemaHeading">
+    <div class="apple-cinema-container">
+      <div class="apple-eyebrow-center">
+        <span class="apple-pill-badge">CINEMATIC SHOWCASE · WATCH THE FILMS</span>
+      </div>
+
+      <h2 id="cinemaHeading" class="apple-cinema-title reveal-up">
+        Watch <span class="brand-orange">Pariyojana</span> in Action.
+      </h2>
+      <p class="apple-cinema-sub reveal-up">
+        Direct from the creator. Experience the vision, the encrypted architecture, and the complete interactive
+        walkthrough.
+      </p>
+
+      <!-- Apple-style Interactive Film Selector -->
+      <!-- Apple-style Interactive Film Selector -->
+      <div class="cinema-switcher-wrap reveal-up">
+        <div class="cinema-switcher" role="tablist" aria-label="Select video film">
+          <button class="cinema-tab-btn active" id="btnFilm1" role="tab" aria-selected="true" data-film="film1"
+            data-video="1dJP5K6dsPA" data-title="PARIYOJANA — Your Vault. Your Rules. (Official Launch)"
+            data-meta="Official Launch Film · 100% Free ($0) Forever · Indian Software Sovereignty"
+            data-link="https://youtu.be/1dJP5K6dsPA">
+            <span class="tab-icon">🎬</span>
+            <span class="tab-text">Official Launch Film</span>
+            <span class="tab-badge">Featured</span>
+          </button>
+          <button class="cinema-tab-btn" id="btnFilm2" role="tab" aria-selected="false" data-film="film2"
+            data-video="jtl-qX0KhoQ" data-title="Never Lose a Brilliant Idea Again: The 0.4s Vault"
+            data-meta="The 0.4s Vault Walkthrough · Instant Capture · Offline-First AES-256 Encryption · BYOK AI"
+            data-link="https://youtu.be/jtl-qX0KhoQ">
+            <span class="tab-icon">⚡</span>
+            <span class="tab-text">The 0.4s Vault</span>
+            <span class="tab-badge">Deep Dive</span>
+          </button>
+          <button class="cinema-tab-btn" id="btnFilm3" role="tab" aria-selected="false" data-film="film3"
+            data-video="grc_compliance" data-title="PARIYOJANA — Sovereign GRC Compliance Armor (8K Master)"
+            data-meta="Official Sovereign GRC Compliance Armor · GDPR · NIST FIPS-204 · DPDPA 2023 · OWASP Mobile Top 10 · SQLCipher AES-256"
+            data-link="https://pariyojana.gt.tc/grc_16_9_1080p.mp4">
+            <span class="tab-icon">🛡️</span>
+            <span class="tab-text">GRC Compliance Armor</span>
+            <span class="tab-badge">Sovereign 8K</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Titanium Hardware / Cinema Frame -->
+      <div class="cinema-theater-frame reveal-up">
+        <div class="cinema-glow-backdrop" aria-hidden="true"></div>
+        <div class="cinema-bezel">
+          <!-- Top bar with hardware details -->
+          <div class="cinema-topbar">
+            <div class="cinema-hardware-pills">
+              <span class="cinema-hw-pill">● 4K ULTRA HD</span>
+              <span class="cinema-hw-pill">SPATIAL STEREO</span>
+              <span class="cinema-hw-pill">OFFICIAL 60FPS</span>
+              <button class="cinema-hw-pill cinema-sound-pill" id="cinemaSoundBtn" type="button"
+                aria-label="Toggle video sound">
+                <span id="cinemaSoundIcon">🔇</span>
+                <span id="cinemaSoundText">MUTED · TAP FOR AUDIO 🔊</span>
+              </button>
+              <button class="cinema-hw-pill cinema-cc-pill active" id="cinemaCcBtn" type="button"
+                aria-label="Toggle closed captions">
+                <span id="cinemaCcIcon">💬</span>
+                <span id="cinemaCcText">CC ON</span>
+              </button>
+            </div>
+            <div class="cinema-live-indicator">
+              <span class="live-dot-pulse"></span>
+              <span id="cinemaActiveLabel">PLAYING: OFFICIAL LAUNCH FILM</span>
+            </div>
+          </div>
+
+          <!-- Video Player Iframe Container -->
+          <div class="cinema-viewport">
+            <div class="cinema-unmute-badge" id="cinemaUnmuteOverlay" role="button" tabindex="0"
+              title="Click to play music">
+              <span class="cub-icon">🔊</span>
+              <span class="cub-text">Tap to Play with Music</span>
+            </div>
+            <iframe id="cinemaIframe"
+              src="https://www.youtube-nocookie.com/embed/1dJP5K6dsPA?autoplay=1&amp;mute=1&amp;enablejsapi=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;cc_load_policy=1&amp;hl=en"
+              title="Pariyojana Cinema Player" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+            <video id="cinemaVideoEl" src="grc_16_9_1080p.mp4" controls playsinline preload="metadata"
+              style="display:none; width:100%; height:100%; border-radius:12px; object-fit:contain; background:#000;"></video>
+          </div>
+
+          <!-- Cinema Bottom Details Bar & Aligned Captions -->
+          <div class="cinema-infobar">
+            <div class="cinema-infobar-left">
+              <div class="cinema-badge-strip">
+                <span class="cinema-badge-pill" id="cinemaBadgeType">FEATURED · MASTER</span>
+                <span class="cinema-badge-pill cinema-badge-cc" id="cinemaBadgeCc">● ALIGNED SUBTITLES (EN)</span>
+              </div>
+              <h3 id="cinemaVideoTitle" class="cinema-current-title">PARIYOJANA — Your Vault. Your Rules. (Official
+                Launch)</h3>
+              <p id="cinemaVideoMeta" class="cinema-current-meta">Official Launch Film · 100% Free ($0) Forever · Indian
+                Software Sovereignty</p>
+
+              <!-- Aligned Website Live Caption Strip -->
+              <div class="cinema-caption-strip" id="cinemaCaptionStrip">
+                <div class="ccs-header">
+                  <span class="ccs-tag"><span class="ccs-pulse"></span> ALIGNED WITH PARIYOJANA.GT.TC</span>
+                  <span class="ccs-time" id="cinemaCaptionTime">00:00 — CORE MISSION</span>
+                </div>
+                <p class="ccs-text" id="cinemaLiveCaptionText">
+                  "Your intellectual property belongs to you. Zero tracking, zero subscriptions, zero compromises."
+                </p>
+              </div>
+            </div>
+
+            <div class="cinema-infobar-right">
+              <button class="cinema-transcript-btn" id="cinemaTranscriptBtn" type="button" aria-expanded="false"
+                aria-controls="cinemaTranscriptDrawer">
+                <span class="ctb-icon">📜</span>
+                <span class="ctb-text">Transcript &amp; Subtitles</span>
+                <span class="ctb-arrow">▾</span>
+              </button>
+              <a href="https://youtu.be/1dJP5K6dsPA" id="cinemaYtLink" target="_blank" rel="noopener noreferrer"
+                class="cinema-yt-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+                <span>Watch on YouTube</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Cinema Aligned Transcript & Timed Captions Drawer -->
+          <div class="cinema-transcript-drawer" id="cinemaTranscriptDrawer" aria-hidden="true">
+            <div class="transcript-drawer-inner">
+              <div class="transcript-drawer-top">
+                <div class="tdt-meta">
+                  <span class="tdt-dot"></span>
+                  <span class="tdt-title">Synchronized Audio Subtitles &amp; Direct Jump Cuepoints</span>
+                </div>
+                <div class="tdt-site-tag">
+                  Aligned with <a href="https://pariyojana.gt.tc/" target="_blank"
+                    rel="noopener noreferrer">pariyojana.gt.tc</a>
+                </div>
+              </div>
+              <div class="transcript-cues-list" id="cinemaTranscriptList">
+                <!-- Dynamically rendered by script.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Apple Keynote Spec Callouts Grid Under Cinema -->
+      <div class="cinema-specs-grid reveal-up">
+        <div class="cinema-spec-card">
+          <div class="spec-number brand-orange">$0</div>
+          <div class="spec-title">Dollar-Zero Forever</div>
+          <p class="spec-desc">No paywalls, no monthly subscription fees, and zero tracking SDKs.</p>
+        </div>
+        <div class="cinema-spec-card">
+          <div class="spec-number brand-orange">AES-256</div>
+          <div class="spec-title">Hardware HSM Encrypted</div>
+          <p class="spec-desc">SQLCipher encrypted SQLite database at rest with Android Keystore backed keys.</p>
+        </div>
+        <div class="cinema-spec-card">
+          <div class="spec-number brand-orange">BYOK</div>
+          <div class="spec-title">OpenRouter AI Freedom</div>
+          <p class="spec-desc">Bring your free OpenRouter API key. Switch models in 1 tap without middleman markups.</p>
+        </div>
+        <div class="cinema-spec-card">
+          <div class="spec-number brand-orange">100%</div>
+          <div class="spec-title">Offline Execution</div>
+          <p class="spec-desc">Your notes, projects, 6-stage project board, and research papers execute completely
+            offline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ SECTION: OFFICIAL SOCIAL MEDIA & COMMUNITY ══════════ -->
+  <section class="social-channels-section" id="social" aria-labelledby="socialHeading">
+    <div class="section-header">
+      <span class="section-badge">COMMUNITY &amp; CHANNELS</span>
+      <h2 id="socialHeading">Connect Across Our <span class="brand-orange">Official Handles</span></h2>
+      <p class="section-sub">Watch multilingual showcases in 15+ Indian &amp; 15+ Global Languages, get real-time
+        feature announcements, or message the creator directly.</p>
+    </div>
+
+    <div class="social-grid">
+      <!-- Card 1: YouTube -->
+      <a href="https://www.youtube.com/channel/UCxFSJ3pjda4GJjdfEvcJwNg" target="_blank" rel="noopener noreferrer"
+        class="social-card social-card-yt">
+        <div class="sc-thumb-wrap">
+          <img src="thumbnails/viral_website_live.webp" alt="Pariyojana YouTube Showcase" class="sc-thumb-img"
+            loading="lazy" decoding="async">
+          <div class="sc-thumb-overlay"></div>
+          <span class="sc-thumb-pill sc-pill-yt">▶ 4K LAUNCH FILM &amp; SHORTS</span>
+        </div>
+        <div class="sc-content">
+          <div>
+            <div class="sc-header">
+              <div class="sc-icon-wrap">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+              </div>
+              <span class="sc-badge">OFFICIAL YOUTUBE</span>
+            </div>
+            <div class="sc-body">
+              <h3 class="sc-title">YouTube Channel</h3>
+              <span class="sc-handle">@pariyojanaofficial</span>
+              <p class="sc-desc">Subscribe to watch cinematic 4K launch films, in-depth feature demos, and upcoming
+                trailers in <strong>15+ Indian Languages</strong> &amp; <strong>15+ Global Languages</strong>.</p>
+            </div>
+          </div>
+          <div class="sc-action">
+            <span>Subscribe &amp; Watch</span>
+            <span>→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 2: Instagram -->
+      <a href="https://www.instagram.com/pariyojanaofficial?xtok=ZjB2YzR0eTV1aGJ2" target="_blank"
+        rel="noopener noreferrer" class="social-card social-card-insta">
+        <div class="sc-thumb-wrap">
+          <img src="thumbnails/viral_shorts_launch.webp" alt="Pariyojana Instagram Reels" class="sc-thumb-img"
+            loading="lazy" decoding="async">
+          <div class="sc-thumb-overlay"></div>
+          <span class="sc-thumb-pill sc-pill-insta">✦ REELS &amp; MILESTONES</span>
+        </div>
+        <div class="sc-content">
+          <div>
+            <div class="sc-header">
+              <div class="sc-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </div>
+              <span class="sc-badge">OFFICIAL INSTAGRAM</span>
+            </div>
+            <div class="sc-body">
+              <h3 class="sc-title">Instagram Community</h3>
+              <span class="sc-handle">@pariyojanaofficial</span>
+              <p class="sc-desc">Follow for daily development milestones, sovereign privacy insights, architecture
+                deep-dives, and behind-the-scenes engineering reels.</p>
+            </div>
+          </div>
+          <div class="sc-action">
+            <span>Follow @pariyojanaofficial</span>
+            <span>→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 3: Support Email -->
+      <a href="mailto:PariyojanaOfficial2026@gmail.com" class="social-card social-card-mail">
+        <div class="sc-thumb-wrap">
+          <img src="thumbnails/viral_why_choose_vault.webp" alt="Pariyojana Developer Desk" class="sc-thumb-img"
+            loading="lazy" decoding="async">
+          <div class="sc-thumb-overlay"></div>
+          <span class="sc-thumb-pill sc-pill-mail">🛡️ DIRECT VAULT DESK</span>
+        </div>
+        <div class="sc-content">
+          <div>
+            <div class="sc-header">
+              <div class="sc-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <span class="sc-badge">OFFICIAL SUPPORT</span>
+            </div>
+            <div class="sc-body">
+              <h3 class="sc-title">Developer Desk</h3>
+              <span class="sc-handle">PariyojanaOfficial2026@gmail.com</span>
+              <p class="sc-desc">Direct inquiry desk for bug reports, security reviews, feature suggestions, or academic
+                research collaboration. Direct reply guaranteed.</p>
+            </div>
+          </div>
+          <div class="sc-action">
+            <span>Send Official Email</span>
+            <span>→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Card 4: Portfolio / Lab -->
+      <a href="https://naveencyber.gt.tc/?i=1" target="_blank" rel="noopener noreferrer"
+        class="social-card social-card-lab">
+        <div class="sc-thumb-wrap">
+          <img src="thumbnails/viral_secret_weapon.webp" alt="Creator Laboratory & Research" class="sc-thumb-img"
+            loading="lazy" decoding="async">
+          <div class="sc-thumb-overlay"></div>
+          <span class="sc-thumb-pill sc-pill-lab">⚡ RESEARCH &amp; ARCHITECTURE</span>
+        </div>
+        <div class="sc-content">
+          <div>
+            <div class="sc-header">
+              <div class="sc-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+              </div>
+              <span class="sc-badge">SOLO ARCHITECT</span>
+            </div>
+            <div class="sc-body">
+              <h3 class="sc-title">Creator Laboratory</h3>
+              <span class="sc-handle">naveencyber.gt.tc</span>
+              <p class="sc-desc">Explore Naveen Telasang's cybersecurity portfolio, cryptography research, independent
+                software architecture, and companion systems.</p>
+            </div>
+          </div>
+          <div class="sc-action">
+            <span>Explore Creator Lab</span>
+            <span>→</span>
+          </div>
+        </div>
+      </a>
     </div>
   </section>
 
@@ -862,73 +1505,23 @@
         <div class="sim-notch"></div>
         <div class="sim-header">
           <div class="sim-logo-row">
-            <img src="app_logo.png" alt="" class="sim-logo-img" onerror="this.style.display='none'">
+            <img src="logo.webp" alt="" class="sim-logo-img" loading="lazy" decoding="async"
+              onerror="this.src='app_logo.png'">
             <span class="sim-title"><span class="brand-orange">Pariyojana</span></span>
           </div>
           <span class="sim-enc">🔒 Android HSM</span>
         </div>
 
         <div class="sim-tabs" role="tablist">
-          <button class="stab stab--on" onclick="simTab('timer')" id="t-timer" role="tab" aria-selected="true">🎯
-            Timer</button>
-          <button class="stab" onclick="simTab('kanban')" id="t-kanban" role="tab">📋 Scrum</button>
-          <button class="stab" onclick="simTab('vault')" id="t-vault" role="tab">💡 Vault</button>
-          <button class="stab" onclick="simTab('token')" id="t-token" role="tab">⚡ BYOK</button>
+          <button class="stab stab--on" onclick="simTab('vault')" id="t-vault" role="tab" aria-selected="true">💡
+            Vault</button>
+          <button class="stab" onclick="simTab('token')" id="t-token" role="tab" aria-selected="false">⚡ BYOK
+            AI</button>
         </div>
 
         <div class="sim-view-wrap">
-          <!-- Timer -->
-          <div class="sv sv--on" id="v-timer">
-            <div class="sv-gita">
-              <div class="sv-sanskrit" id="svSanskrit">योगः कर्मसु कौशलम्</div>
-              <div class="sv-trans" id="svTrans">Excellence in action is true Yoga — BG 2.50</div>
-            </div>
-            <div class="timer-ring">
-              <svg viewBox="0 0 120 120">
-                <circle class="tr-bg" cx="60" cy="60" r="50" />
-                <circle class="tr-fill" id="trFill" cx="60" cy="60" r="50" />
-              </svg>
-              <div class="timer-center">
-                <div class="timer-time" id="timerTime">25:00</div>
-                <div class="timer-lbl">FOCUS</div>
-              </div>
-            </div>
-            <div class="dur-row">
-              <button class="dur" onclick="setDur(15)">15m</button>
-              <button class="dur dur--on" onclick="setDur(25)">25m</button>
-              <button class="dur" onclick="setDur(45)">45m</button>
-              <button class="dur" onclick="setDur(60)">60m</button>
-            </div>
-            <div class="timer-btns">
-              <button class="tbtn" onclick="resetTimer()">↺</button>
-              <button class="tbtn tbtn--play" id="playBtn" onclick="toggleTimer()">▶</button>
-              <button class="tbtn" onclick="nextShloka()">📜</button>
-            </div>
-          </div>
-
-          <!-- Kanban -->
-          <div class="sv" id="v-kanban">
-            <div class="kanban-cols">
-              <div class="kcol">
-                <div class="kcol-hd">📌 Backlog</div>
-                <div class="kcard">⚡ OpenRouter Free AI</div>
-                <div class="kcard">🧠 GitHub PAT Token</div>
-              </div>
-              <div class="kcol">
-                <div class="kcol-hd">🏃 In Progress</div>
-                <div class="kcard kcard--on">Pariyojana App</div>
-                <div class="kcard">Vadya Player</div>
-              </div>
-              <div class="kcol">
-                <div class="kcol-hd">✅ Done</div>
-                <div class="kcard kcard--done">SQLCipher DB</div>
-                <div class="kcard kcard--done">Focus Shield</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Vault -->
-          <div class="sv" id="v-vault">
+          <!-- Vault (Active by default) -->
+          <div class="sv sv--on" id="v-vault">
             <div class="vault-list">
               <div class="vitem">
                 <div class="vitem-title">💡 OpenRouter DeepSeek Free Model</div>
@@ -939,8 +1532,12 @@
                 <div class="vitem-tags"><span class="vtag">Security</span><span class="vtag">→ Research</span></div>
               </div>
               <div class="vitem">
-                <div class="vitem-title">🎵 Vadya Ambient Soundscapes</div>
-                <div class="vitem-tags"><span class="vtag">Audio</span><span class="vtag">→ Project</span></div>
+                <div class="vitem-title">🔬 World of Science Revisions Pipeline</div>
+                <div class="vitem-tags"><span class="vtag">SSRN</span><span class="vtag">→ Research</span></div>
+              </div>
+              <div class="vitem">
+                <div class="vitem-title">💼 Career Job Tracker &amp; AI Cover Letters</div>
+                <div class="vitem-tags"><span class="vtag">Career</span><span class="vtag">→ Active</span></div>
               </div>
             </div>
           </div>
@@ -950,11 +1547,25 @@
             <div class="byok-wrap">
               <textarea id="byokInput" class="byok-ta" rows="3"
                 placeholder="Paste your OpenRouter prompt here...">Analyze zero-trust architecture paper using OpenRouter free DeepSeek model and summarize key security findings.</textarea>
-              <button class="btn btn-primary byok-btn" onclick="calcTokens()">⚡ Check Token Savings</button>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+                <button class="btn btn-primary byok-btn" onclick="calcTokens()" type="button">⚡ Check Token
+                  Savings</button>
+                <button class="btn btn-ghost byok-btn" id="streamPromptBtn" type="button"
+                  style="border-color:rgba(0,229,255,0.4);color:#00E5FF;">🚀 Run Live AI Prompt Stream</button>
+              </div>
               <div class="byok-results">
                 <div class="byok-row"><span>Original</span><span id="bOrig">—</span></div>
                 <div class="byok-row"><span>Compressed</span><span id="bComp" class="green-val">—</span></div>
                 <div class="byok-row"><span>Saved</span><span id="bSaved" class="coral-val">—</span></div>
+              </div>
+              <div class="byok-token-stream" id="byokTokenStream">
+                <div class="byok-stream-meta">
+                  <span>MODEL: DEEPSEEK-R1 (FREE TEE)</span>
+                  <span>SPEED: 48.2 TOK/S</span>
+                  <span>LATENCY: 0MS CLOUD</span>
+                </div>
+                <div class="byok-stream-content" id="byokStreamContent"></div>
+                <span class="byok-stream-cursor"></span>
               </div>
             </div>
           </div>
@@ -971,7 +1582,12 @@
         <h2 id="devHeading">Created by<br><em class="accent-em">Naveen Telasang</em></h2>
         <p class="dev-bio">Systems Architect &amp; Security Researcher from India. Built <span
             class="brand-orange">Pariyojana</span> single-handedly to give users 100% control over their personal data,
-          projects, and daily focus without corporate ads or subscriptions.</p>
+          projects, and daily focus without corporate ads or subscriptions. Explore my <a
+            href="https://naveencyber.gt.tc/?i=1" target="_blank" rel="noopener noreferrer"
+            class="bio-accent-link">Portfolio</a>, reach out via <a href="mailto:PariyojanaOfficial2026@gmail.com"
+            class="bio-accent-link">Email</a>, or <a
+            href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+            rel="noopener noreferrer" class="bio-accent-link">Install on Google Play</a>.</p>
         <div class="dev-links">
           <a href="https://naveencyber.gt.tc/?i=1" class="dev-link" target="_blank" rel="noopener noreferrer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -979,20 +1595,44 @@
               <line x1="2" y1="12" x2="22" y2="12" />
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
-            Portfolio: naveencyber.gt.tc
+            <span>Portfolio</span>
           </a>
-          <a href="https://github.com/Naveen-21-Cyber" class="dev-link" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.youtube.com/channel/UCxFSJ3pjda4GJjdfEvcJwNg" class="dev-link" target="_blank"
+            rel="noopener noreferrer" title="Subscribe to Pariyojana on YouTube">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path
-                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.8 8.205 11.385.6.11.82-.26.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.63-5.37-12-12-12z" />
+                d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
             </svg>
-            GitHub: github.com/Naveen-21-Cyber
+            <span>YouTube</span>
+          </a>
+          <a href="https://www.instagram.com/pariyojanaofficial?xtok=ZjB2YzR0eTV1aGJ2" class="dev-link" target="_blank"
+            rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span>Instagram</span>
+          </a>
+          <a href="mailto:PariyojanaOfficial2026@gmail.com" class="dev-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span>Email</span>
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana"
+            class="dev-link dev-link-highlight" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 22V2l18 10L3 22z" />
+            </svg>
+            <span>Install on Google Play</span>
           </a>
           <a href="https://cyberbuddy.gt.tc/?i=1" class="dev-link" target="_blank" rel="noopener noreferrer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
-            Cyber Security Buddy: cyberbuddy.gt.tc
+            <span>Cyber Security Buddy</span>
           </a>
         </div>
       </div>
@@ -1000,11 +1640,18 @@
         <div class="doodle-card" id="doodleCard">
           <div class="dc-tape"></div>
           <div class="dc-logo-wrap">
-            <img src="app_logo.png" alt="Pariyojana" class="dc-logo" onerror="this.style.display='none'">
+            <img src="logo.webp" alt="Pariyojana" class="dc-logo" loading="lazy" decoding="async"
+              onerror="this.src='app_logo.png'">
           </div>
           <div class="dc-name">Naveen Telasang</div>
           <div class="dc-role">SYSTEMS ARCHITECT · SECURITY RESEARCHER</div>
           <div class="dc-crafted">✦ Crafted Solo in India · Zero Ads · Zero Subscriptions</div>
+          <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana"
+            class="dev-cmd-pill dev-prereg-pill" target="_blank" rel="noopener noreferrer"
+            style="text-decoration:none;">
+            <span>▶️ Install on Google Play</span>
+            <span>Open Store →</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1016,35 +1663,51 @@
       <span class="section-badge"><span class="brand-orange">100% FREE ($0)</span> &amp; OPEN SOURCE</span>
       <h2 id="downloadHeading">Ready To Organize Your Life?<br><em class="accent-em">Download <span
             class="brand-orange">Pariyojana</span> Today.</em></h2>
-      <p class="dl-sub">No sign-ups. No subscriptions ($0). No ads. No data harvesting.<br>Download the free Android APK
-        or view the open source code on GitHub.</p>
+      <p class="dl-sub">No sign-ups. No subscriptions ($0). No ads. No data harvesting.<br>Available now on the Google
+        Play
+        Store or scan the QR code below.</p>
+
+      <!-- Apple Keynote Optical Laser QR Code Scanner -->
+      <div class="dl-qr-keynote-wrap">
+        <div class="dl-qr-box">
+          <img src="qr.png" alt="Pariyojana Google Play Store QR Code" class="dl-qr-img" width="160" height="160"
+            loading="lazy">
+        </div>
+      </div>
       <div class="dl-actions">
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-" class="btn btn-primary" id="dlApkBtn" target="_blank"
-          rel="noopener noreferrer">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M12 2v13M5 9l7 7 7-7" />
-            <rect x="2" y="19" width="20" height="3" rx="1.5" />
-          </svg>
-          Download Android APK ($0 Free)
-        </a>
-        <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
+        <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" class="btn btn-primary"
+          id="dlApkBtn" target="_blank" rel="noopener noreferrer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.8 8.205 11.385.6.11.82-.26.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.63-5.37-12-12-12z" />
+            <path d="M3 22V2l18 10L3 22z" />
           </svg>
-          View Source Code on GitHub
+          <span id="dlApkBtnText">Install on Google Play</span>
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+          rel="noopener noreferrer" class="btn btn-ghost dl-play-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 22V2l18 10L3 22z" />
+          </svg>
+          Google Play Store
+        </a>
+        <a href="mailto:PariyojanaOfficial2026@gmail.com" class="btn btn-ghost">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          Contact Developer (Email)
         </a>
       </div>
 
       <div class="dl-oss-highlights">
         <span class="oss-chip">⭐ MIT Licensed</span>
-        <span class="oss-chip">🛡️ SQLCipher Encrypted</span>
-        <span class="oss-chip"> Made in India</span>
-        <span class="oss-chip">🔒 Hardware KeyStore Bound</span>
+        <span class="oss-chip">🛡️ SQLCipher AES-256</span>
+        <span class="oss-chip">🇮🇳 Made in India</span>
+        <span class="oss-chip">🔒 Hardware KeyStore</span>
+        <span class="oss-chip">📱 🟢 Live on Google Play</span>
       </div>
 
       <p class="dl-note">Requires Android 10+ · <span class="brand-orange">100% Encrypted</span> with SQLCipher &amp;
-        Android KeyStore TEE</p>
+        Android KeyStore TEE · Verified Secure</p>
     </div>
   </section>
 
@@ -1056,12 +1719,14 @@
       <p class="section-sub reveal-up">Send a message directly to Naveen Telasang.</p>
     </div>
     <div class="contact-wrap reveal-up">
-      <form action="https://formsubmit.co/naveencyber@proton.me" method="POST" class="contact-form" id="contactForm">
-        <input type="hidden" name="_csrf_token" id="csrfTokenVal" value="">
-        <input type="hidden" name="_subject" value="Pariyojana — Direct Website Message">
+      <form action="https://formsubmit.co/pariyojanaofficial2026@gmail.com" method="POST" class="contact-form"
+        id="contactForm">
+        <input type="hidden" name="_subject" value="Pariyojana — Direct Official Inquiry">
         <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="http://pariyojana.gt.tc/?msg=sent">
+        <input type="hidden" name="_next" value="https://pariyojana.gt.tc/?msg=sent">
         <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_autoresponse"
+          value="Thank you for reaching out to Pariyojana Officials. We have received your inquiry and our officials will review and respond to it within 1–2 business days.">
         <div class="form-row">
           <div class="form-group">
             <label for="userName" class="form-label">Your Name</label>
@@ -1079,13 +1744,338 @@
           <textarea id="userMsg" name="message" class="form-textarea"
             placeholder="Share your thoughts, questions, or feature ideas..." required maxlength="2000"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary form-submit-btn">
+
+        <!-- ══════════ REACH THE CREATOR DIRECTLY (BEFORE SEND MESSAGE) ══════════ -->
+        <div class="creator-direct-reach">
+          <div class="cdr-header">
+            <span class="cdr-badge">REACH THE CREATOR DIRECTLY</span>
+            <span class="cdr-sub">Naveen Telasang · Direct Contact Channels</span>
+          </div>
+          <div class="cdr-grid">
+            <a href="mailto:PariyojanaOfficial2026@gmail.com" class="cdr-item" title="Send email to Naveen Telasang">
+              <span class="cdr-icon">✉️</span>
+              <div class="cdr-meta">
+                <span class="cdr-label">Official Email</span>
+                <span class="cdr-val">Contact Developer</span>
+              </div>
+            </a>
+            <a href="https://naveencyber.gt.tc/?i=1" target="_blank" rel="noopener noreferrer" class="cdr-item"
+              title="Visit Developer Portfolio">
+              <span class="cdr-icon">🌐</span>
+              <div class="cdr-meta">
+                <span class="cdr-label">Portfolio</span>
+                <span class="cdr-val">View Portfolio</span>
+              </div>
+            </a>
+            <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+              rel="noopener noreferrer" class="cdr-item" id="cdrGplayLink" title="Install on Google Play">
+              <span class="cdr-icon">▶️</span>
+              <div class="cdr-meta">
+                <span class="cdr-label">Google Play</span>
+                <span class="cdr-val">Install Now</span>
+              </div>
+            </a>
+          </div>
+          <div class="cdr-note">
+            <span>⚡ Direct response guaranteed within 24 hours · Proudly Made in India 🇮🇳</span>
+          </div>
+        </div>
+
+        <!-- Anti-Spam Bot Trap Honeypot -->
+        <input type="text" name="_honey" style="display:none !important;" tabindex="-1" autocomplete="off"
+          aria-hidden="true">
+
+        <div class="contact-security-alert" id="contactSecurityAlert" style="display:none;" role="alert"></div>
+
+        <div class="contact-rate-badge" id="contactRateBadge">
+          <span class="crb-dot"></span>
+          <span class="crb-text" id="crbText">Security: 5 submissions available this hour · Anti-Spam Protected</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary form-submit-btn" id="contactSubmitBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
           </svg>
-          Send Message
+          <span id="contactSubmitBtnText">Send Message</span>
         </button>
       </form>
+
+      <!-- ══════════ POST-SEND SUCCESS CONFIRMATION STATE ══════════ -->
+      <div class="contact-success-state" id="contactSuccessState" style="display:none;" role="alert" aria-live="polite">
+        <div class="css-icon-wrap">
+          <span class="css-emoji">📨</span>
+        </div>
+        <h3 class="css-title">Message Sent to Officials!</h3>
+        <p class="css-desc">
+          Your message has been successfully sent to official Pariyojana channels. The officials will review your
+          inquiry and respond to it within <strong>1–2 days</strong> at your email address.
+        </p>
+        <div class="css-details-box">
+          <div class="css-detail-item">
+            <span class="cssd-label">Recipient:</span>
+            <span class="cssd-val">Pariyojana Officials (<a
+                href="mailto:PariyojanaOfficial2026@gmail.com">PariyojanaOfficial2026@gmail.com</a>)</span>
+          </div>
+          <div class="css-detail-item">
+            <span class="cssd-label">Expected Response:</span>
+            <span class="cssd-val" style="color:#10B981;">⚡ Within 1 to 2 business days</span>
+          </div>
+          <div class="css-detail-item">
+            <span class="cssd-label">Transmission:</span>
+            <span class="cssd-val">Encrypted TLS 1.3 Certified</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="contactResetBtn" style="margin-top: 12px; min-width: 200px;">
+          ← Send Another Message
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ SECTION 11: GOOGLE PLAY VERIFIED DATA SAFETY ══════════ -->
+  <section class="google-safety-section" id="data-safety" aria-labelledby="dataSafetyHeading">
+    <div class="google-safety-wrap">
+      <div class="safety-header">
+        <span class="safety-header-badge">🛡️ Google Play Verified Data Safety</span>
+        <h2 id="dataSafetyHeading">Official Google Data Safety &amp; Sovereign Privacy Standard</h2>
+        <p>
+          Fully declared and audited under Google Play Store Data Safety Policies. We believe your thoughts, projects,
+          code, and keys belong to you alone. Here is an honest, itemized breakdown of how your data is handled.
+        </p>
+        <div style="margin-top: 14px;">
+          <a href="#videos" onclick="if(window.pariyojanaCinema) { window.pariyojanaCinema.switchFilm('film3'); }"
+            class="cinema-tab-btn active"
+            style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 0.88rem; background: rgba(255,82,43,0.15); border: 1px solid rgba(255,82,43,0.3); color: #fff;">
+            <span>🛡️ Watch Sovereign GRC Compliance Armor (8K Master Film)</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="safety-badges-row">
+        <div class="safety-badge-pill">
+          <span class="sb-icon">🛡️</span>
+          <span>No Data Shared with Third Parties</span>
+        </div>
+        <div class="safety-badge-pill">
+          <span class="sb-icon">🔒</span>
+          <span>Encrypted in Transit (HTTPS / TLS 1.3)</span>
+        </div>
+        <div class="safety-badge-pill">
+          <span class="sb-icon">🔐</span>
+          <span>Encrypted at Rest (SQLCipher AES-256)</span>
+        </div>
+        <div class="safety-badge-pill">
+          <span class="sb-icon">🗑️</span>
+          <span>User Data Deletion on Demand</span>
+        </div>
+        <div class="safety-badge-pill">
+          <span class="sb-icon">🚫</span>
+          <span>Zero Ads &amp; Zero Telemetry Trackers</span>
+        </div>
+        <div class="safety-badge-pill">
+          <span class="sb-icon">🔑</span>
+          <span>Android KeyStore Hardware Isolation</span>
+        </div>
+      </div>
+
+      <div class="safety-matrix-grid">
+        <!-- Card 1 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">Personal Info</span>
+            <span class="smc-status">100% Protected</span>
+          </div>
+          <h4>👤 User Account &amp; Google Sign-In</h4>
+          <p>
+            When signing in via Google OAuth or local profile, your name and email are used exclusively for session
+            authentication and provisioning your personalized encrypted workspace.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Data Shared:</strong> <span>None (0% Third Parties)</span></li>
+            <li><strong>Collection Purpose:</strong> <span>Account Auth &amp; App Security</span></li>
+            <li><strong>Storage Location:</strong> <span>Local Encrypted Vault</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">App Content</span>
+            <span class="smc-status">Zero Developer Access</span>
+          </div>
+          <h4>📁 Projects, Ideas, Resumes &amp; Notes</h4>
+          <p>
+            Your 6-stage Kanban projects, research papers, salary logs, and idea vault dossiers reside 100% locally on
+            your device in an encrypted SQLite database. Even the app developer cannot view your data.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Data Shared:</strong> <span>None (Local Only)</span></li>
+            <li><strong>Encryption Level:</strong> <span>SQLCipher 256-bit AES</span></li>
+            <li><strong>Cloud Transmission:</strong> <span>Zero (Never leaves device)</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">AI Reasoning</span>
+            <span class="smc-status">BYOK Isolation</span>
+          </div>
+          <h4>🤖 Bring Your Own Key (BYOK) AI Calls</h4>
+          <p>
+            You bring your own API keys (OpenRouter, Gemini, Claude, OpenAI). Requests route directly from your phone to
+            the provider over HTTPS. Decrypted keys exist in RAM only for the active request and are wiped with zeros
+            (0x00) immediately.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Key Storage:</strong> <span>Android KeyStore TEE Hardware</span></li>
+            <li><strong>Intermediary Servers:</strong> <span>None (Direct Device ➔ Provider)</span></li>
+            <li><strong>Developer Visibility:</strong> <span>0% Zero Access</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">Hardware Sensor</span>
+            <span class="smc-status">Hardware Enclave</span>
+          </div>
+          <h4>👆 Biometric Fingerprint &amp; Face Unlock</h4>
+          <p>
+            Rapid vault unlock uses native Android <code>BiometricPrompt</code>. Biometric verification is performed by
+            your device's dedicated secure hardware enclave chip. Pariyojana never touches or stores raw biometric data.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Raw Biometric Access:</strong> <span>Never (OS Enclave Only)</span></li>
+            <li><strong>Transmission:</strong> <span>Zero (Purely Local)</span></li>
+            <li><strong>Security Level:</strong> <span>Android TEE Level 3</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">App Stability</span>
+            <span class="smc-status">Anonymized Only</span>
+          </div>
+          <h4>📊 Crash Reports &amp; Diagnostics</h4>
+          <p>
+            To diagnose crashes and improve speed across 1,000+ Android device models, anonymized technical stack traces
+            are received via Google Firebase Crashlytics. No personal notes or identity data are ever collected.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Data Type:</strong> <span>Anonymous Crash Stack Traces</span></li>
+            <li><strong>Personal Identity (PII):</strong> <span>0% None</span></li>
+            <li><strong>Ad Trackers:</strong> <span>Zero (No AdMob / Analytics SDKs)</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">User Rights</span>
+            <span class="smc-status">Instant Erasure</span>
+          </div>
+          <h4>🗑️ User Data Deletion &amp; Export Rights</h4>
+          <p>
+            You have full sovereignty. You can delete 100% of your vault and keys at any time via <strong>Settings ➔
+              Factory Reset Vault</strong> with 1 tap, or export your full dossier to encrypted
+            <code>.pariyojana.bak</code> or PDF/JSON.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Instant In-App Reset:</strong> <span>1-Tap Factory Reset</span></li>
+            <li><strong>Data Portability:</strong> <span>Encrypted Backup &amp; JSON/PDF</span></li>
+            <li><strong>Deletion Request:</strong> <span>PariyojanaOfficial2026@gmail.com</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 7: India DPDPA 2023 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">National Sovereignty</span>
+            <span class="smc-status">100% Data Principal Custody</span>
+          </div>
+          <h4>🇮🇳 India DPDPA 2023 Compliance</h4>
+          <p>
+            Full alignment with the Digital Personal Data Protection Act 2023. You retain exclusive custody as the Data
+            Principal. No startup blueprints, research dossiers, or notes are ever transferred across borders or
+            harvested for external AI model training.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Cross-Border Transfer:</strong> <span>0% None (Local Device Only)</span></li>
+            <li><strong>Model Training:</strong> <span>Zero (Never used for LLM corpora)</span></li>
+            <li><strong>Regulatory Body:</strong> <span>MeitY / Data Protection Board of India</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 8: NIST FIPS-204 Post-Quantum Defense -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">Quantum Defense</span>
+            <span class="smc-status">NIST FIPS-204 Ready</span>
+          </div>
+          <h4>⚛️ NIST FIPS-204 Post-Quantum Readiness</h4>
+          <p>
+            Defends against "Harvest Now, Decrypt Later" state adversary tactics using Module-Lattice-Based Digital
+            Signatures (ML-DSA). Direct bulk RSA encryption is banned in favor of quantum-resilient hybrid key wrapping.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Cryptographic Standard:</strong> <span>NIST FIPS-204 (Aug 2024 Standard)</span></li>
+            <li><strong>Lattice Defense:</strong> <span>ML-DSA / Quantum-Resilient Signing</span></li>
+            <li><strong>Key Exchange:</strong> <span>Ephemeral Hybrid AES-256 Session Sockets</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 9: OWASP Mobile Top 10 Security -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">Mobile Hardening</span>
+            <span class="smc-status">MASVS-L2 Certified</span>
+          </div>
+          <h4>🛡️ OWASP Mobile Top 10 Hardened</h4>
+          <p>
+            Hardened beyond OWASP Mobile Application Security Verification Standards. Screen capture and snooping
+            blocked via native Android <code>FLAG_SECURE</code>, preventing malicious apps or remote screen scrapers
+            from viewing vault data.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Anti-Snooping:</strong> <span>Android FLAG_SECURE Enforced</span></li>
+            <li><strong>Anti-Tampering:</strong> <span>Root &amp; Hooking Resistance</span></li>
+            <li><strong>Credential Safety:</strong> <span>Android KeyStore Hardware Isolation</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 10: NIST SP 800-88 & SP 800-132 -->
+        <div class="safety-matrix-card">
+          <div class="smc-top">
+            <span class="smc-tag">Media Sanitization</span>
+            <span class="smc-status">Cryptographic Erase</span>
+          </div>
+          <h4>🧹 NIST SP 800-88 Sanitization &amp; SP 800-132</h4>
+          <p>
+            Vault wipes execute instant NIST SP 800-88 Cryptographic Erase by destroying the master key in the StrongBox
+            enclave, rendering flash storage white noise. Key derivation uses PBKDF2-HMAC-SHA256 with 256,000 iterations
+            to stop GPU rainbow tables.
+          </p>
+          <ul class="smc-details">
+            <li><strong>Media Purge:</strong> <span>NIST SP 800-88 Cryptographic Erase</span></li>
+            <li><strong>Key Derivation:</strong> <span>PBKDF2 SHA-256 (256k Iterations)</span></li>
+            <li><strong>RAM Hygiene:</strong> <span>0x00 Null-Byte Buffer Scrubbing</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="safety-footer-action">
+        <span class="sfa-text">
+          🔒 Certified compliant with Google Play Store Data Safety Policies &amp; GDPR / CCPA standards.
+        </span>
+        <div class="sfa-links">
+          <a href="privacy.html" class="sfa-link">Read Full Privacy Policy →</a>
+          <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+            rel="noopener noreferrer" class="sfa-link">View on Google Play Store ↗</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1094,7 +2084,8 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <div class="footer-logo-row">
-          <img src="app_logo.png" alt="Pariyojana" class="footer-logo-img" onerror="this.style.display='none'">
+          <img src="logo.webp" alt="Pariyojana" class="footer-logo-img" loading="lazy" decoding="async"
+            onerror="this.src='app_logo.png'">
           <span class="footer-logo-name"><span class="brand-orange">Pariyojana</span></span>
         </div>
         <p class="footer-motto">"Master Your Execution. Guard Your Sovereignty."</p>
@@ -1111,47 +2102,165 @@
           <a href="#why-important">Why Need It?</a>
           <a href="#who-is-it-for">Who Is It For?</a>
           <a href="#sanskrit-story">Made In India</a>
+          <a href="#google-play">Google Play</a>
           <a href="#features">Key Features</a>
+          <a href="#videos">Watch Videos</a>
+          <a href="#social">Social Channels</a>
           <a href="#demo">Live Demo</a>
           <a href="#download">Download</a>
+          <a href="#contact">Questions &amp; Contact</a>
+          <a href="#data-safety">Google Data Safety</a>
         </div>
         <div class="fcol">
           <h3 class="fcol-title">Developer</h3>
           <a href="https://naveencyber.gt.tc/?i=1" target="_blank" rel="noopener noreferrer">Portfolio</a>
-          <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.youtube.com/channel/UCxFSJ3pjda4GJjdfEvcJwNg" target="_blank"
+            rel="noopener noreferrer">YouTube Channel</a>
+          <a href="https://www.instagram.com/pariyojanaofficial?xtok=ZjB2YzR0eTV1aGJ2" target="_blank"
+            rel="noopener noreferrer">Instagram (@pariyojanaofficial)</a>
+          <a href="mailto:PariyojanaOfficial2026@gmail.com">Email</a>
+          <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+            rel="noopener noreferrer">Install on Google Play</a>
           <a href="https://cyberbuddy.gt.tc/?i=1" target="_blank" rel="noopener noreferrer">Cyber Security Buddy</a>
         </div>
         <div class="fcol">
           <h3 class="fcol-title">Legal &amp; Meta</h3>
           <a href="privacy.html">Privacy Policy</a>
+          <a href="#data-safety">Google Play Data Safety</a>
           <a href="robots.txt">robots.txt</a>
           <a href="sitemap.xml">Sitemap</a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 <span class="brand-orange">Pariyojana</span> — <span class="brand-orange">Made in India</span> · Open
-        Source Community Project · Created by Naveen Telasang · MIT License</span>
+      <span>© 2026 <span class="brand-orange">Pariyojana</span> — <span class="brand-orange">Made in India</span> ·
+        Created by Naveen Telasang · Official Support: <a href="mailto:PariyojanaOfficial2026@gmail.com"
+          style="color:var(--orange);">Contact Developer</a></span>
     </div>
   </footer>
 
-  <!-- ══════════ GITHUB RELEASES CHANGELOG MODAL ══════════ -->
+  <!-- ══════════ RELEASE CHANGELOG MODAL ══════════ -->
   <div class="changelog-modal-backdrop" id="changelogModal" onclick="if(event.target===this)toggleChangelogModal()">
     <div class="changelog-modal-card">
       <div class="changelog-modal-header">
         <div class="modal-title-group">
           <h3>🚀 Pariyojana Release History &amp; Changelog</h3>
-          <p>Live synchronized with GitHub Releases (@Naveen-21-Cyber)</p>
+          <p>Official Production &amp; Open Testing Releases</p>
         </div>
         <button class="modal-close-btn" onclick="toggleChangelogModal()" aria-label="Close modal">✕</button>
       </div>
       <div class="changelog-modal-body" id="changelogModalContent">
-        <!-- Dynamically injected by initGitHubReleases() -->
+        <!-- Dynamically injected by initReleaseChangelog() -->
       </div>
     </div>
   </div>
 
-  <script src="script.js?v=1.0.3"></script>
+  <!-- ══════════ GOOGLE PLAY PRE-REGISTRATION MODAL ══════════ -->
+  <div class="gplay-modal-backdrop" id="preRegisterModal" onclick="if(event.target===this)togglePreRegisterModal()">
+    <div class="gplay-modal-card">
+      <div class="gplay-modal-header">
+        <div class="modal-title-group">
+          <div class="gplay-modal-badge">
+            <span class="live-pulse-dot"></span>
+            <span>GOOGLE PLAY STORE</span>
+          </div>
+          <h3 id="preRegModalTitle">Official Google Play Release</h3>
+          <p id="preRegModalSubtitle">Scan with phone camera or tap the store link below to install.</p>
+        </div>
+        <button class="modal-close-btn" onclick="togglePreRegisterModal()" aria-label="Close modal">✕</button>
+      </div>
+      <div class="gplay-modal-body">
+        <div class="gplay-modal-qr-section">
+          <div class="gplay-modal-qr-frame">
+            <img src="qr.png" alt="Google Play Store QR Code" class="gplay-modal-qr-img" width="220" height="220">
+          </div>
+          <div class="gplay-modal-qr-caption">
+            <span class="qr-target-badge">📱 Android 10+ Compatible</span>
+            <p>Scan with your Android camera to open the Google Play Store listing.</p>
+          </div>
+        </div>
+
+        <div class="gplay-modal-details">
+          <div class="gplay-modal-info-card">
+            <div class="info-row">
+              <span class="info-label">App:</span>
+              <span class="info-value"><strong>Pariyojana</strong></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Package ID:</span>
+              <span class="info-value"><code>com.navii.pariyojana</code></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Version:</span>
+              <span class="info-value" id="modalAppVersion"><strong>v1.2.2</strong></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Updated:</span>
+              <span class="info-value" id="modalUpdatedDate"><strong>Nov 2, 2026</strong></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Downloads:</span>
+              <span class="info-value" id="modalDownloads"><strong>10+ Installs</strong></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status:</span>
+              <span class="info-value" id="modalLaunchStatus"><strong>🟢 Live on Google Play Store</strong></span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Support:</span>
+              <span class="info-value"><a href="mailto:PariyojanaOfficial2026@gmail.com">Contact Developer</a></span>
+            </div>
+          </div>
+
+          <div class="gplay-modal-actions">
+            <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana"
+              class="btn btn-primary gplay-direct-link-btn" id="modalDirectLinkBtn" target="_blank"
+              rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 22V2l18 10L3 22z" />
+              </svg>
+              <span id="modalDirectLinkText">Install on Google Play</span>
+            </a>
+            <a href="mailto:PariyojanaOfficial2026@gmail.com" class="btn btn-ghost gplay-email-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              Contact Developer
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ 5-SECOND LIVE PLAY STORE CELEBRATION TOAST & CONFETTI ══════════ -->
+  <canvas id="celebrationCanvas" class="celebration-canvas" aria-hidden="true"></canvas>
+  <div id="liveCelebrationToast" class="live-celebration-toast" role="alert" aria-live="polite">
+    <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana" target="_blank"
+      rel="noopener noreferrer" class="lct-link">
+      <span class="lct-badge">🎉 LIVE ON PLAY STORE</span>
+      <span class="lct-text">
+        <strong>OUR APP IS LIVE ON PLAYSTORE!</strong>
+        <span class="lct-sub">Click here to download the app</span>
+      </span>
+      <span class="lct-arrow">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 22V2l18 10L3 22z" />
+        </svg>
+        Download App →
+      </span>
+    </a>
+    <button class="lct-close-btn" id="lctCloseBtn" type="button" aria-label="Dismiss celebration alert">✕</button>
+  </div>
+
+  <!-- ══════════ DYNAMIC STORE SYNC TOAST ══════════ -->
+  <div id="storeSyncToast" class="store-sync-toast" role="status" aria-live="polite">
+    <span class="live-pulse-dot" style="width:8px;height:8px;"></span>
+    <span id="storeSyncToastMsg">Google Play data synced successfully!</span>
+  </div>
+
+  <script src="script.js?v=1.2.3"></script>
 </body>
 
 </html>

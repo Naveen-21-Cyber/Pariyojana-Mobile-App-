@@ -47,7 +47,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'SPEED ENGINE',
         },
         {
-          'title': '2. AI Auto-Triage & Intelligent Routing ✨',
+          'title': '2. AI Auto-Triage & Intelligent Routing',
           'icon': Icons.auto_awesome,
           'color': VelvetColors.periwinkle,
           'desc': 'Tap the Sparkle icon to have on-device & cloud models tag your note, detect urgency, and route it to Project, Research, or Job queues.',
@@ -55,7 +55,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'SMART TRIAGE',
         },
         {
-          'title': '3. Voice AI Note Capture 🎙️',
+          'title': '3. Voice AI Note Capture',
           'icon': Icons.mic_rounded,
           'color': VelvetColors.coralPeach,
           'desc': 'Dictate notes on the go. Local speech-to-text processes voice notes securely on your device with zero cloud audio logging.',
@@ -63,7 +63,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'VOICE AUDIO',
         },
         {
-          'title': '4. Smart Chime Reminders 🔔',
+          'title': '4. Smart Chime Reminders',
           'icon': Icons.notifications_active_rounded,
           'color': Colors.teal,
           'desc': 'Schedule reminders with custom chime tones (Singing Bowl, Temple Bell, Harp) and local Android notifications.',
@@ -71,7 +71,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'ALARM CHIME',
         },
         {
-          'title': '5. Encrypted Photo & Snapshot Attachments 📷',
+          'title': '5. Encrypted Photo & Snapshot Attachments',
           'icon': Icons.camera_alt_outlined,
           'color': VelvetColors.mint,
           'desc': 'Snap whiteboard brainstorms, textbook diagrams, or UI mockups. Images are stored encrypted in the application sandbox.',
@@ -79,7 +79,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'ENCRYPTED MEDIA',
         },
         {
-          'title': '6. Zero-Knowledge Biometric Vault 🛡️',
+          'title': '6. Zero-Knowledge Biometric Vault',
           'icon': Icons.security_rounded,
           'color': Colors.indigo,
           'desc': 'Lock confidential intellectual property behind AES-256-GCM hardware encryption accessible only with your fingerprint or PIN.',
@@ -95,12 +95,12 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
       'color': VelvetColors.coralPeach,
       'features': [
         {
-          'title': '1. 6-Stage Agile Scrum Pipeline',
+          'title': '1. 6-Stage Project Lifecycle Pipeline',
           'icon': Icons.view_kanban_rounded,
           'color': VelvetColors.coralPeach,
           'desc': 'Progress projects smoothly: Backlog → Sprint Planning → In Progress → Review & QA → Security Audit → Done & Deployed.',
           'tip': 'Switch between Kanban board and List views using the view toggle in the header.',
-          'badge': 'AGILE BOARD',
+          'badge': 'PROJECT BOARD',
         },
         {
           'title': '2. Modular Tech Stack Provisioning (7 Layers)',
@@ -135,7 +135,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'DEADLINE CONTROL',
         },
         {
-          'title': '6. Encrypted Project Backup & Local Database Export 📦',
+          'title': '6. Encrypted Project Backup & Local Database Export',
           'icon': Icons.archive_rounded,
           'color': Colors.amber.shade800,
           'desc': 'Export full project specifications, task logs, and local SQLite data into encrypted `.velvet` backup archives.',
@@ -191,7 +191,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'VERSIONING',
         },
         {
-          'title': '6. PDF & Text Export 📄',
+          'title': '6. PDF & Text Export',
           'icon': Icons.picture_as_pdf_rounded,
           'color': Colors.red.shade700,
           'desc': 'Export research write-ups and structured notes directly to formatted PDF or raw markdown for distribution.',
@@ -231,7 +231,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
           'badge': 'ATS MATRIX',
         },
         {
-          'title': '4. AI Mock Interview Simulator 🎯',
+          'title': '4. AI Mock Interview Simulator',
           'icon': Icons.psychology_rounded,
           'color': Colors.deepOrange,
           'desc': 'Practice tailored technical and behavioral questions generated specifically for the job role, tech stack, and company.',
@@ -266,7 +266,11 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
     _tabController = TabController(length: _tabs.length, vsync: this, initialIndex: initialIdx);
     _tabController.addListener(() {
       if (_tabController.indexIsChanging) {
-        setState(() => _activeFeatureIndex = 0);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() => _activeFeatureIndex = 0);
+          }
+        });
       }
     });
   }
@@ -354,7 +358,7 @@ class _WorkspaceTabGuideModalState extends ConsumerState<WorkspaceTabGuideModal>
                             Text(
                               'PARIYOJANA WORKSPACE GUIDE',
                               style: TextStyle(
-                                fontFamily: GoogleFonts.outfit().fontFamily,
+                                fontFamily: GoogleFonts.ubuntu().fontFamily,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w900,
                                 color: VelvetColors.textPrimary(context),

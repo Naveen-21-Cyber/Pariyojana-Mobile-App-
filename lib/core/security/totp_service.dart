@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pointycastle/digests/sha1.dart';
 import 'package:pointycastle/macs/hmac.dart';
 import 'package:pointycastle/api.dart';
+import 'security_sanitizer.dart';
 
 class TotpService {
   static const String _base32Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -99,7 +100,7 @@ class TotpService {
     // Verify current step, previous step, and next step to handle clock drift
     for (var i = -1; i <= 1; i++) {
       final testTime = now + (i * 30 * 1000);
-      if (getOtp(secret, testTime) == cleanCode) {
+      if (SecuritySanitizer.constantTimeEquals(getOtp(secret, testTime), cleanCode)) {
         return true;
       }
     }

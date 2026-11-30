@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/router/safe_navigation.dart';
 import 'package:intl/intl.dart';
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart' as drift;
@@ -13,6 +14,8 @@ import '../../../project_tracker/presentation/providers/project_provider.dart';
 import '../providers/research_provider.dart';
 import 'package:velvet/features/ai_agents/domain/agents.dart';
 import '../widgets/paper_qa_dialog.dart';
+import '../widgets/pdf_research_viewer_sheet.dart';
+import '../widgets/pdf_highlighter_sheet.dart';
 
 class ResearchDetailScreen extends ConsumerStatefulWidget {
   final int paperId;
@@ -30,12 +33,13 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
   final _revisionController = TextEditingController();
   final _abstractController = TextEditingController();
   bool _isAnalyzing = false;
+  bool _isPopping = false;
   ResearchAnalysis? _analysis;
   int _wordCount = 0;
   int _readingTime = 0;
 
   // World of Science & Editorial Committee Revisions Tracker
-  String _scienceReviewStatus = 'Minor Revisions Required 📝';
+  String _scienceReviewStatus = 'Minor Revisions Required';
   bool _isGeneratingRebuttal = false;
   String? _generatedRebuttalLetter;
   final List<Map<String, dynamic>> _scienceActionItems = [
@@ -43,14 +47,14 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
       'id': 'wos_1',
       'reviewer': 'Reviewer #1 (Methodology & Architecture)',
       'comment': 'Address baseline benchmark comparisons against recent 2024-2025 SOTA models.',
-      'status': 'In Progress 🔄',
+      'status': 'In Progress',
       'isDone': false,
     },
     {
       'id': 'wos_2',
       'reviewer': 'Reviewer #2 (Empirical Validation)',
       'comment': 'Include statistical significance tests (p < 0.05 confidence interval) on table ablation datasets.',
-      'status': 'Resolved & Implemented ✅',
+      'status': 'Resolved & Implemented',
       'isDone': true,
     },
     {
@@ -165,7 +169,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Edit Research Paper ✏️', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+                    Text('Edit Research Paper', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
                     IconButton(icon: Icon(Icons.close_rounded, color: VelvetColors.iconColor(context)), onPressed: () => Navigator.pop(ctx)),
                   ],
                 ),
@@ -231,9 +235,9 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                       );
                       await ref.read(researchRepositoryProvider).updatePaper(updated);
                       if (ctx.mounted) Navigator.pop(ctx);
-                      if (context.mounted) GlassSnackBar.show(context, 'Paper details updated! ✏️');
+                      if (context.mounted) GlassSnackBar.show(context, 'Paper details updated!');
                     },
-                    child: const Text('Save Changes 💾', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Save Changes', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
@@ -249,7 +253,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
     if (note.isEmpty) return;
 
     final companion = ResearchRevisionsCompanion.insert(
-      paperId: widget.paperId,
+      paperId: drift.Value(widget.paperId),
       note: note,
     );
 
@@ -289,7 +293,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: VelvetColors.iconColor(context)),
-          onPressed: () => context.pop(),
+          onPressed: () => context.safePop(fallback: '/research'),
         ),
         title: Text(
           'Paper Details',
@@ -328,8 +332,9 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
       ),
       body: GestureDetector(
         onVerticalDragUpdate: (details) {
-          if (details.primaryDelta! > 12) {
-            context.pop();
+          if (!_isPopping && (details.primaryDelta ?? 0) > 12) {
+            _isPopping = true;
+            context.safePop(fallback: '/research');
           }
         },
         child: papersAsync.when(
@@ -387,13 +392,17 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          if (paper.abstractId != null)
-                            Text(
-                              'ID: ${paper.abstractId}',
-                              style: TextStyle(
-                                fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
-                                fontSize: 12,
-                                color: VelvetColors.textSecondary(context),
+                          if (paper.abstractId != null && paper.abstractId!.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                'ID: ${paper.abstractId}',
+                                style: TextStyle(
+                                  fontFamily: GoogleFonts.ubuntuMono().fontFamily,
+                                  fontSize: 12,
+                                  color: VelvetColors.textSecondary(context),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                         ],
@@ -412,7 +421,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '🏛️ Target Venue: ${paper.targetVenue}',
+                                  'Target Venue: ${paper.targetVenue}',
                                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: VelvetColors.coralPeach),
                                 ),
                               ),
@@ -424,7 +433,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '📅 Target Date: ${paper.submissionDeadline!.day}/${paper.submissionDeadline!.month}/${paper.submissionDeadline!.year}',
+                                  'Target Date: ${paper.submissionDeadline!.day}/${paper.submissionDeadline!.month}/${paper.submissionDeadline!.year}',
                                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                                 ),
                               ),
@@ -454,7 +463,48 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+
+                // PDF Actions Ribbon
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF10B981),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          elevation: 0,
+                        ),
+                        icon: const Icon(Icons.picture_as_pdf_rounded, size: 16),
+                        label: const Text('Read in PDF Viewer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        onPressed: () => PdfResearchViewerSheet.show(
+                          context,
+                          initialTitle: paper.title,
+                          initialContent: paper.abstractId,
+                          initialFilePath: paper.paperLink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: VelvetColors.periwinkle,
+                          side: BorderSide(color: VelvetColors.periwinkle.withValues(alpha: 0.5)),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: const Icon(Icons.edit_note_rounded, size: 16),
+                        label: const Text('Annotate', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        onPressed: () => PdfHighlighterSheet.show(context, paper.title, paper.abstractId),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 14),
 
                 // Stalled Warning Banner
                 if (isStalled) ...[
@@ -635,7 +685,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                   ),
                 ),
 
-                // 📜 Full Academic Abstract & Paper Text Card
+                // Full Academic Abstract & Paper Text Card
                 ClayCard(
                   color: VelvetColors.surface(context),
                   padding: const EdgeInsets.all(20),
@@ -652,7 +702,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    'Full Abstract & Paper Text 📄',
+                                    'Full Abstract & Paper Text',
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 1,
                                     style: TextStyle(
@@ -752,16 +802,16 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                             Text(
                               '$_wordCount words',
                               style: TextStyle(
-                                fontFamily: GoogleFonts.outfit().fontFamily,
+                                fontFamily: GoogleFonts.ubuntu().fontFamily,
                                 fontSize: 11,
                                 color: VelvetColors.cocoa.withValues(alpha: 0.6),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             Text(
-                              '⏱️ $_readingTime min read',
+                              '⏱ $_readingTime min read',
                               style: TextStyle(
-                                fontFamily: GoogleFonts.outfit().fontFamily,
+                                fontFamily: GoogleFonts.ubuntu().fontFamily,
                                 fontSize: 11,
                                 color: VelvetColors.periwinkle,
                                 fontWeight: FontWeight.bold,
@@ -836,7 +886,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
 
                 const SizedBox(height: 20),
 
-                // 🌐 World of Science / Editorial Peer Review Revisions Suite
+                // World of Science / Editorial Peer Review Revisions Suite
                 _buildWorldOfScienceChangesCard(context, paper),
 
                 const SizedBox(height: 20),
@@ -1016,7 +1066,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'World of Science Revisions 🌐',
+                            'World of Science Revisions',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1076,24 +1126,24 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                     ),
                     items: const [
                       DropdownMenuItem(
-                        value: 'Minor Revisions Required 📝',
-                        child: Text('Minor Revisions Required 📝'),
+                        value: 'Minor Revisions Required',
+                        child: Text('Minor Revisions Required'),
                       ),
                       DropdownMenuItem(
-                        value: 'Major Revisions Required ⚠️',
-                        child: Text('Major Revisions Required ⚠️'),
+                        value: 'Major Revisions Required',
+                        child: Text('Major Revisions Required'),
                       ),
                       DropdownMenuItem(
-                        value: 'Accepted with Changes ✅',
-                        child: Text('Accepted with Changes ✅'),
+                        value: 'Accepted with Changes',
+                        child: Text('Accepted with Changes'),
                       ),
                       DropdownMenuItem(
                         value: 'In Peer Review ⏳',
                         child: Text('In Peer Review ⏳'),
                       ),
                       DropdownMenuItem(
-                        value: 'Passed Editorial Screen 🌐',
-                        child: Text('Passed Editorial Screen 🌐'),
+                        value: 'Passed Editorial Screen',
+                        child: Text('Passed Editorial Screen'),
                       ),
                     ],
                     onChanged: (val) {
@@ -1155,7 +1205,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                     onTap: () {
                       setState(() {
                         item['isDone'] = !isDone;
-                        item['status'] = !isDone ? 'Resolved & Implemented ✅' : 'Pending ⏳';
+                        item['status'] = !isDone ?'Resolved & Implemented' : 'Pending ⏳';
                       });
                     },
                     child: Container(
@@ -1249,7 +1299,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Scientific Response to Reviewers 📑',
+                        'Scientific Response to Reviewers',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -1297,7 +1347,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
               label: Text(
                 _isGeneratingRebuttal
                     ? 'Generating Rebuttal...'
-                    : 'AI Response to Reviewers Letter ✨',
+                    : 'AI Response to Reviewers Letter',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               onPressed: _isGeneratingRebuttal ? null : () => _generateResponseToReviewers(paper),
@@ -1319,7 +1369,7 @@ class _ResearchDetailScreenState extends ConsumerState<ResearchDetailScreen> {
           backgroundColor: VelvetColors.surface(context),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
-            'Add World of Science Change 🔬',
+            'Add World of Science Change',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
           ),
           content: Column(

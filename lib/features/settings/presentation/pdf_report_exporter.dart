@@ -10,9 +10,33 @@ import 'package:vibration/vibration.dart';
 import '../../../shared_widgets/glass_snackbar.dart';
 import '../../../core/database/database.dart';
 import '../../../core/profile/user_profile_provider.dart';
+import '../../../core/security/forensic_security_guard.dart';
+import '../../../core/security/auth_service.dart';
 
 class PdfReportExporter {
   static Future<void> exportExecutiveReport(BuildContext context, WidgetRef ref) async {
+    if (!ForensicSecurityGuard.isSecureSessionActive) {
+      if (context.mounted) {
+        GlassSnackBar.show(
+          context,
+          'Security Guard: Export blocked due to security integrity violation.',
+          icon: Icons.shield_rounded,
+        );
+      }
+      return;
+    }
+
+    if (ref.read(authServiceProvider) != AuthStatus.unlocked) {
+      if (context.mounted) {
+        GlassSnackBar.show(
+          context,
+          'Security Guard: Please unlock your vault before exporting data.',
+          icon: Icons.lock_rounded,
+        );
+      }
+      return;
+    }
+
     try {
       final hasVib = await Vibration.hasVibrator();
       if (hasVib == true) {
@@ -30,7 +54,7 @@ class PdfReportExporter {
     List<Idea> ideas = [];
 
     try {
-      final database = ref.read(databaseProvider);
+      final database = ref.read(requiredDatabaseProvider);
       projects = await database.select(database.projects).get();
       papers = await database.select(database.researchPapers).get();
       jobs = await database.select(database.jobApplications).get();
@@ -59,7 +83,7 @@ class PdfReportExporter {
                 children: [
                   pw.Text(
                     'PARIYOJANA OS — EXECUTIVE PORTFOLIO AUDIT REPORT',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 15,
                       fontWeight: pw.FontWeight.bold,
                       color: PdfColors.brown900,
@@ -76,7 +100,7 @@ class PdfReportExporter {
             pw.SizedBox(height: 16),
 
             // Section 1: Projects
-            pw.Text('1. ENGINEERING PROJECTS (${projects.length})', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+            pw.Text('1. ENGINEERING PROJECTS (${projects.length})', style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             if (projects.isEmpty)
               pw.Text('No projects logged.', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700))
@@ -89,7 +113,7 @@ class PdfReportExporter {
                   p.repoUrl ?? 'Local Repository',
                   p.techStack ?? 'Flutter / Clean Architecture',
                 ]).toList(),
-                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),
+                headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),
                 headerDecoration: const pw.BoxDecoration(color: PdfColors.brown600),
                 rowDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
                 cellStyle: const pw.TextStyle(fontSize: 9),
@@ -99,7 +123,7 @@ class PdfReportExporter {
             pw.SizedBox(height: 16),
 
             // Section 2: Research Papers
-            pw.Text('2. RESEARCH & ACADEMIC PAPERS (${papers.length})', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+            pw.Text('2. RESEARCH & ACADEMIC PAPERS (${papers.length})', style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             if (papers.isEmpty)
               pw.Text('No research papers logged.', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700))
@@ -112,7 +136,7 @@ class PdfReportExporter {
                   p.targetVenue ?? 'Academic Journal',
                   '${p.citationCount}',
                 ]).toList(),
-                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),
+                headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),
                 headerDecoration: const pw.BoxDecoration(color: PdfColors.blueGrey700),
                 rowDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
                 cellStyle: const pw.TextStyle(fontSize: 9),
@@ -122,7 +146,7 @@ class PdfReportExporter {
             pw.SizedBox(height: 16),
 
             // Section 3: Job Applications
-            pw.Text('3. CAREER & JOB APPLICATIONS (${jobs.length})', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+            pw.Text('3. CAREER & JOB APPLICATIONS (${jobs.length})', style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             if (jobs.isEmpty)
               pw.Text('No job applications logged.', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700))
@@ -135,7 +159,7 @@ class PdfReportExporter {
                   j.status,
                   j.outreachChannel ?? 'Direct Portal',
                 ]).toList(),
-                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),
+                headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white, fontSize: 9),
                 headerDecoration: const pw.BoxDecoration(color: PdfColors.teal700),
                 rowDecoration: const pw.BoxDecoration(color: PdfColors.grey100),
                 cellStyle: const pw.TextStyle(fontSize: 9),
@@ -145,7 +169,7 @@ class PdfReportExporter {
             pw.SizedBox(height: 16),
 
             // Section 4: Idea Vault Summary
-            pw.Text('4. IDEA VAULT CAPTURES (${ideas.length})', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+            pw.Text('4. IDEA VAULT CAPTURES (${ideas.length})', style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 6),
             if (ideas.isEmpty)
               pw.Text('No idea captures logged.', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700))
@@ -172,7 +196,7 @@ class PdfReportExporter {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text('Report Owner / Author:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                    pw.Text('Report Owner / Author:', style: const pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10)),
                     pw.SizedBox(height: 3),
                     pw.Text('$authorName — $authorRole', style: const pw.TextStyle(fontSize: 9)),
                     if (portfolio.isNotEmpty || github.isNotEmpty)
@@ -202,7 +226,7 @@ class PdfReportExporter {
     if (context.mounted) {
       GlassSnackBar.show(
         context,
-        'Executive PDF Report generated & shared! 📄🛡️',
+        'Executive PDF Report generated & shared!',
         icon: Icons.picture_as_pdf_rounded,
       );
     }

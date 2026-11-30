@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velvet/core/security/secure_storage_service.dart';
 import 'package:velvet/core/security/auth_service.dart';
+import 'package:velvet/core/security/security_sanitizer.dart';
 import '../domain/company_dossier.dart';
 
 export '../domain/company_dossier.dart';
@@ -83,6 +84,10 @@ class CompanyDossierService {
     String? customJdText,
     String? candidateResumeText,
   }) async {
+    if (!ForensicSecurityGuard.isSecureSessionActive) {
+      throw Exception('Security integrity violation detected. Intelligence extraction locked.');
+    }
+
     final cleanCompanyUrl = companyUrl?.trim() ?? '';
     final cleanJobUrl = jobPostingUrl?.trim() ?? '';
     final cleanJdText = customJdText?.trim() ?? '';
@@ -98,6 +103,14 @@ class CompanyDossierService {
       throw RateLimitException('Rate limit hit. Please wait $waitSecs seconds before the next extraction.');
     }
     _requestTimestamps.add(DateTime.now());
+
+    final keyInfo = await _resolveApiKey();
+    if (keyInfo.apiKey.isEmpty) {
+      throw Exception(
+        'No AI API key configured.\n\n'
+        'Go to Settings → AI Configuration and add your OpenRouter, Gemini, OpenAI, Claude, or Groq API key to enable live intelligence extraction.',
+      );
+    }
 
     // Step 1: Scrape web pages — multi-page deep scrape with Jina Reader
     final scrapedParts = <String>[];
@@ -138,7 +151,7 @@ class CompanyDossierService {
           fetchFutures.add(_smartFetch('https://s.jina.ai/$slug+tech+stack+engineering+blog+github+open+source+tools', label: 'Tech Stack & Engineering Blog'));
           fetchFutures.add(_smartFetch('https://s.jina.ai/$slug+layoffs+funding+news+2024+2025+site:techcrunch.com+OR+site:economictimes.com', label: 'Recent News & Layoff Risk'));
           fetchFutures.add(_smartFetch('https://en.wikipedia.org/wiki/$slug', label: 'Wikipedia Corporate History'));
-          fetchFutures.add(_smartFetch('https://s.jina.ai/$slug+company+work+culture+overview+india', label: 'Company India Overview Search'));
+          fetchFutures.add(_smartFetch('https://www.ambitionbox.com/overview/$slug-overview', label: 'AmbitionBox India Overview'));
           fetchFutures.add(_smartFetch('https://www.crunchbase.com/organization/$slug', label: 'Crunchbase Funding Profile'));
           fetchFutures.add(_smartFetch('https://tracxn.com/d/companies/$slug', label: 'Tracxn Funding & Investor Profile'));
           fetchFutures.add(_smartFetch('https://github.com/$slug', label: 'GitHub Org & Open Source Repos'));
@@ -163,14 +176,6 @@ class CompanyDossierService {
     final rawContext = scrapedParts.join('\n\n');
     final combinedContext = rawContext.length > 30000 ? rawContext.substring(0, 30000) : rawContext;
     final companyName = _guessCompanyName(cleanCompanyUrl, cleanJobUrl);
-
-    final keyInfo = await _resolveApiKey();
-    if (keyInfo.apiKey.isEmpty) {
-      throw Exception(
-        'No AI API key configured.\n\n'
-        'Go to Settings → AI Configuration and add your OpenRouter, Gemini, OpenAI, Claude, or Groq API key to enable live intelligence extraction.',
-      );
-    }
 
     final systemPrompt = '''
 You are a world-class Career Intelligence Agent specializing in global tech companies and startups. Extract comprehensive, high-density, factual information.
@@ -282,15 +287,18 @@ Return JSON Schema:
     final provider = keyInfo.provider;
     final apiKey = keyInfo.apiKey;
 
-    // 1. Google Gemini API Direct Integration
+    // 1. Google Gemini API Direct Integration (x-goog-api-key header, Gemini 4 workhorse)
     if (provider == 'gemini') {
-      final geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$apiKey';
+      const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
       final response = await _dio.post<Map<String, dynamic>>(
         geminiUrl,
         options: Options(
           sendTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 45),
-          headers: {'Content-Type': 'application/json'},
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
         ),
         data: {
           'contents': [
@@ -332,7 +340,7 @@ Return JSON Schema:
           },
         ),
         data: {
-          'model': 'claude-3-5-sonnet-20241022',
+          'model': 'claude-sonnet-5-5',
           'max_tokens': 3500,
           'system': systemPrompt,
           'messages': [
@@ -353,21 +361,20 @@ Return JSON Schema:
 
     if (provider == 'openai') {
       endpoint = 'https://api.openai.com/v1/chat/completions';
-      models = ['gpt-4o-mini', 'gpt-4o'];
+      models = ['gpt-6.1-sol', 'gpt-6-luna', 'gpt-4o-mini'];
     } else if (provider == 'groq') {
       endpoint = 'https://api.groq.com/openai/v1/chat/completions';
-      models = ['llama-3.3-70b-versatile', 'mixtral-8x7b-32768'];
+      models = ['llama-3.3-70b-versatile', 'llama-4-scout-17b-16e-instruct'];
     } else if (provider == 'nvidia') {
       endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
       models = ['nvidia/llama-3.1-nemotron-70b-instruct'];
     } else {
       endpoint = 'https://openrouter.ai/api/v1/chat/completions';
       models = [
+        'google/gemini-4-hydrogen',
         'meta-llama/llama-4-scout',
         'deepseek/deepseek-chat',
         'google/gemma-3-12b-it:free',
-        'mistralai/mistral-small-3.2-24b-instruct:free',
-        'google/gemma-3n-e4b-it:free',
         'qwen/qwen3-8b',
       ];
     }
@@ -515,6 +522,11 @@ Return JSON Schema:
   Future<_FetchResult> _smartFetch(String rawUrl, {required String label}) async {
     final formattedUrl = rawUrl.startsWith('http') ? rawUrl : 'https://$rawUrl';
 
+    // Validate URL against SSRF / localhost / private subnets / cloud metadata (CWE-918)
+    if (!SecuritySanitizer.isValidPublicWebUrl(formattedUrl)) {
+      return _FetchResult(url: formattedUrl, label: label, text: '');
+    }
+
     // 1. Try direct fetch
     String text = await _rawHttpFetch(formattedUrl);
 
@@ -543,6 +555,9 @@ Return JSON Schema:
   }
 
   Future<String> _rawHttpFetch(String targetUrl) async {
+    if (!SecuritySanitizer.isValidPublicWebUrl(targetUrl)) {
+      return '';
+    }
     try {
       final res = await _dio.get<String>(
         targetUrl,
@@ -754,6 +769,9 @@ Return JSON Schema:
   /// Use this as primary fetcher for company pages.
   Future<_FetchResult> _jinaFetch(String rawUrl, {required String label}) async {
     final formattedUrl = rawUrl.startsWith('http') ? rawUrl : 'https://$rawUrl';
+    if (!SecuritySanitizer.isValidPublicWebUrl(formattedUrl)) {
+      return _FetchResult(url: formattedUrl, label: label, text: '');
+    }
     final jinaUrl = 'https://r.jina.ai/$formattedUrl';
 
     try {

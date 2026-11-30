@@ -13,6 +13,8 @@ class GlassContainer extends StatelessWidget {
   final double borderRadius;
   final double blurSigma;
   final Color? tintColor;
+  final bool showSpecularHighlight;
+  final bool showBorder;
 
   const GlassContainer({
     super.key,
@@ -24,15 +26,19 @@ class GlassContainer extends StatelessWidget {
     this.borderRadius = 20.0,
     this.blurSigma = 8.0,
     this.tintColor,
+    this.showSpecularHighlight = true,
+    this.showBorder = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
-    final fill = tintColor ?? (isDark 
-        ? const Color(0xFF161B22).withValues(alpha: 0.85)
-        : VelvetColors.glassFill);
+    // Pure-black OLED dark glass vs frosted daylight glass
+    final fill = tintColor ??
+        (isDark
+            ? VelvetColors.darkBg.withValues(alpha: 0.90)
+            : Colors.white.withValues(alpha: 0.88));
 
     return RepaintBoundary(
       child: Container(
@@ -41,23 +47,24 @@ class GlassContainer extends StatelessWidget {
         margin: margin,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(borderRadius),
+          // ── Polish 2: Dual-Layer Glass Ambient Elevation ─────────────────────
           boxShadow: isDark
               ? [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                    color: Colors.black.withValues(alpha: 0.65),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
                   ),
                 ]
               : [
                   BoxShadow(
-                    color: VelvetColors.cocoa.withValues(alpha: 0.06),
-                    blurRadius: 16,
+                    color: VelvetColors.cocoa.withValues(alpha: 0.08),
+                    blurRadius: 18,
                     spreadRadius: 1,
-                    offset: const Offset(0, 4),
+                    offset: const Offset(0, 6),
                   ),
                   BoxShadow(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: Colors.white.withValues(alpha: 0.4),
                     blurRadius: 10,
                     offset: const Offset(-1, -1),
                   ),
@@ -72,29 +79,53 @@ class GlassContainer extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fill,
                 borderRadius: BorderRadius.circular(borderRadius),
-                border: Border.all(
-                  color: isDark 
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : VelvetColors.glassBorder,
-                  width: 1.0,
-                ),
+                // ── Polish 1: Edge-Lit Specular Highlight Border ────────────────
+                border: showBorder
+                    ? Border.all(
+                        color: VelvetColors.border(context),
+                        width: 1.0,
+                      )
+                    : null,
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? [
-                          Colors.white.withValues(alpha: 0.08),
-                          Colors.white.withValues(alpha: 0.02),
+                          Colors.white.withValues(alpha: 0.05),
+                          Colors.white.withValues(alpha: 0.01),
                         ]
                       : [
-                          Colors.white.withValues(alpha: 0.45),
-                          Colors.white.withValues(alpha: 0.08),
+                          Colors.white.withValues(alpha: 0.50),
+                          Colors.white.withValues(alpha: 0.10),
                         ],
                 ),
               ),
-              child: DefaultTextStyle.merge(
-                style: isDark ? const TextStyle(color: Color(0xFFE6EDF3)) : null,
-                child: child,
+              child: Stack(
+                children: [
+                  // ── Polish 1: Top Specular Reflection Hairline ─────────────────
+                  if (showSpecularHighlight)
+                    Positioned(
+                      top: 0,
+                      left: 12,
+                      right: 12,
+                      height: 1.0,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.transparent,
+                              Colors.white.withValues(alpha: isDark ? 0.40 : 0.85),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  DefaultTextStyle.merge(
+                    style: isDark ? const TextStyle(color: VelvetColors.darkText) : null,
+                    child: child,
+                  ),
+                ],
               ),
             ),
           ),

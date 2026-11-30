@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:pointycastle/digests/sha256.dart';
 import '../../../../core/database/database.dart';
+import '../../../../core/home_widget/home_widget_service.dart';
 import '../../domain/repositories/project_repository.dart';
 
 class ProjectRepositoryImpl implements ProjectRepository {
@@ -21,20 +23,25 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<int> insertProject(ProjectsCompanion project) {
-    return _db.into(_db.projects).insert(project);
+  Future<int> insertProject(ProjectsCompanion project) async {
+    final id = await _db.into(_db.projects).insert(project);
+    unawaited(HomeWidgetService.syncWithDatabase(_db));
+    return id;
   }
 
   @override
-  Future<bool> updateProject(Project project) {
-    return _db.update(_db.projects).replace(project);
+  Future<bool> updateProject(Project project) async {
+    final res = await _db.update(_db.projects).replace(project);
+    unawaited(HomeWidgetService.syncWithDatabase(_db));
+    return res;
   }
 
   @override
-  Future<bool> deleteProject(int id) {
-    return (_db.delete(_db.projects)..where((tbl) => tbl.id.equals(id)))
-        .go()
-        .then((count) => count > 0);
+  Future<bool> deleteProject(int id) async {
+    final count = await (_db.delete(_db.projects)..where((tbl) => tbl.id.equals(id)))
+        .go();
+    unawaited(HomeWidgetService.syncWithDatabase(_db));
+    return count > 0;
   }
 
   @override

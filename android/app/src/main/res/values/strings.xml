@@ -1,5 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pariyojana</string>
-    <string name="widget_description">Pariyojana — shows your idea count and active projects at a glance.</string>
+    <string name="widget_description">Pariyojana - shows Ideas, Projects, Papers and Jobs at a glance.</string>
+    <string name="widget_strip_description">Pariyojana Command Strip - Ideas, Projects, Papers &amp; Jobs in one row.</string>
 </resources>

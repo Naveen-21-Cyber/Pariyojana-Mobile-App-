@@ -47,9 +47,19 @@ class $IdeasTable extends Ideas with TableInfo<$IdeasTable, Idea> {
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_promoted" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _isSovereignMeta =
+      const VerificationMeta('isSovereign');
+  @override
+  late final GeneratedColumn<bool> isSovereign = GeneratedColumn<bool>(
+      'is_sovereign', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_sovereign" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns =>
-      [id, content, category, createdAt, isPromoted];
+      [id, content, category, createdAt, isPromoted, isSovereign];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -85,6 +95,12 @@ class $IdeasTable extends Ideas with TableInfo<$IdeasTable, Idea> {
           isPromoted.isAcceptableOrUnknown(
               data['is_promoted']!, _isPromotedMeta));
     }
+    if (data.containsKey('is_sovereign')) {
+      context.handle(
+          _isSovereignMeta,
+          isSovereign.isAcceptableOrUnknown(
+              data['is_sovereign']!, _isSovereignMeta));
+    }
     return context;
   }
 
@@ -104,6 +120,8 @@ class $IdeasTable extends Ideas with TableInfo<$IdeasTable, Idea> {
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       isPromoted: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_promoted'])!,
+      isSovereign: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_sovereign'])!,
     );
   }
 
@@ -119,12 +137,14 @@ class Idea extends DataClass implements Insertable<Idea> {
   final String category;
   final DateTime createdAt;
   final bool isPromoted;
+  final bool isSovereign;
   const Idea(
       {required this.id,
       required this.content,
       required this.category,
       required this.createdAt,
-      required this.isPromoted});
+      required this.isPromoted,
+      required this.isSovereign});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -133,6 +153,7 @@ class Idea extends DataClass implements Insertable<Idea> {
     map['category'] = Variable<String>(category);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['is_promoted'] = Variable<bool>(isPromoted);
+    map['is_sovereign'] = Variable<bool>(isSovereign);
     return map;
   }
 
@@ -143,6 +164,7 @@ class Idea extends DataClass implements Insertable<Idea> {
       category: Value(category),
       createdAt: Value(createdAt),
       isPromoted: Value(isPromoted),
+      isSovereign: Value(isSovereign),
     );
   }
 
@@ -155,6 +177,7 @@ class Idea extends DataClass implements Insertable<Idea> {
       category: serializer.fromJson<String>(json['category']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       isPromoted: serializer.fromJson<bool>(json['isPromoted']),
+      isSovereign: serializer.fromJson<bool>(json['isSovereign']),
     );
   }
   @override
@@ -166,6 +189,7 @@ class Idea extends DataClass implements Insertable<Idea> {
       'category': serializer.toJson<String>(category),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'isPromoted': serializer.toJson<bool>(isPromoted),
+      'isSovereign': serializer.toJson<bool>(isSovereign),
     };
   }
 
@@ -174,13 +198,15 @@ class Idea extends DataClass implements Insertable<Idea> {
           String? content,
           String? category,
           DateTime? createdAt,
-          bool? isPromoted}) =>
+          bool? isPromoted,
+          bool? isSovereign}) =>
       Idea(
         id: id ?? this.id,
         content: content ?? this.content,
         category: category ?? this.category,
         createdAt: createdAt ?? this.createdAt,
         isPromoted: isPromoted ?? this.isPromoted,
+        isSovereign: isSovereign ?? this.isSovereign,
       );
   Idea copyWithCompanion(IdeasCompanion data) {
     return Idea(
@@ -190,6 +216,8 @@ class Idea extends DataClass implements Insertable<Idea> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       isPromoted:
           data.isPromoted.present ? data.isPromoted.value : this.isPromoted,
+      isSovereign:
+          data.isSovereign.present ? data.isSovereign.value : this.isSovereign,
     );
   }
 
@@ -200,13 +228,15 @@ class Idea extends DataClass implements Insertable<Idea> {
           ..write('content: $content, ')
           ..write('category: $category, ')
           ..write('createdAt: $createdAt, ')
-          ..write('isPromoted: $isPromoted')
+          ..write('isPromoted: $isPromoted, ')
+          ..write('isSovereign: $isSovereign')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, content, category, createdAt, isPromoted);
+  int get hashCode =>
+      Object.hash(id, content, category, createdAt, isPromoted, isSovereign);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -215,7 +245,8 @@ class Idea extends DataClass implements Insertable<Idea> {
           other.content == this.content &&
           other.category == this.category &&
           other.createdAt == this.createdAt &&
-          other.isPromoted == this.isPromoted);
+          other.isPromoted == this.isPromoted &&
+          other.isSovereign == this.isSovereign);
 }
 
 class IdeasCompanion extends UpdateCompanion<Idea> {
@@ -224,12 +255,14 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
   final Value<String> category;
   final Value<DateTime> createdAt;
   final Value<bool> isPromoted;
+  final Value<bool> isSovereign;
   const IdeasCompanion({
     this.id = const Value.absent(),
     this.content = const Value.absent(),
     this.category = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.isPromoted = const Value.absent(),
+    this.isSovereign = const Value.absent(),
   });
   IdeasCompanion.insert({
     this.id = const Value.absent(),
@@ -237,6 +270,7 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
     required String category,
     this.createdAt = const Value.absent(),
     this.isPromoted = const Value.absent(),
+    this.isSovereign = const Value.absent(),
   })  : content = Value(content),
         category = Value(category);
   static Insertable<Idea> custom({
@@ -245,6 +279,7 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
     Expression<String>? category,
     Expression<DateTime>? createdAt,
     Expression<bool>? isPromoted,
+    Expression<bool>? isSovereign,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -252,6 +287,7 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
       if (category != null) 'category': category,
       if (createdAt != null) 'created_at': createdAt,
       if (isPromoted != null) 'is_promoted': isPromoted,
+      if (isSovereign != null) 'is_sovereign': isSovereign,
     });
   }
 
@@ -260,13 +296,15 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
       Value<String>? content,
       Value<String>? category,
       Value<DateTime>? createdAt,
-      Value<bool>? isPromoted}) {
+      Value<bool>? isPromoted,
+      Value<bool>? isSovereign}) {
     return IdeasCompanion(
       id: id ?? this.id,
       content: content ?? this.content,
       category: category ?? this.category,
       createdAt: createdAt ?? this.createdAt,
       isPromoted: isPromoted ?? this.isPromoted,
+      isSovereign: isSovereign ?? this.isSovereign,
     );
   }
 
@@ -288,6 +326,9 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
     if (isPromoted.present) {
       map['is_promoted'] = Variable<bool>(isPromoted.value);
     }
+    if (isSovereign.present) {
+      map['is_sovereign'] = Variable<bool>(isSovereign.value);
+    }
     return map;
   }
 
@@ -298,7 +339,8 @@ class IdeasCompanion extends UpdateCompanion<Idea> {
           ..write('content: $content, ')
           ..write('category: $category, ')
           ..write('createdAt: $createdAt, ')
-          ..write('isPromoted: $isPromoted')
+          ..write('isPromoted: $isPromoted, ')
+          ..write('isSovereign: $isSovereign')
           ..write(')'))
         .toString();
   }
@@ -619,10 +661,7 @@ class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
   @override
   late final GeneratedColumn<int> originIdeaId = GeneratedColumn<int>(
       'origin_idea_id', aliasedName, true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES ideas (id) ON DELETE SET NULL'));
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _storageOsMeta =
       const VerificationMeta('storageOs');
   @override
@@ -1491,11 +1530,8 @@ class $ProjectTasksTable extends ProjectTasks
       const VerificationMeta('projectId');
   @override
   late final GeneratedColumn<int> projectId = GeneratedColumn<int>(
-      'project_id', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES projects (id) ON DELETE CASCADE'));
+      'project_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -1538,8 +1574,6 @@ class $ProjectTasksTable extends ProjectTasks
     if (data.containsKey('project_id')) {
       context.handle(_projectIdMeta,
           projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta));
-    } else if (isInserting) {
-      context.missing(_projectIdMeta);
     }
     if (data.containsKey('title')) {
       context.handle(
@@ -1569,7 +1603,7 @@ class $ProjectTasksTable extends ProjectTasks
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       projectId: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}project_id'])!,
+          .read(DriftSqlType.int, data['${effectivePrefix}project_id']),
       title: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
       isCompleted: attachedDatabase.typeMapping
@@ -1587,13 +1621,13 @@ class $ProjectTasksTable extends ProjectTasks
 
 class ProjectTask extends DataClass implements Insertable<ProjectTask> {
   final int id;
-  final int projectId;
+  final int? projectId;
   final String title;
   final bool isCompleted;
   final DateTime createdAt;
   const ProjectTask(
       {required this.id,
-      required this.projectId,
+      this.projectId,
       required this.title,
       required this.isCompleted,
       required this.createdAt});
@@ -1601,7 +1635,9 @@ class ProjectTask extends DataClass implements Insertable<ProjectTask> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['project_id'] = Variable<int>(projectId);
+    if (!nullToAbsent || projectId != null) {
+      map['project_id'] = Variable<int>(projectId);
+    }
     map['title'] = Variable<String>(title);
     map['is_completed'] = Variable<bool>(isCompleted);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -1611,7 +1647,9 @@ class ProjectTask extends DataClass implements Insertable<ProjectTask> {
   ProjectTasksCompanion toCompanion(bool nullToAbsent) {
     return ProjectTasksCompanion(
       id: Value(id),
-      projectId: Value(projectId),
+      projectId: projectId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projectId),
       title: Value(title),
       isCompleted: Value(isCompleted),
       createdAt: Value(createdAt),
@@ -1623,7 +1661,7 @@ class ProjectTask extends DataClass implements Insertable<ProjectTask> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ProjectTask(
       id: serializer.fromJson<int>(json['id']),
-      projectId: serializer.fromJson<int>(json['projectId']),
+      projectId: serializer.fromJson<int?>(json['projectId']),
       title: serializer.fromJson<String>(json['title']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -1634,7 +1672,7 @@ class ProjectTask extends DataClass implements Insertable<ProjectTask> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'projectId': serializer.toJson<int>(projectId),
+      'projectId': serializer.toJson<int?>(projectId),
       'title': serializer.toJson<String>(title),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -1643,13 +1681,13 @@ class ProjectTask extends DataClass implements Insertable<ProjectTask> {
 
   ProjectTask copyWith(
           {int? id,
-          int? projectId,
+          Value<int?> projectId = const Value.absent(),
           String? title,
           bool? isCompleted,
           DateTime? createdAt}) =>
       ProjectTask(
         id: id ?? this.id,
-        projectId: projectId ?? this.projectId,
+        projectId: projectId.present ? projectId.value : this.projectId,
         title: title ?? this.title,
         isCompleted: isCompleted ?? this.isCompleted,
         createdAt: createdAt ?? this.createdAt,
@@ -1692,7 +1730,7 @@ class ProjectTask extends DataClass implements Insertable<ProjectTask> {
 
 class ProjectTasksCompanion extends UpdateCompanion<ProjectTask> {
   final Value<int> id;
-  final Value<int> projectId;
+  final Value<int?> projectId;
   final Value<String> title;
   final Value<bool> isCompleted;
   final Value<DateTime> createdAt;
@@ -1705,12 +1743,11 @@ class ProjectTasksCompanion extends UpdateCompanion<ProjectTask> {
   });
   ProjectTasksCompanion.insert({
     this.id = const Value.absent(),
-    required int projectId,
+    this.projectId = const Value.absent(),
     required String title,
     this.isCompleted = const Value.absent(),
     this.createdAt = const Value.absent(),
-  })  : projectId = Value(projectId),
-        title = Value(title);
+  }) : title = Value(title);
   static Insertable<ProjectTask> custom({
     Expression<int>? id,
     Expression<int>? projectId,
@@ -1729,7 +1766,7 @@ class ProjectTasksCompanion extends UpdateCompanion<ProjectTask> {
 
   ProjectTasksCompanion copyWith(
       {Value<int>? id,
-      Value<int>? projectId,
+      Value<int?>? projectId,
       Value<String>? title,
       Value<bool>? isCompleted,
       Value<DateTime>? createdAt}) {
@@ -1832,10 +1869,7 @@ class $ResearchPapersTable extends ResearchPapers
   @override
   late final GeneratedColumn<int> projectId = GeneratedColumn<int>(
       'project_id', aliasedName, true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES projects (id) ON DELETE SET NULL'));
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _targetVenueMeta =
       const VerificationMeta('targetVenue');
   @override
@@ -2438,11 +2472,8 @@ class $ResearchRevisionsTable extends ResearchRevisions
       const VerificationMeta('paperId');
   @override
   late final GeneratedColumn<int> paperId = GeneratedColumn<int>(
-      'paper_id', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES research_papers (id) ON DELETE CASCADE'));
+      'paper_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -2474,8 +2505,6 @@ class $ResearchRevisionsTable extends ResearchRevisions
     if (data.containsKey('paper_id')) {
       context.handle(_paperIdMeta,
           paperId.isAcceptableOrUnknown(data['paper_id']!, _paperIdMeta));
-    } else if (isInserting) {
-      context.missing(_paperIdMeta);
     }
     if (data.containsKey('note')) {
       context.handle(
@@ -2499,7 +2528,7 @@ class $ResearchRevisionsTable extends ResearchRevisions
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       paperId: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}paper_id'])!,
+          .read(DriftSqlType.int, data['${effectivePrefix}paper_id']),
       note: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}note'])!,
       createdAt: attachedDatabase.typeMapping
@@ -2516,19 +2545,21 @@ class $ResearchRevisionsTable extends ResearchRevisions
 class ResearchRevision extends DataClass
     implements Insertable<ResearchRevision> {
   final int id;
-  final int paperId;
+  final int? paperId;
   final String note;
   final DateTime createdAt;
   const ResearchRevision(
       {required this.id,
-      required this.paperId,
+      this.paperId,
       required this.note,
       required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['paper_id'] = Variable<int>(paperId);
+    if (!nullToAbsent || paperId != null) {
+      map['paper_id'] = Variable<int>(paperId);
+    }
     map['note'] = Variable<String>(note);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -2537,7 +2568,9 @@ class ResearchRevision extends DataClass
   ResearchRevisionsCompanion toCompanion(bool nullToAbsent) {
     return ResearchRevisionsCompanion(
       id: Value(id),
-      paperId: Value(paperId),
+      paperId: paperId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paperId),
       note: Value(note),
       createdAt: Value(createdAt),
     );
@@ -2548,7 +2581,7 @@ class ResearchRevision extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ResearchRevision(
       id: serializer.fromJson<int>(json['id']),
-      paperId: serializer.fromJson<int>(json['paperId']),
+      paperId: serializer.fromJson<int?>(json['paperId']),
       note: serializer.fromJson<String>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -2558,17 +2591,20 @@ class ResearchRevision extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'paperId': serializer.toJson<int>(paperId),
+      'paperId': serializer.toJson<int?>(paperId),
       'note': serializer.toJson<String>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
   ResearchRevision copyWith(
-          {int? id, int? paperId, String? note, DateTime? createdAt}) =>
+          {int? id,
+          Value<int?> paperId = const Value.absent(),
+          String? note,
+          DateTime? createdAt}) =>
       ResearchRevision(
         id: id ?? this.id,
-        paperId: paperId ?? this.paperId,
+        paperId: paperId.present ? paperId.value : this.paperId,
         note: note ?? this.note,
         createdAt: createdAt ?? this.createdAt,
       );
@@ -2606,7 +2642,7 @@ class ResearchRevision extends DataClass
 
 class ResearchRevisionsCompanion extends UpdateCompanion<ResearchRevision> {
   final Value<int> id;
-  final Value<int> paperId;
+  final Value<int?> paperId;
   final Value<String> note;
   final Value<DateTime> createdAt;
   const ResearchRevisionsCompanion({
@@ -2617,11 +2653,10 @@ class ResearchRevisionsCompanion extends UpdateCompanion<ResearchRevision> {
   });
   ResearchRevisionsCompanion.insert({
     this.id = const Value.absent(),
-    required int paperId,
+    this.paperId = const Value.absent(),
     required String note,
     this.createdAt = const Value.absent(),
-  })  : paperId = Value(paperId),
-        note = Value(note);
+  }) : note = Value(note);
   static Insertable<ResearchRevision> custom({
     Expression<int>? id,
     Expression<int>? paperId,
@@ -2638,7 +2673,7 @@ class ResearchRevisionsCompanion extends UpdateCompanion<ResearchRevision> {
 
   ResearchRevisionsCompanion copyWith(
       {Value<int>? id,
-      Value<int>? paperId,
+      Value<int?>? paperId,
       Value<String>? note,
       Value<DateTime>? createdAt}) {
     return ResearchRevisionsCompanion(
@@ -2745,10 +2780,7 @@ class $JobApplicationsTable extends JobApplications
   @override
   late final GeneratedColumn<int> projectId = GeneratedColumn<int>(
       'project_id', aliasedName, true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES projects (id) ON DELETE SET NULL'));
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _salaryTargetMeta =
       const VerificationMeta('salaryTarget');
   @override
@@ -3441,46 +3473,6 @@ abstract class _$VelvetDatabase extends GeneratedDatabase {
         researchRevisions,
         jobApplications
       ];
-  @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
-        [
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('ideas',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('projects', kind: UpdateKind.update),
-            ],
-          ),
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('projects',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('project_tasks', kind: UpdateKind.delete),
-            ],
-          ),
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('projects',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('research_papers', kind: UpdateKind.update),
-            ],
-          ),
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('research_papers',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('research_revisions', kind: UpdateKind.delete),
-            ],
-          ),
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('projects',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('job_applications', kind: UpdateKind.update),
-            ],
-          ),
-        ],
-      );
 }
 
 typedef $$IdeasTableCreateCompanionBuilder = IdeasCompanion Function({
@@ -3489,6 +3481,7 @@ typedef $$IdeasTableCreateCompanionBuilder = IdeasCompanion Function({
   required String category,
   Value<DateTime> createdAt,
   Value<bool> isPromoted,
+  Value<bool> isSovereign,
 });
 typedef $$IdeasTableUpdateCompanionBuilder = IdeasCompanion Function({
   Value<int> id,
@@ -3496,27 +3489,8 @@ typedef $$IdeasTableUpdateCompanionBuilder = IdeasCompanion Function({
   Value<String> category,
   Value<DateTime> createdAt,
   Value<bool> isPromoted,
+  Value<bool> isSovereign,
 });
-
-final class $$IdeasTableReferences
-    extends BaseReferences<_$VelvetDatabase, $IdeasTable, Idea> {
-  $$IdeasTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$ProjectsTable, List<Project>> _projectsRefsTable(
-          _$VelvetDatabase db) =>
-      MultiTypedResultKey.fromTable(db.projects,
-          aliasName:
-              $_aliasNameGenerator(db.ideas.id, db.projects.originIdeaId));
-
-  $$ProjectsTableProcessedTableManager get projectsRefs {
-    final manager = $$ProjectsTableTableManager($_db, $_db.projects)
-        .filter((f) => f.originIdeaId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_projectsRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
-}
 
 class $$IdeasTableFilterComposer
     extends Composer<_$VelvetDatabase, $IdeasTable> {
@@ -3542,26 +3516,8 @@ class $$IdeasTableFilterComposer
   ColumnFilters<bool> get isPromoted => $composableBuilder(
       column: $table.isPromoted, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> projectsRefs(
-      Expression<bool> Function($$ProjectsTableFilterComposer f) f) {
-    final $$ProjectsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.originIdeaId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableFilterComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
+  ColumnFilters<bool> get isSovereign => $composableBuilder(
+      column: $table.isSovereign, builder: (column) => ColumnFilters(column));
 }
 
 class $$IdeasTableOrderingComposer
@@ -3587,6 +3543,9 @@ class $$IdeasTableOrderingComposer
 
   ColumnOrderings<bool> get isPromoted => $composableBuilder(
       column: $table.isPromoted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isSovereign => $composableBuilder(
+      column: $table.isSovereign, builder: (column) => ColumnOrderings(column));
 }
 
 class $$IdeasTableAnnotationComposer
@@ -3613,26 +3572,8 @@ class $$IdeasTableAnnotationComposer
   GeneratedColumn<bool> get isPromoted => $composableBuilder(
       column: $table.isPromoted, builder: (column) => column);
 
-  Expression<T> projectsRefs<T extends Object>(
-      Expression<T> Function($$ProjectsTableAnnotationComposer a) f) {
-    final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.originIdeaId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
+  GeneratedColumn<bool> get isSovereign => $composableBuilder(
+      column: $table.isSovereign, builder: (column) => column);
 }
 
 class $$IdeasTableTableManager extends RootTableManager<
@@ -3644,9 +3585,9 @@ class $$IdeasTableTableManager extends RootTableManager<
     $$IdeasTableAnnotationComposer,
     $$IdeasTableCreateCompanionBuilder,
     $$IdeasTableUpdateCompanionBuilder,
-    (Idea, $$IdeasTableReferences),
+    (Idea, BaseReferences<_$VelvetDatabase, $IdeasTable, Idea>),
     Idea,
-    PrefetchHooks Function({bool projectsRefs})> {
+    PrefetchHooks Function()> {
   $$IdeasTableTableManager(_$VelvetDatabase db, $IdeasTable table)
       : super(TableManagerState(
           db: db,
@@ -3663,6 +3604,7 @@ class $$IdeasTableTableManager extends RootTableManager<
             Value<String> category = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<bool> isPromoted = const Value.absent(),
+            Value<bool> isSovereign = const Value.absent(),
           }) =>
               IdeasCompanion(
             id: id,
@@ -3670,6 +3612,7 @@ class $$IdeasTableTableManager extends RootTableManager<
             category: category,
             createdAt: createdAt,
             isPromoted: isPromoted,
+            isSovereign: isSovereign,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -3677,6 +3620,7 @@ class $$IdeasTableTableManager extends RootTableManager<
             required String category,
             Value<DateTime> createdAt = const Value.absent(),
             Value<bool> isPromoted = const Value.absent(),
+            Value<bool> isSovereign = const Value.absent(),
           }) =>
               IdeasCompanion.insert(
             id: id,
@@ -3684,33 +3628,12 @@ class $$IdeasTableTableManager extends RootTableManager<
             category: category,
             createdAt: createdAt,
             isPromoted: isPromoted,
+            isSovereign: isSovereign,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) =>
-                  (e.readTable(table), $$IdeasTableReferences(db, table, e)))
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({projectsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (projectsRefs) db.projects],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (projectsRefs)
-                    await $_getPrefetchedData<Idea, $IdeasTable, Project>(
-                        currentTable: table,
-                        referencedTable:
-                            $$IdeasTableReferences._projectsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$IdeasTableReferences(db, table, p0).projectsRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.originIdeaId == item.id),
-                        typedResults: items)
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ));
 }
 
@@ -3723,9 +3646,9 @@ typedef $$IdeasTableProcessedTableManager = ProcessedTableManager<
     $$IdeasTableAnnotationComposer,
     $$IdeasTableCreateCompanionBuilder,
     $$IdeasTableUpdateCompanionBuilder,
-    (Idea, $$IdeasTableReferences),
+    (Idea, BaseReferences<_$VelvetDatabase, $IdeasTable, Idea>),
     Idea,
-    PrefetchHooks Function({bool projectsRefs})>;
+    PrefetchHooks Function()>;
 typedef $$ActivityLogsTableCreateCompanionBuilder = ActivityLogsCompanion
     Function({
   Value<int> id,
@@ -3921,72 +3844,6 @@ typedef $$ProjectsTableUpdateCompanionBuilder = ProjectsCompanion Function({
   Value<DateTime?> lastSyncedAt,
 });
 
-final class $$ProjectsTableReferences
-    extends BaseReferences<_$VelvetDatabase, $ProjectsTable, Project> {
-  $$ProjectsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $IdeasTable _originIdeaIdTable(_$VelvetDatabase db) => db.ideas
-      .createAlias($_aliasNameGenerator(db.projects.originIdeaId, db.ideas.id));
-
-  $$IdeasTableProcessedTableManager? get originIdeaId {
-    final $_column = $_itemColumn<int>('origin_idea_id');
-    if ($_column == null) return null;
-    final manager = $$IdeasTableTableManager($_db, $_db.ideas)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_originIdeaIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
-  }
-
-  static MultiTypedResultKey<$ProjectTasksTable, List<ProjectTask>>
-      _projectTasksRefsTable(_$VelvetDatabase db) =>
-          MultiTypedResultKey.fromTable(db.projectTasks,
-              aliasName: $_aliasNameGenerator(
-                  db.projects.id, db.projectTasks.projectId));
-
-  $$ProjectTasksTableProcessedTableManager get projectTasksRefs {
-    final manager = $$ProjectTasksTableTableManager($_db, $_db.projectTasks)
-        .filter((f) => f.projectId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_projectTasksRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$ResearchPapersTable, List<ResearchPaper>>
-      _researchPapersRefsTable(_$VelvetDatabase db) =>
-          MultiTypedResultKey.fromTable(db.researchPapers,
-              aliasName: $_aliasNameGenerator(
-                  db.projects.id, db.researchPapers.projectId));
-
-  $$ResearchPapersTableProcessedTableManager get researchPapersRefs {
-    final manager = $$ResearchPapersTableTableManager($_db, $_db.researchPapers)
-        .filter((f) => f.projectId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_researchPapersRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$JobApplicationsTable, List<JobApplication>>
-      _jobApplicationsRefsTable(_$VelvetDatabase db) =>
-          MultiTypedResultKey.fromTable(db.jobApplications,
-              aliasName: $_aliasNameGenerator(
-                  db.projects.id, db.jobApplications.projectId));
-
-  $$JobApplicationsTableProcessedTableManager get jobApplicationsRefs {
-    final manager =
-        $$JobApplicationsTableTableManager($_db, $_db.jobApplications)
-            .filter((f) => f.projectId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache =
-        $_typedResult.readTableOrNull(_jobApplicationsRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
-}
-
 class $$ProjectsTableFilterComposer
     extends Composer<_$VelvetDatabase, $ProjectsTable> {
   $$ProjectsTableFilterComposer({
@@ -4016,6 +3873,9 @@ class $$ProjectsTableFilterComposer
 
   ColumnFilters<String> get tags => $composableBuilder(
       column: $table.tags, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get originIdeaId => $composableBuilder(
+      column: $table.originIdeaId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get storageOs => $composableBuilder(
       column: $table.storageOs, builder: (column) => ColumnFilters(column));
@@ -4051,89 +3911,6 @@ class $$ProjectsTableFilterComposer
 
   ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
       column: $table.lastSyncedAt, builder: (column) => ColumnFilters(column));
-
-  $$IdeasTableFilterComposer get originIdeaId {
-    final $$IdeasTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.originIdeaId,
-        referencedTable: $db.ideas,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$IdeasTableFilterComposer(
-              $db: $db,
-              $table: $db.ideas,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
-
-  Expression<bool> projectTasksRefs(
-      Expression<bool> Function($$ProjectTasksTableFilterComposer f) f) {
-    final $$ProjectTasksTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.projectTasks,
-        getReferencedColumn: (t) => t.projectId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectTasksTableFilterComposer(
-              $db: $db,
-              $table: $db.projectTasks,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
-  Expression<bool> researchPapersRefs(
-      Expression<bool> Function($$ResearchPapersTableFilterComposer f) f) {
-    final $$ResearchPapersTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.researchPapers,
-        getReferencedColumn: (t) => t.projectId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ResearchPapersTableFilterComposer(
-              $db: $db,
-              $table: $db.researchPapers,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
-  Expression<bool> jobApplicationsRefs(
-      Expression<bool> Function($$JobApplicationsTableFilterComposer f) f) {
-    final $$JobApplicationsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.jobApplications,
-        getReferencedColumn: (t) => t.projectId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$JobApplicationsTableFilterComposer(
-              $db: $db,
-              $table: $db.jobApplications,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
 }
 
 class $$ProjectsTableOrderingComposer
@@ -4165,6 +3942,10 @@ class $$ProjectsTableOrderingComposer
 
   ColumnOrderings<String> get tags => $composableBuilder(
       column: $table.tags, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get originIdeaId => $composableBuilder(
+      column: $table.originIdeaId,
+      builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get storageOs => $composableBuilder(
       column: $table.storageOs, builder: (column) => ColumnOrderings(column));
@@ -4202,26 +3983,6 @@ class $$ProjectsTableOrderingComposer
   ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
       column: $table.lastSyncedAt,
       builder: (column) => ColumnOrderings(column));
-
-  $$IdeasTableOrderingComposer get originIdeaId {
-    final $$IdeasTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.originIdeaId,
-        referencedTable: $db.ideas,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$IdeasTableOrderingComposer(
-              $db: $db,
-              $table: $db.ideas,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ProjectsTableAnnotationComposer
@@ -4253,6 +4014,9 @@ class $$ProjectsTableAnnotationComposer
 
   GeneratedColumn<String> get tags =>
       $composableBuilder(column: $table.tags, builder: (column) => column);
+
+  GeneratedColumn<int> get originIdeaId => $composableBuilder(
+      column: $table.originIdeaId, builder: (column) => column);
 
   GeneratedColumn<String> get storageOs =>
       $composableBuilder(column: $table.storageOs, builder: (column) => column);
@@ -4286,89 +4050,6 @@ class $$ProjectsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
       column: $table.lastSyncedAt, builder: (column) => column);
-
-  $$IdeasTableAnnotationComposer get originIdeaId {
-    final $$IdeasTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.originIdeaId,
-        referencedTable: $db.ideas,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$IdeasTableAnnotationComposer(
-              $db: $db,
-              $table: $db.ideas,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
-
-  Expression<T> projectTasksRefs<T extends Object>(
-      Expression<T> Function($$ProjectTasksTableAnnotationComposer a) f) {
-    final $$ProjectTasksTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.projectTasks,
-        getReferencedColumn: (t) => t.projectId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectTasksTableAnnotationComposer(
-              $db: $db,
-              $table: $db.projectTasks,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
-  Expression<T> researchPapersRefs<T extends Object>(
-      Expression<T> Function($$ResearchPapersTableAnnotationComposer a) f) {
-    final $$ResearchPapersTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.researchPapers,
-        getReferencedColumn: (t) => t.projectId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ResearchPapersTableAnnotationComposer(
-              $db: $db,
-              $table: $db.researchPapers,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
-  Expression<T> jobApplicationsRefs<T extends Object>(
-      Expression<T> Function($$JobApplicationsTableAnnotationComposer a) f) {
-    final $$JobApplicationsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.jobApplications,
-        getReferencedColumn: (t) => t.projectId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$JobApplicationsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.jobApplications,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
 }
 
 class $$ProjectsTableTableManager extends RootTableManager<
@@ -4380,13 +4061,9 @@ class $$ProjectsTableTableManager extends RootTableManager<
     $$ProjectsTableAnnotationComposer,
     $$ProjectsTableCreateCompanionBuilder,
     $$ProjectsTableUpdateCompanionBuilder,
-    (Project, $$ProjectsTableReferences),
+    (Project, BaseReferences<_$VelvetDatabase, $ProjectsTable, Project>),
     Project,
-    PrefetchHooks Function(
-        {bool originIdeaId,
-        bool projectTasksRefs,
-        bool researchPapersRefs,
-        bool jobApplicationsRefs})> {
+    PrefetchHooks Function()> {
   $$ProjectsTableTableManager(_$VelvetDatabase db, $ProjectsTable table)
       : super(TableManagerState(
           db: db,
@@ -4482,92 +4159,9 @@ class $$ProjectsTableTableManager extends RootTableManager<
             lastSyncedAt: lastSyncedAt,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) =>
-                  (e.readTable(table), $$ProjectsTableReferences(db, table, e)))
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: (
-              {originIdeaId = false,
-              projectTasksRefs = false,
-              researchPapersRefs = false,
-              jobApplicationsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (projectTasksRefs) db.projectTasks,
-                if (researchPapersRefs) db.researchPapers,
-                if (jobApplicationsRefs) db.jobApplications
-              ],
-              addJoins: <
-                  T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic>>(state) {
-                if (originIdeaId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.originIdeaId,
-                    referencedTable:
-                        $$ProjectsTableReferences._originIdeaIdTable(db),
-                    referencedColumn:
-                        $$ProjectsTableReferences._originIdeaIdTable(db).id,
-                  ) as T;
-                }
-
-                return state;
-              },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (projectTasksRefs)
-                    await $_getPrefetchedData<Project, $ProjectsTable,
-                            ProjectTask>(
-                        currentTable: table,
-                        referencedTable: $$ProjectsTableReferences
-                            ._projectTasksRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ProjectsTableReferences(db, table, p0)
-                                .projectTasksRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.projectId == item.id),
-                        typedResults: items),
-                  if (researchPapersRefs)
-                    await $_getPrefetchedData<Project, $ProjectsTable,
-                            ResearchPaper>(
-                        currentTable: table,
-                        referencedTable: $$ProjectsTableReferences
-                            ._researchPapersRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ProjectsTableReferences(db, table, p0)
-                                .researchPapersRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.projectId == item.id),
-                        typedResults: items),
-                  if (jobApplicationsRefs)
-                    await $_getPrefetchedData<Project, $ProjectsTable,
-                            JobApplication>(
-                        currentTable: table,
-                        referencedTable: $$ProjectsTableReferences
-                            ._jobApplicationsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ProjectsTableReferences(db, table, p0)
-                                .jobApplicationsRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.projectId == item.id),
-                        typedResults: items)
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ));
 }
 
@@ -4580,17 +4174,13 @@ typedef $$ProjectsTableProcessedTableManager = ProcessedTableManager<
     $$ProjectsTableAnnotationComposer,
     $$ProjectsTableCreateCompanionBuilder,
     $$ProjectsTableUpdateCompanionBuilder,
-    (Project, $$ProjectsTableReferences),
+    (Project, BaseReferences<_$VelvetDatabase, $ProjectsTable, Project>),
     Project,
-    PrefetchHooks Function(
-        {bool originIdeaId,
-        bool projectTasksRefs,
-        bool researchPapersRefs,
-        bool jobApplicationsRefs})>;
+    PrefetchHooks Function()>;
 typedef $$ProjectTasksTableCreateCompanionBuilder = ProjectTasksCompanion
     Function({
   Value<int> id,
-  required int projectId,
+  Value<int?> projectId,
   required String title,
   Value<bool> isCompleted,
   Value<DateTime> createdAt,
@@ -4598,31 +4188,11 @@ typedef $$ProjectTasksTableCreateCompanionBuilder = ProjectTasksCompanion
 typedef $$ProjectTasksTableUpdateCompanionBuilder = ProjectTasksCompanion
     Function({
   Value<int> id,
-  Value<int> projectId,
+  Value<int?> projectId,
   Value<String> title,
   Value<bool> isCompleted,
   Value<DateTime> createdAt,
 });
-
-final class $$ProjectTasksTableReferences
-    extends BaseReferences<_$VelvetDatabase, $ProjectTasksTable, ProjectTask> {
-  $$ProjectTasksTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $ProjectsTable _projectIdTable(_$VelvetDatabase db) =>
-      db.projects.createAlias(
-          $_aliasNameGenerator(db.projectTasks.projectId, db.projects.id));
-
-  $$ProjectsTableProcessedTableManager get projectId {
-    final $_column = $_itemColumn<int>('project_id')!;
-
-    final manager = $$ProjectsTableTableManager($_db, $_db.projects)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
-  }
-}
 
 class $$ProjectTasksTableFilterComposer
     extends Composer<_$VelvetDatabase, $ProjectTasksTable> {
@@ -4636,6 +4206,9 @@ class $$ProjectTasksTableFilterComposer
   ColumnFilters<int> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get projectId => $composableBuilder(
+      column: $table.projectId, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get title => $composableBuilder(
       column: $table.title, builder: (column) => ColumnFilters(column));
 
@@ -4644,26 +4217,6 @@ class $$ProjectTasksTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
-
-  $$ProjectsTableFilterComposer get projectId {
-    final $$ProjectsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableFilterComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ProjectTasksTableOrderingComposer
@@ -4678,6 +4231,9 @@ class $$ProjectTasksTableOrderingComposer
   ColumnOrderings<int> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get projectId => $composableBuilder(
+      column: $table.projectId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get title => $composableBuilder(
       column: $table.title, builder: (column) => ColumnOrderings(column));
 
@@ -4686,26 +4242,6 @@ class $$ProjectTasksTableOrderingComposer
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
-
-  $$ProjectsTableOrderingComposer get projectId {
-    final $$ProjectsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableOrderingComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ProjectTasksTableAnnotationComposer
@@ -4720,6 +4256,9 @@ class $$ProjectTasksTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<int> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
@@ -4728,26 +4267,6 @@ class $$ProjectTasksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  $$ProjectsTableAnnotationComposer get projectId {
-    final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ProjectTasksTableTableManager extends RootTableManager<
@@ -4759,9 +4278,12 @@ class $$ProjectTasksTableTableManager extends RootTableManager<
     $$ProjectTasksTableAnnotationComposer,
     $$ProjectTasksTableCreateCompanionBuilder,
     $$ProjectTasksTableUpdateCompanionBuilder,
-    (ProjectTask, $$ProjectTasksTableReferences),
+    (
+      ProjectTask,
+      BaseReferences<_$VelvetDatabase, $ProjectTasksTable, ProjectTask>
+    ),
     ProjectTask,
-    PrefetchHooks Function({bool projectId})> {
+    PrefetchHooks Function()> {
   $$ProjectTasksTableTableManager(_$VelvetDatabase db, $ProjectTasksTable table)
       : super(TableManagerState(
           db: db,
@@ -4774,7 +4296,7 @@ class $$ProjectTasksTableTableManager extends RootTableManager<
               $$ProjectTasksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
-            Value<int> projectId = const Value.absent(),
+            Value<int?> projectId = const Value.absent(),
             Value<String> title = const Value.absent(),
             Value<bool> isCompleted = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
@@ -4788,7 +4310,7 @@ class $$ProjectTasksTableTableManager extends RootTableManager<
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
-            required int projectId,
+            Value<int?> projectId = const Value.absent(),
             required String title,
             Value<bool> isCompleted = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
@@ -4801,46 +4323,9 @@ class $$ProjectTasksTableTableManager extends RootTableManager<
             createdAt: createdAt,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable(table),
-                    $$ProjectTasksTableReferences(db, table, e)
-                  ))
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({projectId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic>>(state) {
-                if (projectId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.projectId,
-                    referencedTable:
-                        $$ProjectTasksTableReferences._projectIdTable(db),
-                    referencedColumn:
-                        $$ProjectTasksTableReferences._projectIdTable(db).id,
-                  ) as T;
-                }
-
-                return state;
-              },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ));
 }
 
@@ -4853,9 +4338,12 @@ typedef $$ProjectTasksTableProcessedTableManager = ProcessedTableManager<
     $$ProjectTasksTableAnnotationComposer,
     $$ProjectTasksTableCreateCompanionBuilder,
     $$ProjectTasksTableUpdateCompanionBuilder,
-    (ProjectTask, $$ProjectTasksTableReferences),
+    (
+      ProjectTask,
+      BaseReferences<_$VelvetDatabase, $ProjectTasksTable, ProjectTask>
+    ),
     ProjectTask,
-    PrefetchHooks Function({bool projectId})>;
+    PrefetchHooks Function()>;
 typedef $$ResearchPapersTableCreateCompanionBuilder = ResearchPapersCompanion
     Function({
   Value<int> id,
@@ -4889,44 +4377,6 @@ typedef $$ResearchPapersTableUpdateCompanionBuilder = ResearchPapersCompanion
   Value<DateTime> updatedAt,
 });
 
-final class $$ResearchPapersTableReferences extends BaseReferences<
-    _$VelvetDatabase, $ResearchPapersTable, ResearchPaper> {
-  $$ResearchPapersTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
-
-  static $ProjectsTable _projectIdTable(_$VelvetDatabase db) =>
-      db.projects.createAlias(
-          $_aliasNameGenerator(db.researchPapers.projectId, db.projects.id));
-
-  $$ProjectsTableProcessedTableManager? get projectId {
-    final $_column = $_itemColumn<int>('project_id');
-    if ($_column == null) return null;
-    final manager = $$ProjectsTableTableManager($_db, $_db.projects)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
-  }
-
-  static MultiTypedResultKey<$ResearchRevisionsTable, List<ResearchRevision>>
-      _researchRevisionsRefsTable(_$VelvetDatabase db) =>
-          MultiTypedResultKey.fromTable(db.researchRevisions,
-              aliasName: $_aliasNameGenerator(
-                  db.researchPapers.id, db.researchRevisions.paperId));
-
-  $$ResearchRevisionsTableProcessedTableManager get researchRevisionsRefs {
-    final manager =
-        $$ResearchRevisionsTableTableManager($_db, $_db.researchRevisions)
-            .filter((f) => f.paperId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache =
-        $_typedResult.readTableOrNull(_researchRevisionsRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
-}
-
 class $$ResearchPapersTableFilterComposer
     extends Composer<_$VelvetDatabase, $ResearchPapersTable> {
   $$ResearchPapersTableFilterComposer({
@@ -4957,6 +4407,9 @@ class $$ResearchPapersTableFilterComposer
   ColumnFilters<int> get citationCount => $composableBuilder(
       column: $table.citationCount, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get projectId => $composableBuilder(
+      column: $table.projectId, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get targetVenue => $composableBuilder(
       column: $table.targetVenue, builder: (column) => ColumnFilters(column));
 
@@ -4972,47 +4425,6 @@ class $$ResearchPapersTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
-
-  $$ProjectsTableFilterComposer get projectId {
-    final $$ProjectsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableFilterComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
-
-  Expression<bool> researchRevisionsRefs(
-      Expression<bool> Function($$ResearchRevisionsTableFilterComposer f) f) {
-    final $$ResearchRevisionsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.researchRevisions,
-        getReferencedColumn: (t) => t.paperId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ResearchRevisionsTableFilterComposer(
-              $db: $db,
-              $table: $db.researchRevisions,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
 }
 
 class $$ResearchPapersTableOrderingComposer
@@ -5046,6 +4458,9 @@ class $$ResearchPapersTableOrderingComposer
       column: $table.citationCount,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get projectId => $composableBuilder(
+      column: $table.projectId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get targetVenue => $composableBuilder(
       column: $table.targetVenue, builder: (column) => ColumnOrderings(column));
 
@@ -5061,26 +4476,6 @@ class $$ResearchPapersTableOrderingComposer
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
-
-  $$ProjectsTableOrderingComposer get projectId {
-    final $$ProjectsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableOrderingComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ResearchPapersTableAnnotationComposer
@@ -5113,6 +4508,9 @@ class $$ResearchPapersTableAnnotationComposer
   GeneratedColumn<int> get citationCount => $composableBuilder(
       column: $table.citationCount, builder: (column) => column);
 
+  GeneratedColumn<int> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
   GeneratedColumn<String> get targetVenue => $composableBuilder(
       column: $table.targetVenue, builder: (column) => column);
 
@@ -5127,48 +4525,6 @@ class $$ResearchPapersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  $$ProjectsTableAnnotationComposer get projectId {
-    final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
-
-  Expression<T> researchRevisionsRefs<T extends Object>(
-      Expression<T> Function($$ResearchRevisionsTableAnnotationComposer a) f) {
-    final $$ResearchRevisionsTableAnnotationComposer composer =
-        $composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $db.researchRevisions,
-            getReferencedColumn: (t) => t.paperId,
-            builder: (joinBuilder,
-                    {$addJoinBuilderToRootComposer,
-                    $removeJoinBuilderFromRootComposer}) =>
-                $$ResearchRevisionsTableAnnotationComposer(
-                  $db: $db,
-                  $table: $db.researchRevisions,
-                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                  joinBuilder: joinBuilder,
-                  $removeJoinBuilderFromRootComposer:
-                      $removeJoinBuilderFromRootComposer,
-                ));
-    return f(composer);
-  }
 }
 
 class $$ResearchPapersTableTableManager extends RootTableManager<
@@ -5180,9 +4536,12 @@ class $$ResearchPapersTableTableManager extends RootTableManager<
     $$ResearchPapersTableAnnotationComposer,
     $$ResearchPapersTableCreateCompanionBuilder,
     $$ResearchPapersTableUpdateCompanionBuilder,
-    (ResearchPaper, $$ResearchPapersTableReferences),
+    (
+      ResearchPaper,
+      BaseReferences<_$VelvetDatabase, $ResearchPapersTable, ResearchPaper>
+    ),
     ResearchPaper,
-    PrefetchHooks Function({bool projectId, bool researchRevisionsRefs})> {
+    PrefetchHooks Function()> {
   $$ResearchPapersTableTableManager(
       _$VelvetDatabase db, $ResearchPapersTable table)
       : super(TableManagerState(
@@ -5255,63 +4614,9 @@ class $$ResearchPapersTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable(table),
-                    $$ResearchPapersTableReferences(db, table, e)
-                  ))
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: (
-              {projectId = false, researchRevisionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (researchRevisionsRefs) db.researchRevisions
-              ],
-              addJoins: <
-                  T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic>>(state) {
-                if (projectId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.projectId,
-                    referencedTable:
-                        $$ResearchPapersTableReferences._projectIdTable(db),
-                    referencedColumn:
-                        $$ResearchPapersTableReferences._projectIdTable(db).id,
-                  ) as T;
-                }
-
-                return state;
-              },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (researchRevisionsRefs)
-                    await $_getPrefetchedData<ResearchPaper,
-                            $ResearchPapersTable, ResearchRevision>(
-                        currentTable: table,
-                        referencedTable: $$ResearchPapersTableReferences
-                            ._researchRevisionsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ResearchPapersTableReferences(db, table, p0)
-                                .researchRevisionsRefs,
-                        referencedItemsForCurrentItem: (item,
-                                referencedItems) =>
-                            referencedItems.where((e) => e.paperId == item.id),
-                        typedResults: items)
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ));
 }
 
@@ -5324,44 +4629,26 @@ typedef $$ResearchPapersTableProcessedTableManager = ProcessedTableManager<
     $$ResearchPapersTableAnnotationComposer,
     $$ResearchPapersTableCreateCompanionBuilder,
     $$ResearchPapersTableUpdateCompanionBuilder,
-    (ResearchPaper, $$ResearchPapersTableReferences),
+    (
+      ResearchPaper,
+      BaseReferences<_$VelvetDatabase, $ResearchPapersTable, ResearchPaper>
+    ),
     ResearchPaper,
-    PrefetchHooks Function({bool projectId, bool researchRevisionsRefs})>;
+    PrefetchHooks Function()>;
 typedef $$ResearchRevisionsTableCreateCompanionBuilder
     = ResearchRevisionsCompanion Function({
   Value<int> id,
-  required int paperId,
+  Value<int?> paperId,
   required String note,
   Value<DateTime> createdAt,
 });
 typedef $$ResearchRevisionsTableUpdateCompanionBuilder
     = ResearchRevisionsCompanion Function({
   Value<int> id,
-  Value<int> paperId,
+  Value<int?> paperId,
   Value<String> note,
   Value<DateTime> createdAt,
 });
-
-final class $$ResearchRevisionsTableReferences extends BaseReferences<
-    _$VelvetDatabase, $ResearchRevisionsTable, ResearchRevision> {
-  $$ResearchRevisionsTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
-
-  static $ResearchPapersTable _paperIdTable(_$VelvetDatabase db) =>
-      db.researchPapers.createAlias($_aliasNameGenerator(
-          db.researchRevisions.paperId, db.researchPapers.id));
-
-  $$ResearchPapersTableProcessedTableManager get paperId {
-    final $_column = $_itemColumn<int>('paper_id')!;
-
-    final manager = $$ResearchPapersTableTableManager($_db, $_db.researchPapers)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_paperIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
-  }
-}
 
 class $$ResearchRevisionsTableFilterComposer
     extends Composer<_$VelvetDatabase, $ResearchRevisionsTable> {
@@ -5375,31 +4662,14 @@ class $$ResearchRevisionsTableFilterComposer
   ColumnFilters<int> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get paperId => $composableBuilder(
+      column: $table.paperId, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get note => $composableBuilder(
       column: $table.note, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
-
-  $$ResearchPapersTableFilterComposer get paperId {
-    final $$ResearchPapersTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.paperId,
-        referencedTable: $db.researchPapers,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ResearchPapersTableFilterComposer(
-              $db: $db,
-              $table: $db.researchPapers,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ResearchRevisionsTableOrderingComposer
@@ -5414,31 +4684,14 @@ class $$ResearchRevisionsTableOrderingComposer
   ColumnOrderings<int> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get paperId => $composableBuilder(
+      column: $table.paperId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get note => $composableBuilder(
       column: $table.note, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
-
-  $$ResearchPapersTableOrderingComposer get paperId {
-    final $$ResearchPapersTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.paperId,
-        referencedTable: $db.researchPapers,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ResearchPapersTableOrderingComposer(
-              $db: $db,
-              $table: $db.researchPapers,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ResearchRevisionsTableAnnotationComposer
@@ -5453,31 +4706,14 @@ class $$ResearchRevisionsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<int> get paperId =>
+      $composableBuilder(column: $table.paperId, builder: (column) => column);
+
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  $$ResearchPapersTableAnnotationComposer get paperId {
-    final $$ResearchPapersTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.paperId,
-        referencedTable: $db.researchPapers,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ResearchPapersTableAnnotationComposer(
-              $db: $db,
-              $table: $db.researchPapers,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$ResearchRevisionsTableTableManager extends RootTableManager<
@@ -5489,9 +4725,13 @@ class $$ResearchRevisionsTableTableManager extends RootTableManager<
     $$ResearchRevisionsTableAnnotationComposer,
     $$ResearchRevisionsTableCreateCompanionBuilder,
     $$ResearchRevisionsTableUpdateCompanionBuilder,
-    (ResearchRevision, $$ResearchRevisionsTableReferences),
+    (
+      ResearchRevision,
+      BaseReferences<_$VelvetDatabase, $ResearchRevisionsTable,
+          ResearchRevision>
+    ),
     ResearchRevision,
-    PrefetchHooks Function({bool paperId})> {
+    PrefetchHooks Function()> {
   $$ResearchRevisionsTableTableManager(
       _$VelvetDatabase db, $ResearchRevisionsTable table)
       : super(TableManagerState(
@@ -5506,7 +4746,7 @@ class $$ResearchRevisionsTableTableManager extends RootTableManager<
                   $db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
-            Value<int> paperId = const Value.absent(),
+            Value<int?> paperId = const Value.absent(),
             Value<String> note = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
@@ -5518,7 +4758,7 @@ class $$ResearchRevisionsTableTableManager extends RootTableManager<
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
-            required int paperId,
+            Value<int?> paperId = const Value.absent(),
             required String note,
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
@@ -5529,46 +4769,9 @@ class $$ResearchRevisionsTableTableManager extends RootTableManager<
             createdAt: createdAt,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable(table),
-                    $$ResearchRevisionsTableReferences(db, table, e)
-                  ))
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({paperId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic>>(state) {
-                if (paperId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.paperId,
-                    referencedTable:
-                        $$ResearchRevisionsTableReferences._paperIdTable(db),
-                    referencedColumn:
-                        $$ResearchRevisionsTableReferences._paperIdTable(db).id,
-                  ) as T;
-                }
-
-                return state;
-              },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ));
 }
 
@@ -5581,9 +4784,13 @@ typedef $$ResearchRevisionsTableProcessedTableManager = ProcessedTableManager<
     $$ResearchRevisionsTableAnnotationComposer,
     $$ResearchRevisionsTableCreateCompanionBuilder,
     $$ResearchRevisionsTableUpdateCompanionBuilder,
-    (ResearchRevision, $$ResearchRevisionsTableReferences),
+    (
+      ResearchRevision,
+      BaseReferences<_$VelvetDatabase, $ResearchRevisionsTable,
+          ResearchRevision>
+    ),
     ResearchRevision,
-    PrefetchHooks Function({bool paperId})>;
+    PrefetchHooks Function()>;
 typedef $$JobApplicationsTableCreateCompanionBuilder = JobApplicationsCompanion
     Function({
   Value<int> id,
@@ -5620,27 +4827,6 @@ typedef $$JobApplicationsTableUpdateCompanionBuilder = JobApplicationsCompanion
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
-
-final class $$JobApplicationsTableReferences extends BaseReferences<
-    _$VelvetDatabase, $JobApplicationsTable, JobApplication> {
-  $$JobApplicationsTableReferences(
-      super.$_db, super.$_table, super.$_typedResult);
-
-  static $ProjectsTable _projectIdTable(_$VelvetDatabase db) =>
-      db.projects.createAlias(
-          $_aliasNameGenerator(db.jobApplications.projectId, db.projects.id));
-
-  $$ProjectsTableProcessedTableManager? get projectId {
-    final $_column = $_itemColumn<int>('project_id');
-    if ($_column == null) return null;
-    final manager = $$ProjectsTableTableManager($_db, $_db.projects)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
-  }
-}
 
 class $$JobApplicationsTableFilterComposer
     extends Composer<_$VelvetDatabase, $JobApplicationsTable> {
@@ -5679,6 +4865,9 @@ class $$JobApplicationsTableFilterComposer
   ColumnFilters<DateTime> get followUpDate => $composableBuilder(
       column: $table.followUpDate, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get projectId => $composableBuilder(
+      column: $table.projectId, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get salaryTarget => $composableBuilder(
       column: $table.salaryTarget, builder: (column) => ColumnFilters(column));
 
@@ -5693,26 +4882,6 @@ class $$JobApplicationsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
-
-  $$ProjectsTableFilterComposer get projectId {
-    final $$ProjectsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableFilterComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$JobApplicationsTableOrderingComposer
@@ -5754,6 +4923,9 @@ class $$JobApplicationsTableOrderingComposer
       column: $table.followUpDate,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get projectId => $composableBuilder(
+      column: $table.projectId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get salaryTarget => $composableBuilder(
       column: $table.salaryTarget,
       builder: (column) => ColumnOrderings(column));
@@ -5770,26 +4942,6 @@ class $$JobApplicationsTableOrderingComposer
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
-
-  $$ProjectsTableOrderingComposer get projectId {
-    final $$ProjectsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableOrderingComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$JobApplicationsTableAnnotationComposer
@@ -5828,6 +4980,9 @@ class $$JobApplicationsTableAnnotationComposer
   GeneratedColumn<DateTime> get followUpDate => $composableBuilder(
       column: $table.followUpDate, builder: (column) => column);
 
+  GeneratedColumn<int> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
   GeneratedColumn<String> get salaryTarget => $composableBuilder(
       column: $table.salaryTarget, builder: (column) => column);
 
@@ -5842,26 +4997,6 @@ class $$JobApplicationsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  $$ProjectsTableAnnotationComposer get projectId {
-    final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.projectId,
-        referencedTable: $db.projects,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$ProjectsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.projects,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
 }
 
 class $$JobApplicationsTableTableManager extends RootTableManager<
@@ -5873,9 +5008,12 @@ class $$JobApplicationsTableTableManager extends RootTableManager<
     $$JobApplicationsTableAnnotationComposer,
     $$JobApplicationsTableCreateCompanionBuilder,
     $$JobApplicationsTableUpdateCompanionBuilder,
-    (JobApplication, $$JobApplicationsTableReferences),
+    (
+      JobApplication,
+      BaseReferences<_$VelvetDatabase, $JobApplicationsTable, JobApplication>
+    ),
     JobApplication,
-    PrefetchHooks Function({bool projectId})> {
+    PrefetchHooks Function()> {
   $$JobApplicationsTableTableManager(
       _$VelvetDatabase db, $JobApplicationsTable table)
       : super(TableManagerState(
@@ -5956,46 +5094,9 @@ class $$JobApplicationsTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (
-                    e.readTable(table),
-                    $$JobApplicationsTableReferences(db, table, e)
-                  ))
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({projectId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic>>(state) {
-                if (projectId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.projectId,
-                    referencedTable:
-                        $$JobApplicationsTableReferences._projectIdTable(db),
-                    referencedColumn:
-                        $$JobApplicationsTableReferences._projectIdTable(db).id,
-                  ) as T;
-                }
-
-                return state;
-              },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ));
 }
 
@@ -6008,9 +5109,12 @@ typedef $$JobApplicationsTableProcessedTableManager = ProcessedTableManager<
     $$JobApplicationsTableAnnotationComposer,
     $$JobApplicationsTableCreateCompanionBuilder,
     $$JobApplicationsTableUpdateCompanionBuilder,
-    (JobApplication, $$JobApplicationsTableReferences),
+    (
+      JobApplication,
+      BaseReferences<_$VelvetDatabase, $JobApplicationsTable, JobApplication>
+    ),
     JobApplication,
-    PrefetchHooks Function({bool projectId})>;
+    PrefetchHooks Function()>;
 
 class $VelvetDatabaseManager {
   final _$VelvetDatabase _db;

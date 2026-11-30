@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import '../../../../shared_widgets/app_lottie.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,15 +13,25 @@ import '../../../ai_agents/domain/agent_gateway.dart';
 
 
 class PdfResearchSummarizerSheet extends ConsumerStatefulWidget {
-  const PdfResearchSummarizerSheet({super.key});
+  final String? initialTitle;
+  final String? initialText;
 
-  static Future<void> show(BuildContext context) async {
+  const PdfResearchSummarizerSheet({
+    super.key,
+    this.initialTitle,
+    this.initialText,
+  });
+
+  static Future<void> show(BuildContext context, [String? initialTitle, String? initialText]) async {
     await showModalBottomSheet(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => const PdfResearchSummarizerSheet(),
+      builder: (ctx) => PdfResearchSummarizerSheet(
+        initialTitle: initialTitle,
+        initialText: initialText,
+      ),
     );
   }
 
@@ -28,13 +40,20 @@ class PdfResearchSummarizerSheet extends ConsumerStatefulWidget {
 }
 
 class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummarizerSheet> {
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _titleController;
+  late final TextEditingController _textController;
 
   bool _useAiModel = true;
   bool _isAnalyzing = false;
   String? _extractedContributions;
   String? _extractedMethodology;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(text: widget.initialTitle ?? '');
+    _textController = TextEditingController(text: widget.initialText ?? '');
+  }
 
   @override
   void dispose() {
@@ -43,18 +62,112 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
     super.dispose();
   }
 
+    void _showApiNotConnectedDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: VelvetColors.cardSurface(dialogCtx),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            const Icon(Icons.cloud_off_rounded, color: VelvetColors.coralPeach, size: 22),
+            const SizedBox(width: 8),
+            Text(
+              'API Not Connected Issue',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: VelvetColors.textPrimary(dialogCtx),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'No external AI API key is connected.',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: VelvetColors.textPrimary(dialogCtx),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'To summarize research papers using Cloud AI models, please configure your API key (Gemini, OpenAI, Claude, or Groq) in Settings → AI Models.',
+              style: TextStyle(fontSize: 12, color: VelvetColors.textSecondary(dialogCtx), height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: VelvetColors.mint.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: VelvetColors.mint.withValues(alpha: 0.3)),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.shield_rounded, size: 16, color: VelvetColors.mint),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '100% Private: Your document never leaves your device and is stored in your encrypted local library.',
+                      style: TextStyle(fontSize: 11, color: VelvetColors.mint, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              setState(() => _useAiModel = false);
+              _analyzePaper();
+            },
+            child: const Text('Use On-Device Engine (Offline)'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: VelvetColors.coralPeach,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              context.push('/settings');
+            },
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _analyzePaper() async {
     final text = _textController.text.trim();
     if (text.isEmpty) {
-      GlassSnackBar.show(context, '⚠️ Please paste paper text or abstract first!');
+      GlassSnackBar.show(context, 'Please paste paper text or abstract first!');
       return;
     }
 
     setState(() => _isAnalyzing = true);
 
     if (_useAiModel) {
+      final gateway = ref.read(agentGatewayProvider);
+      final hasKey = await gateway.hasConfiguredKey();
+      if (!hasKey) {
+        setState(() => _isAnalyzing = false);
+        if (mounted) {
+          _showApiNotConnectedDialog(context);
+        }
+        return;
+      }
       try {
-        final gateway = ref.read(agentGatewayProvider);
         final paperTitle = _titleController.text.trim().isEmpty ? 'Research Paper' : _titleController.text.trim();
         final prompt = 'Act as an elite academic research reviewer and journal editor.\n'
             'Analyze the following research paper snippet titled "$paperTitle".\n'
@@ -69,17 +182,17 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
         final res = await gateway.dispatchPrompt(prompt);
         if (res.isNotEmpty && mounted) {
           setState(() {
-            _extractedContributions = '🧠 Cloud AI Deep Academic Extraction';
+            _extractedContributions = 'Cloud AI Deep Academic Extraction';
             _extractedMethodology = res;
             _isAnalyzing = false;
           });
-          GlassSnackBar.show(context, '🤖 Cloud AI model extracted deep research paper insights!');
+          GlassSnackBar.show(context, 'Cloud AI model extracted deep research paper insights!');
           return;
         }
       } catch (e) {
         if (mounted) {
           setState(() => _isAnalyzing = false);
-          GlassSnackBar.show(context, '⚠️ AI Error: $e — Switch to On-Device Engine if offline.');
+          GlassSnackBar.show(context, 'AI Error: $e — Switch to On-Device Engine if offline.');
           return;
         }
       }
@@ -94,22 +207,22 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
     final lower = text.toLowerCase();
     final contribs = <String>[];
     if (lower.contains('encrypt') || lower.contains('crypto') || lower.contains('security')) {
-      contribs.add('🔒 Security & Cryptographic Integrity');
+      contribs.add('Security & Cryptographic Integrity');
     }
     if (lower.contains('performance') || lower.contains('latency') || lower.contains('benchmark') || lower.contains('speed')) {
-      contribs.add('⚡ Performance & Sub-Millisecond Latency');
+      contribs.add('Performance & Sub-Millisecond Latency');
     }
     if (lower.contains('model') || lower.contains('ai') || lower.contains('algorithm') || lower.contains('neural')) {
-      contribs.add('🧠 Advanced Algorithmic Model Formulation');
+      contribs.add('Advanced Algorithmic Model Formulation');
     }
     if (contribs.isEmpty) {
-      contribs.add('💡 Domain Innovation & Empirical Analysis');
+      contribs.add('Domain Innovation & Empirical Analysis');
     }
 
     setState(() {
-      _extractedContributions = '⚡ On-Device Fast Engine Breakdown';
+      _extractedContributions = 'On-Device Fast Engine Breakdown';
       _extractedMethodology = '''
-🔬 EXTRACTED PAPER RESEARCH ANALYSIS & SYNTHESIS:
+ EXTRACTED PAPER RESEARCH ANALYSIS & SYNTHESIS:
 
 1. CORE ABSTRACT & THESIS:
    "$leadAbstract."
@@ -125,21 +238,21 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
       _isAnalyzing = false;
     });
     if (mounted) {
-      GlassSnackBar.show(context, '⚡ Fast On-Device Engine analysis complete!');
+      GlassSnackBar.show(context, 'Fast On-Device Engine analysis complete!');
     }
   }
 
   Future<void> _saveToResearchDatabase() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      GlassSnackBar.show(context, '⚠️ Please enter a Research Paper title!');
+      GlassSnackBar.show(context, 'Please enter a Research Paper title!');
       return;
     }
 
     final profile = ref.read(userProfileProvider);
     final coAuthorVal = profile.fullName.isNotEmpty ? '${profile.fullName} et al.' : '';
 
-    final db = ref.read(databaseProvider);
+    final db = ref.read(requiredDatabaseProvider);
     await db.into(db.researchPapers).insert(
       ResearchPapersCompanion.insert(
         title: title,
@@ -151,7 +264,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
 
     if (mounted) {
       Navigator.pop(context);
-      GlassSnackBar.show(context, '📄 Research Paper "$title" saved to database!');
+      GlassSnackBar.show(context, 'Research Paper"$title"saved to database!');
     }
   }
 
@@ -189,8 +302,8 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'AI PDF Research Summarizer 📄',
-                            style: TextStyle(fontFamily: GoogleFonts.outfit().fontFamily, fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
+                            'AI PDF Research Summarizer',
+                            style: TextStyle(fontFamily: GoogleFonts.ubuntu().fontFamily, fontSize: 16, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context)),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -201,7 +314,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                     children: [
                       IconButton(
                         icon: const Icon(Icons.help_outline_rounded, color: VelvetColors.coralPeach, size: 20),
-                        tooltip: 'AI Sparkle Guide ✨',
+                        tooltip: 'AI Sparkle Guide',
                         onPressed: () {
                           AiSparkleGuideModal.show(
                             context,
@@ -209,17 +322,17 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                             description: 'Parses academic whitepapers, arXiv preprints, and research manuscripts to distill core contributions, mathematical methodology, and empirical findings with token-optimized efficiency.',
                             capabilities: const [
                               {
-                                'icon': '🔬',
+                                'icon': 'LAB',
                                 'title': 'Structural Extraction',
                                 'detail': 'Breaks down papers into Core Contributions, Technical Methodology, and Practical Conclusions.',
                               },
                               {
-                                'icon': '📚',
+                                'icon': 'DOCS',
                                 'title': 'One-Tap Vault Archival',
                                 'detail': 'Saves synthesized findings directly to your encrypted SQLite research vault.',
                               },
                               {
-                                'icon': '⚡',
+                                'icon': 'FAST',
                                 'title': '70%+ Token Efficiency',
                                 'detail': 'Long academic papers are compressed before processing to fit within fast context limits.',
                               },
@@ -258,7 +371,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                           ),
                           child: Center(
                             child: Text(
-                              '🤖 AI Model Mode',
+                              'AI Model Mode',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -281,7 +394,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                           ),
                           child: Center(
                             child: Text(
-                              '⚡ Local Engine Mode',
+                              'Local Engine Mode',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -302,7 +415,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                 style: TextStyle(fontSize: 13, color: VelvetColors.textPrimary(context)),
                 decoration: InputDecoration(
                   labelText: 'Paper Title',
-                  hintText: 'e.g. Zero-Trust AES-256 Memory Architectures',
+                  hintText: 'e.g. Efficient On-Device Language Models',
                   filled: true,
                   fillColor: VelvetColors.inputFill(context),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -335,7 +448,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                   ),
                   onPressed: _isAnalyzing ? null : _analyzePaper,
                   icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Extract AI Insights & Summary ✨', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: const Text('Extract AI Insights & Summary', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
 
@@ -351,7 +464,13 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Key Novel Contributions:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+                      Row(
+                        children: [
+                          AppLottie.done(size: 26, repeat: false),
+                          const SizedBox(width: 6),
+                          Text('Key Novel Contributions:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: VelvetColors.textPrimary(context))),
+                        ],
+                      ),
                       const SizedBox(height: 4),
                       Text(_extractedContributions!, style: TextStyle(fontSize: 11.5, color: VelvetColors.textPrimary(context))),
                       const SizedBox(height: 8),
@@ -372,7 +491,7 @@ class _PdfResearchSummarizerSheetState extends ConsumerState<PdfResearchSummariz
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     icon: const Icon(Icons.save_rounded),
-                    label: const Text('Save to Research Database 💾', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: const Text('Save to Research Database', style: TextStyle(fontWeight: FontWeight.bold)),
                     onPressed: _saveToResearchDatabase,
                   ),
                 ),

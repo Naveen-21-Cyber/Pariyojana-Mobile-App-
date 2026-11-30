@@ -102,16 +102,16 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Anti-Forensic Defense',
+                        'App Defense & Privacy',
                         style: TextStyle(
-                          fontFamily: GoogleFonts.outfit().fontFamily,
+                          fontFamily: GoogleFonts.ubuntu().fontFamily,
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
                           color: VelvetColors.textPrimary(context),
                         ),
                       ),
                       Text(
-                        'RSA-2048+ Integrity & Reverse Engineering Shield',
+                        'On-device safety and screen protection',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -147,9 +147,9 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                         const CircularProgressIndicator(color: VelvetColors.coralPeach),
                         const SizedBox(height: 18),
                         Text(
-                          'Executing Anti-Forensics & Hook Detection Scan...',
+                          'Checking app safety and memory protection...',
                           style: TextStyle(
-                            fontFamily: GoogleFonts.outfit().fontFamily,
+                            fontFamily: GoogleFonts.ubuntu().fontFamily,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                             color: VelvetColors.textPrimary(context),
@@ -192,9 +192,9 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          _report!.isTampered ? 'TAMPER RISK DETECTED' : 'SYSTEM FULLY SECURED',
+                                          _report!.isTampered ? 'POTENTIAL RISK DETECTED' : 'APP FULLY PROTECTED',
                                           style: TextStyle(
-                                            fontFamily: GoogleFonts.outfit().fontFamily,
+                                            fontFamily: GoogleFonts.ubuntu().fontFamily,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w900,
                                             letterSpacing: 1.2,
@@ -204,8 +204,8 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                                         const SizedBox(height: 3),
                                         Text(
                                           _report!.isTampered
-                                              ? 'Anti-forensic lockdown active. RAM session keys scrubbed.'
-                                              : 'Hardware encryption locked. Zero plaintext keys in storage.',
+                                              ? 'Protection active. Temporary memory has been safely wiped.'
+                                              : 'Your notes and projects are safely locked on your device.',
                                           style: TextStyle(
                                             fontSize: 11.5,
                                             color: VelvetColors.textPrimary(context),
@@ -219,7 +219,7 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                             ),
                             const SizedBox(height: 18),
 
-                            // RSA-2048 Cryptographic Challenge Seal Card
+                            // Security Seal Card
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
@@ -235,11 +235,11 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                                       const Icon(Icons.vpn_key_rounded, size: 16, color: VelvetColors.coralPeach),
                                       const SizedBox(width: 8),
                                       Text(
-                                        'RSA-2048 Challenge Integrity Seal',
+                                        'App Security Seal',
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w900,
-                                          fontFamily: GoogleFonts.outfit().fontFamily,
+                                          fontFamily: GoogleFonts.ubuntu().fontFamily,
                                           color: VelvetColors.textPrimary(context),
                                         ),
                                       ),
@@ -249,7 +249,7 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                                   SelectableText(
                                     _report!.rsaChallengeFingerprint,
                                     style: TextStyle(
-                                      fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+                                      fontFamily: GoogleFonts.ubuntuMono().fontFamily,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                       color: VelvetColors.coralPeach,
@@ -259,7 +259,7 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                                   SelectableText(
                                     'HMAC-SHA256: ${_report!.hmacIntegritySeal.substring(0, 24)}...',
                                     style: TextStyle(
-                                      fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+                                      fontFamily: GoogleFonts.ubuntuMono().fontFamily,
                                       fontSize: 9.5,
                                       color: VelvetColors.textSecondary(context),
                                     ),
@@ -273,7 +273,7 @@ class _AntiForensicsDialogState extends ConsumerState<AntiForensicsDialog> {
                             Text(
                               'Security Vector Diagnostics',
                               style: TextStyle(
-                                fontFamily: GoogleFonts.outfit().fontFamily,
+                                fontFamily: GoogleFonts.ubuntu().fontFamily,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                                 color: VelvetColors.textPrimary(context),
