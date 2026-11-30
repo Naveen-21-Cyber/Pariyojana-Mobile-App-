@@ -1,44 +1,40 @@
-# PARIYOJANA (परियोजना) v1.2.1
+# PARIYOJANA (परियोजना) v1.3.0
 ### Sovereign Focus, Productivity & Research Vault for Android 🇮🇳
 
 <div align="center">
 
-[![⚡ 1-Click Download Pariyojana APK](https://img.shields.io/badge/⚡_1--Click_Direct_Download-Pariyojana--v1.2.1.apk-FF522B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk)
-[![GitHub Release](https://img.shields.io/github/v/release/Naveen-21-Cyber/Pariyojana-Mobile-App-?style=for-the-badge&color=10B981&label=Release)](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/tag/v1.2.1)
+[![Get on Google Play](https://img.shields.io/badge/Google_Play-Pariyojana-green?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.navii.pariyojana)
 [![Made in India](https://img.shields.io/badge/Made%20in-India%20%F0%9F%87%AE%F0%9F%87%B3-FF9933?style=for-the-badge)](http://pariyojana.gt.tc/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg?style=for-the-badge)](CONTRIBUTING.md)
-[![Security: SQLCipher Encrypted](https://img.shields.io/badge/Security-256--bit%20SQLCipher%20AES-FFB347?style=for-the-badge)](SECURITY.md)
+[![Security: SQLCipher Encrypted](https://img.shields.io/badge/Security-256--bit%20SQLCipher%20AES-FFB347?style=for-the-badge)](docs/SECURITY.md)
 [![BYOK AI: OpenRouter Supported](https://img.shields.io/badge/BYOK%20AI-OpenRouter%20%7C%20DeepSeek%20%7C%20Claude%20%7C%20GPT--4o-8B5CF6?style=for-the-badge)](http://pariyojana.gt.tc/)
 
-**[Official Website](http://pariyojana.gt.tc/)** · **[Download APK (v1.2.1)](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk)** · **[Documentation](http://pariyojana.gt.tc/#features)** · **[Bug Report](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/issues)** · **[Cyber_buddy](https://www.linkedin.com/company/cyber-buddy3/)**
+**[Official Website](http://pariyojana.gt.tc/)** · **[Get on Google Play](https://play.google.com/store/apps/details?id=com.navii.pariyojana)** · **[GitHub](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-)** · **[Documentation](http://pariyojana.gt.tc/#features)** · **[Cyber_buddy](https://www.linkedin.com/company/cyber-buddy3/)**
 
 </div>
 
 ---
 
-## 📥 1-Click Instant APK Download
+## 📲 Install PARIYOJANA on Google Play Store
 
 <div align="center">
-  <a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk">
-    <img src="https://img.shields.io/badge/⬇️_DOWNLOAD_PARIYOJANA_APK_(v1.2.1)-100%25_FREE_%26_OFFLINE-FF522B?style=for-the-badge&logo=android&logoColor=white" height="52" alt="Download Pariyojana APK" />
+  <a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana">
+    <img src="https://img.shields.io/badge/GET_IT_ON-Google_Play-00C853?style=for-the-badge&logo=google-play&logoColor=white" height="52" alt="Get Pariyojana on Google Play" />
   </a>
-  <p><em>👉 Direct Download: <strong><a href="https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/releases/download/v1.2.1/Pariyojana-v1.2.1.apk">Pariyojana-v1.2.1.apk (v1.2.1 Production Release)</a></strong></em><br/>
-  Compatible with Android 10, 11, 12, 13, 14, 15+ · 100% Free ($0) · No Sign-Up · No Ads · 120 FPS</p>
+  <p><em>👉 Official Google Play Store: <strong><a href="https://play.google.com/store/apps/details?id=com.navii.pariyojana">com.navii.pariyojana</a></strong></em><br/>
+  Compatible with Android 8.0 – 15+ (API 26+) · 100% Free ($0) · No Sign-Up · No Ads · 120 FPS</p>
 </div>
 
 ---
 
-## 🌟 What's New in v1.2.1 — The Human-Centered Stability Release
+## 🌟 What's New in v1.3.0 (Build 61)
 
-- 🧭 **Humanized Feature Compass**: Jargon-free explanations, 3-step action recipes, and real-life everyday hacks across all 24 workspace capabilities.
-- 🛡️ **Zero Data Deletion Guarantee**: Protected SQLite WAL database engine; automatic `.safety_bak` snapshots to ensure user data is never lost.
-- 📡 **Direct In-App OTA Updates**: Streamlined in-app update downloader with multi-CDN fallback mirrors and 1-tap installation.
-- 💻 **Cyber Command Terminal Guard**: Instant 1-tap terminal launcher embedded directly in the Dynamic Island with responsive keyboard clamping.
-- 🚀 **Guaranteed Executive Welcome Guide**: Newly registered accounts immediately experience the 5-page blueprint walkthrough.
-- 🛡️ **Zero-Crash Resilience**: Full offline font protection, safe Riverpod provider lifecycles, and Android 12+ intent trampoline fixes.
-- ⚡ **120 FPS Turbo Engine**: Dedicated GPU repaint boundaries, sub-millisecond local reads/writes, and zero lag.
-
+- 🌑 **Pure OLED Black & Cream-Peach Themes**: True `#000000` OLED dark surfaces and warm Cream-Peach light surfaces across the Vault, PIN Unlock, and Settings.
+- 📱 **Upgraded 2×2 Home Screen Widget**: Compact 2×2 Android widget with an instant **+ Capture** pill, `22sp` live stat counters, and immediate population on placement.
+- 🎛️ **Fresh Settings UI/UX & Command ID Palette**: Modernized sentence-case section hierarchy, repositioned Did You Know & Inspired Minds Orbit cards, and full-gradient Command ID workspace palettes.
+- 🔔 **Reliable Alerts & TTS Idea Reminders**: Added an in-app **Exact Alarm Permission** banner in Notifications & Alerts for punctual scheduled and spoken TTS reminders.
+- 🔐 **RealmeOS / ColorOS PIN & `FLAG_SECURE` Fix**: Eliminated the gray launch/biometric flash by pinning native window backgrounds to `#000000` and engaging `FLAG_SECURE` via `onFlutterUiDisplayed()` right after frame 0 paints.
+- 🛡️ **Play Store Policy Hardening**: Removed `USE_EXACT_ALARM` (retaining user-prompted `SCHEDULE_EXACT_ALARM`) with `AD_ID`, `REQUEST_INSTALL_PACKAGES`, storage, and location permissions stripped.
 ---
 
 ## 🚩 Why "PARIYOJANA"?
@@ -88,7 +84,21 @@ Unlike commercial tools that monetize your thoughts, project roadmaps, and caree
       </td>
       <td width="33%">
         <img src="GITHUB/SETTINGS%202.png" alt="In-App OTA Updates & Velvet Vault" width="100%" />
-        <p align="center"><strong>⚡ In-App OTA Updater</strong><br/><em>1-tap seamless background updates & encrypted backup export</em></p>
+        <p align="center"><strong>⚡ Settings & Velvet Vault</strong><br/><em>Command ID palettes, encrypted backup export & system controls</em></p>
+      </td>
+    </tr>
+    <tr>
+      <td width="33%">
+        <img src="GITHUB/PIN.png" alt="Scrambled PIN & Biometric Vault Unlock" width="100%" />
+        <p align="center"><strong>🔐 Scrambled PIN & Biometrics</strong><br/><em>Anti-shoulder-surfing numpad with frame-synced FLAG_SECURE</em></p>
+      </td>
+      <td width="33%">
+        <img src="website/screenshots/BYOK.png" alt="BYOK AI Key Management" width="100%" />
+        <p align="center"><strong>🤖 BYOK AI KeySafe</strong><br/><em>Bring your own OpenRouter, DeepSeek, Claude, or Gemini key</em></p>
+      </td>
+      <td width="33%">
+        <img src="website/screenshots/WELCOME.png" alt="Pariyojana Sovereign Welcome" width="100%" />
+        <p align="center"><strong>✨ Sovereign Onboarding</strong><br/><em>Zero cloud sign-up, instant local AES-256 vault setup</em></p>
       </td>
     </tr>
   </table>
@@ -277,12 +287,24 @@ The compiled APK will be at: `build/app/outputs/flutter-apk/Pariyojana.apk`.
   - Asset security: `.env` completely isolated from embedded APK bundle to eliminate decompile footprint.
   - Network security config hardened against user-CA MITM attacks.
   - Hardware KeyStore scoped wipe logic preventing transient key destruction.
-- [x] **v1.1.1 (Aug 18, 2026 — Google Fonts Crash Fix & Amazon Appstore Compliance):**
+- [x] **v1.1.1 (Aug 18, 2026 — Google Fonts Crash Fix & Non-GMS Device Compatibility):**
   - Font Engine: Resolved runtime fetching exception on typography engine; dynamic font selection across 7+ font families.
   - Stability & Lifecycle: Fixed Riverpod state disposal race condition in Master PIN and registration setup.
-  - Amazon Fire OS Compatibility: Instant touch feedback and native Account Link dialog fallback for non-GMS devices.
+  - Non-GMS Device Compatibility: Instant touch feedback and native Account Link dialog fallback for non-GMS devices.
   - Production App Bundle (`Pariyojana-v1.1.1.aab`) & Direct APK (`Pariyojana-v1.1.1.apk`).
-- [ ] **v1.2.0 (Q4 2026):**
+- [x] **v1.2.2 (Nov 2, 2026 — Performance, Touch Engine & Architecture Hardening):**
+  - Instant Cold Launch: Unified root zone startup eliminating zone mismatch and startup latency.
+  - Silky Material Ink: Wrapped all interactive list surfaces in dedicated Material layers for flawless ripple feedback.
+  - Android 13+ Display Shield: Hardened 3D tilt card transform limits to prevent infinite semantics rect exceptions.
+  - PIN & Biometrics Fortification: Riverpod ref pre-caching and mounted check safety for zero-interruption authentication.
+  - Privacy-First Diagnostics: Anonymous route and provider health telemetry without collecting personal data.
+  - Production App Bundle (`Pariyojana-v1.2.2.aab`) & Direct APK (`Pariyojana-v1.2.2.apk`).
+- [x] **v1.3.0 (Nov 30, 2026 — OLED Theme, 2×2 Widget, Settings UX & RealmeOS PIN Fix, Build 61):**
+  - Pure OLED `#000000` Dark Mode & warm Cream-Peach Light Mode across Vault, PIN Unlock & Settings.
+  - Upgraded 2×2 Android Home Screen Widget (`+ Capture`, `22sp` counters, immediate `onEnabled()` sync).
+  - Fresh Settings UI/UX, Command ID workspace palettes, Inspired Minds Orbit icon badges & Exact-Alarm permission banner.
+  - Frame-synced `FLAG_SECURE` (`onFlutterUiDisplayed()`) & Play Store permission hardening (`app-release.aab`).
+- [ ] **v1.4.0 (2027):**
   - Git synchronization for encrypted `.velvet` backup archives.
   - Sanskrit & Hindi native Text-to-Speech for daily Gita shlokas.
   - On-device lightweight vector search for local note embeddings.
@@ -316,14 +338,13 @@ The compiled APK will be at: `build/app/outputs/flutter-apk/Pariyojana.apk`.
 
 ---
 
-## 🤝 Community & Contributing
+## 🤝 Support & Feedback
 
-Pariyojana is built for the global open-source community by sovereign developers. We welcome contributions from builders worldwide!
+Pariyojana is built for builders, researchers, and students. We welcome feedback and feature ideas!
 
-- 🐛 **Found a bug?** Open a [Bug Report](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/issues).
-- 💡 **Have a feature idea?** Submit a [Feature Request](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-/issues).
-- 🛠️ **Want to write code?** Check out [CONTRIBUTING.md](CONTRIBUTING.md) and pick up a `good first issue`.
-- ⭐ **Love the project?** Give us a star on GitHub — it helps Pariyojana reach more sovereign builders!
+- 📲 **Get on Google Play:** [Pariyojana on Google Play Store](https://play.google.com/store/apps/details?id=com.navii.pariyojana)
+- ⭐ **Love the project?** Leave us a 5-star rating on Google Play — it helps Pariyojana reach more sovereign builders!
+- 📬 **Contact & Feedback:** Email us at `cyberbuddy.official@gmail.com`
 
 ---
 
@@ -332,8 +353,9 @@ Pariyojana is built for the global open-source community by sovereign developers
 Pariyojana is proudly designed, engineered, and maintained with passion under **Cyber_buddy** for builders worldwide who care about digital freedom, privacy, and craftsmanship.
 
 - **Organization:** [Cyber_buddy on LinkedIn](https://www.linkedin.com/company/cyber-buddy3/)
-- **Lead Developer:** [Naveen](https://github.com/Naveen-21-Cyber)
+- **Lead Developer:** Naveen
 - **Website:** [http://pariyojana.gt.tc/](http://pariyojana.gt.tc/)
+- **Google Play:** [https://play.google.com/store/apps/details?id=com.navii.pariyojana](https://play.google.com/store/apps/details?id=com.navii.pariyojana)
 - **Repository:** [https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-](https://github.com/Naveen-21-Cyber/Pariyojana-Mobile-App-)
 
 ---
