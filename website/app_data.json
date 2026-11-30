@@ -4,7 +4,7 @@
   "currentVersion": "1.3.0",
   "versionCode": 61,
   "updatedDate": "Nov 30, 2026",
-  "lastSynced": "2026-11-30T07:11:37.663254+00:00",
+  "lastSynced": "2026-11-30T07:21:02.548402+00:00",
   "fetchIntervalHours": 4,
   "status": "LIVE",
   "rating": "5.0",
@@ -32,74 +32,6 @@
         "🔔 Reliable Alerts & TTS Idea Reminders with Exact-Alarm Permission prompt.",
         "🔐 Fixed RealmeOS / ColorOS PIN & Biometric gray flash with frame-synced FLAG_SECURE.",
         "✨ Refined Inspired Minds Orbit & Play Store privacy permission hardening."
-      ]
-    },
-    {
-      "file": "56.txt",
-      "title": "What's New in v1.2.2:",
-      "items": [
-        "⚡ Instant Cold Launch — Streamlined bootstrap engine for zero-lag startup.",
-        "🎨 Silky Touch & Material Ink — Polished surfaces across all vaults for crisp touch response.",
-        "📱 Android 13+ Display Shield — Hardened 3D card physics tuned for high-refresh screens.",
-        "🔒 Fortified PIN & Biometrics — Hardened auth lifecycle for seamless, uninterrupted unlock."
-      ]
-    },
-    {
-      "file": "55.txt",
-      "title": "﻿v1.2.1 — Phase 2: Notification & Android System Layer",
-      "items": [
-        "• Streak Emergency Mode: escalating alerts 2h & 30min before midnight when your streak is at risk",
-        "• Smart Daily Digest: one expandable morning notification summarising streak, ideas, projects & jobs",
-        "• Quick Settings Tile: add to notification shade for instant idea capture (even from lock screen)",
-        "• App Shortcuts: long-press the home screen icon for New Idea / My Streak / Projects shortcuts",
-        "• Lockscreen Privacy Mode: hides notification content on lock screen, reveals only after unlock",
-        "• Snooze Action: tap 'Remind in 1h' on any notification to reschedule it"
-      ]
-    },
-    {
-      "file": "54.txt",
-      "title": "What's New in v1.2.0:",
-      "items": [
-        "• Faster app — upgraded core dependencies for speed & stability",
-        "• Stronger security — updated cryptographic & Android native layers",
-        "• Smoother scrolling — database and cache engine improvements",
-        "• Founding Pioneer badge permanently locked for all who claimed it"
-      ]
-    },
-    {
-      "file": "1.1.txt",
-      "title": "What's New in v1.1.1 — Release 53",
-      "items": [
-        "• Smart Cloud & Local Restore: 1-tap automated restore from Google Drive or device backup.",
-        "• Isolated Sovereign Vault: Full privacy isolation in connected graph & summary views.",
-        "• High-Speed Cache: Faster database searching, smooth scrolling, and instant saving.",
-        "• Tamper-Proof Security Keys: Enhanced cryptographic key verification and fingerprints.",
-        "• Fixed Critical Vulnerabilities in Dependencies:",
-        "- Upgraded image_picker to v1.2.4 (patches CVE-2024-54462, High CVSS).",
-        "- Upgraded file_picker to v8.3.7 (patches CVE-2024-54461, High CVSS).",
-        "- Upgraded SQLCipher implementation to address database corruption issues.",
-        "• Enhanced Crash Prevention:",
-        "- Added telemetry-based early exit on suspicious startup patterns.",
-        "- Implemented emergency splash screen fallback to prevent black screens.",
-        "• User Experience Polish:",
-        "- Added haptic feedback for all biometric authentication flows.",
-        "- Implemented high-priority audio channel for boot sounds and alerts."
-      ]
-    },
-    {
-      "file": "1.0.txt",
-      "title": "What's New in v1.0.0 — Pre-Registration & Official Launch",
-      "items": [
-        "🎁 Founding Pioneer Pre-Registration Reward",
-        "• Permanent Founding Pioneer gold badge & 4 exclusive privileges for users registering before launch.",
-        "🎨 3D Brand Identity & 9 Custom Dynamic Launcher Icons",
-        "• Bold new 3D ornate emblem, Blinky Companion, GTA 6 Vice City edition, and more.",
-        "🔐 Sovereign Vault & Zero-Trust Security",
-        "• Biometric-gated encrypted space powered by AES-256 SQLCipher & RASP tamper protection.",
-        "⚡ High-Performance Architecture",
-        "• Ultra-fast offline-first engine, real-time universal search, and smooth 120Hz display sync.",
-        "💡 Hardware Glyph Matrix Controls",
-        "• Real-time Nothing Phone LED Glyph integration for timers, focus alerts, and progress meters."
       ]
     }
   ]
