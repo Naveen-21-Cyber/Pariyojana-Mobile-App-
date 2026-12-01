@@ -4,7 +4,7 @@
   "currentVersion": "1.3.0",
   "versionCode": 61,
   "updatedDate": "Nov 30, 2026",
-  "lastSynced": "2026-11-30T20:33:43.358608+00:00",
+  "lastSynced": "2026-12-01T12:27:48.522272+00:00",
   "fetchIntervalHours": 4,
   "status": "LIVE",
   "rating": "5.0",
@@ -12,15 +12,14 @@
   "minAndroid": "Android 10+ (API 29+)",
   "storeUrl": "https://play.google.com/store/apps/details?id=com.navii.pariyojana",
   "whatsNew": [
-    "🌑 Pure OLED Black Dark Mode & warm Cream-Peach Light Mode across Vault, PIN & Settings.",
-    "📱 Redesigned 2×2 Android Home Screen Widget with instant + Capture & crisp stat tiles.",
-    "🎛️ Fresh Settings UI/UX with Command ID workspace palettes & cleaner section layout.",
-    "🔔 Reliable Alerts & TTS Idea Reminders with Exact-Alarm Permission prompt.",
-    "🔐 Fixed RealmeOS / ColorOS PIN & Biometric gray flash with frame-synced FLAG_SECURE.",
-    "✨ Refined Inspired Minds Orbit & Play Store privacy permission hardening."
+    "• Pure OLED Black Dark Mode & crisp Light Mode across Vault, PIN & Settings and many more",
+    "• Redesigned 2×2 Home Screen Widget with instant + Capture & live stat tiles",
+    "• Fresh Settings UI/UX with Command ID workspace palettes & cleaner sections",
+    "• New TTS Idea Reminders for reliable alerts",
+    "• Security Hardened",
+    "• New AI Models in BYOK"
   ],
   "source": "google_play_live",
-  "whatsNewTitle": "What's New in v1.3.0:",
   "changelogHistory": [
     {
       "file": "61.txt",
