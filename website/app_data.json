@@ -1,10 +1,10 @@
 {
   "packageName": "com.navii.pariyojana",
   "appName": "Pariyojana",
-  "currentVersion": "1.3.0",
+  "currentVersion": "1.3.1",
   "versionCode": 61,
-  "updatedDate": "Nov 29, 2026",
-  "lastSynced": "2026-12-05T02:10:08.984606+00:00",
+  "updatedDate": "Dec 5, 2026",
+  "lastSynced": "2026-12-05T12:43:39.204910+00:00",
   "fetchIntervalHours": 4,
   "status": "LIVE",
   "rating": "5.0",
@@ -12,14 +12,12 @@
   "minAndroid": "Android 10+ (API 29+)",
   "storeUrl": "https://play.google.com/store/apps/details?id=com.navii.pariyojana",
   "whatsNew": [
-    "• Pure OLED Black Dark Mode & crisp Light Mode across Vault, PIN & Settings and many more",
-    "• Redesigned 2×2 Home Screen Widget with instant + Capture & live stat tiles",
-    "• Fresh Settings UI/UX with Command ID workspace palettes & cleaner sections",
-    "• New TTS Idea Reminders for reliable alerts",
-    "• Security Hardened",
-    "• New AI Models in BYOK"
+    "• 10 AM Diya Streak & Quiet-Hours Fix: No more 2 AM alerts—all reminders strictly follow your chosen active window",
+    "• Job Portal Dropdown: Track Wellfound, Naukri, Indeed, Remotely, Instahyre, Cutshort, YC & more in a sleek scrollable list",
+    "• Security hardening & dependency updates for faster stability"
   ],
   "source": "google_play_live",
+  "whatsNewTitle": "What's New",
   "changelogHistory": [
     {
       "file": "61.txt",
